@@ -15,9 +15,9 @@ export async function build(c,{serveUI=true}={}){
  api.get('/books',async()=>[...books.values()].sort((a,b)=>a.order-b.order).map(b=>b.summary));api.get('/books/:book',async req=>getBook(req).detail);api.get(chapterPath,async req=>chapter(req));
  api.get('/books/:book/assets/*',async(req,reply)=>{const file=getBook(req).assets.get(req.params['*']);if(!file)fail(404,'附件不存在');const types={'.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.gif':'image/gif','.pdf':'application/pdf'};const type=types[extname(file).toLowerCase()];if(!type)reply.header('content-disposition','attachment');return reply.header('content-security-policy',"sandbox; default-src 'none'; style-src 'unsafe-inline'").type(type||'application/octet-stream').send(createReadStream(file))});
  const select='SELECT n.*,u.username AS author FROM notes n JOIN users u ON u.id=n.user';const note=row=>({...row,public:Boolean(row.public)});
- api.get(chapterPath+'/notes',async req=>{chapter(req);return db.prepare(select+' WHERE book=? AND ch=? AND (public=1 OR user=?) ORDER BY time DESC').all(req.params.book,req.params.ch,req.user.id).map(note)});
- api.post(chapterPath+'/notes',async(req,reply)=>{const ch=chapter(req),{quote,text,offset,prefix='',suffix='',version,public:pub=true}=req.body||{};if(version!==ch.version)fail(409,'章节已更新，请刷新后重新选择');if(typeof quote!=='string'||!quote.trim()||quote.length>8000||typeof text!=='string'||!text.trim()||text.length>8000||typeof pub!=='boolean'||!Number.isSafeInteger(offset)||offset<0||[prefix,suffix].some(x=>typeof x!=='string'||x.length>100))fail(400,'笔记或选区无效');const id=randomUUID();db.prepare('INSERT INTO notes(id,user,book,ch,quote,text,public,offset,prefix,suffix,version,time) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(id,req.user.id,req.params.book,ch.id,quote,text.trim(),Number(pub),offset,prefix,suffix,version,Date.now());reply.code(201);return note(db.prepare(select+' WHERE n.id=?').get(id))});
- api.patch('/notes/:id',async req=>{if(typeof req.body?.public!=='boolean')fail(400,'可见性无效');if(!db.prepare('UPDATE notes SET public=? WHERE id=? AND user=?').run(Number(req.body.public),req.params.id,req.user.id).changes)fail(404,'笔记不存在');return note(db.prepare(select+' WHERE n.id=?').get(req.params.id))});
+ api.get(chapterPath+'/notes',async req=>{chapter(req);return db.prepare(select+' WHERE book=? AND ch=? ORDER BY time DESC').all(req.params.book,req.params.ch).map(note)});
+ api.post(chapterPath+'/notes',async(req,reply)=>{const ch=chapter(req),{quote,text,offset,prefix='',suffix='',version}=req.body||{};if(version!==ch.version)fail(409,'章节已更新，请刷新后重新选择');if(typeof quote!=='string'||!quote.trim()||quote.length>8000||typeof text!=='string'||!text.trim()||text.length>8000||!Number.isSafeInteger(offset)||offset<0||[prefix,suffix].some(x=>typeof x!=='string'||x.length>100))fail(400,'笔记或选区无效');const id=randomUUID();db.prepare('INSERT INTO notes(id,user,book,ch,quote,text,public,offset,prefix,suffix,version,time) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(id,req.user.id,req.params.book,ch.id,quote,text.trim(),1,offset,prefix,suffix,version,Date.now());reply.code(201);return note(db.prepare(select+' WHERE n.id=?').get(id))});
+ // 所有笔记公开，不再提供可见性切换。
  api.delete('/notes/:id',async(req,reply)=>{if(!db.prepare('DELETE FROM notes WHERE id=? AND user=?').run(req.params.id,req.user.id).changes)fail(404,'笔记不存在');return reply.code(204).send()});
  // 只短期记住请求标识，避免网络重发造成重复计费；不缓存任何问答。
  const recent=new Map();
@@ -32,6 +32,6 @@ export async function build(c,{serveUI=true}={}){
    return chat(req,reply,c.ai,ch);
  });
  },{prefix:'/api'});
- if(serveUI)await app.register(staticFiles,{root:join(root,'dist'),wildcard:false});return app;
+ if(serveUI)await app.register(staticFiles,{root:join(root,'dist'),wildcard:true});return app;
 }
 
