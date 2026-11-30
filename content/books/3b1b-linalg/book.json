@@ -1,73 +1,73 @@
 {
   "id": "3b1b-linalg",
-  "title": "3B1B - 线性代数",
-  "desc": "3Blue1Brown《线性代数的本质》全 16 课中文译文。用几何直觉重读线性代数。互动题保留为静态题目，答案可在原页面作答，或使用 AI 伴读。",
+  "title": "线性代数的本质",
+  "desc": "3Blue1Brown《线性代数的本质》全 16 课。从向量、线性组合、矩阵与线性变换，到行列式、特征值与抽象向量空间；公式统一为 KaTeX，插图全部本地化，交互演示降级为文字与静态图。",
   "order": 0,
-  "cover": "封面.webp",
+  "cover": "cover-linalg.webp",
   "chapters": [
     {
       "id": "01",
-      "file": "01-向量.md"
+      "file": "01-vectors.md"
     },
     {
       "id": "02",
-      "file": "02-线性组合.md"
+      "file": "02-linear-combinations.md"
     },
     {
       "id": "03",
-      "file": "03-线性变换.md"
+      "file": "03-linear-transformations.md"
     },
     {
       "id": "04",
-      "file": "04-矩阵乘法.md"
+      "file": "04-matrix-multiplication.md"
     },
     {
       "id": "05",
-      "file": "05-三维线性变换.md"
+      "file": "05-3d-linear-transformations.md"
     },
     {
       "id": "06",
-      "file": "06-行列式.md"
+      "file": "06-determinant.md"
     },
     {
       "id": "07",
-      "file": "07-逆矩阵与零空间.md"
+      "file": "07-inverse-and-null-space.md"
     },
     {
       "id": "08",
-      "file": "08-非方阵.md"
+      "file": "08-nonsquare-matrices.md"
     },
     {
       "id": "09",
-      "file": "09-点积与对偶性.md"
+      "file": "09-dot-products-and-duality.md"
     },
     {
       "id": "10",
-      "file": "10-叉积.md"
+      "file": "10-cross-products.md"
     },
     {
       "id": "11",
-      "file": "11-叉积与线性变换.md"
+      "file": "11-cross-products-and-linear-transformations.md"
     },
     {
       "id": "12",
-      "file": "12-克拉默法则.md"
+      "file": "12-cramers-rule.md"
     },
     {
       "id": "13",
-      "file": "13-基变换.md"
+      "file": "13-change-of-basis.md"
     },
     {
       "id": "14",
-      "file": "14-特征值与特征向量.md"
+      "file": "14-eigenvalues-and-eigenvectors.md"
     },
     {
       "id": "15",
-      "file": "15-特征值速算.md"
+      "file": "15-eigenvalue-trick.md"
     },
     {
       "id": "16",
-      "file": "16-抽象向量空间.md"
+      "file": "16-abstract-vector-spaces.md"
     }
   ]
 }

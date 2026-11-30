@@ -63,7 +63,7 @@ const TONES=8;
 const ChapterBody=React.memo(Render);
 const toneOf=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.codePointAt(0))>>>0;return h%TONES};
 function noteRanges(root,note,version){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node,all='',nodes=[];while(node=walker.nextNode()){nodes.push([all.length,node]);all+=node.textContent}let start=note.offset;if(note.version!==version||start==null||all.slice(start,start+note.quote.length)!==note.quote){const hits=[];for(let pos=all.indexOf(note.quote);pos>=0;pos=all.indexOf(note.quote,pos+1)){if((!note.prefix||all.slice(0,pos).endsWith(note.prefix))&&(!note.suffix||all.slice(pos+note.quote.length).startsWith(note.suffix)))hits.push(pos)}if(hits.length!==1)return [];start=hits[0]}const end=start+note.quote.length;const a=nodes.find(([off,t])=>off+t.length>start),b=nodes.find(([off,t])=>off+t.length>=end);if(!a||!b)return [];const r=new Range();r.setStart(a[1],start-a[0]);r.setEnd(b[1],end-b[0]);return [r]}
-export default function Reader({b,ch,user,notes,add,remove,notify,aiReady,path}){const [tab,setTab]=useState('ai');const [sel,setSel]=useState(null);const [draft,setDraft]=useState(null);const [text,setText]=useState('');const [prompt,setPrompt]=useState('');const [quoted,setQuoted]=useState('');const {messages,busy,send:ask}=useChat(path);const [saving,setSaving]=useState(false);const content=useRef(null),input=useRef(null),thread=useRef(null),side=useRef(null);const noteHits=useRef([]),noteList=useRef(null),targetCard=useRef(null),[jump,setJump]=useState(null);const index=b.chapters.findIndex(c=>c.id===ch.id);const noteKey=notes.map(n=>n.id).join(',');useEffect(()=>{if(!globalThis.CSS?.highlights||!globalThis.Highlight)return;const groups=new Map(),entries=[];for(const n of notes){const rs=noteRanges(content.current,n,ch.version);if(!rs.length)continue;entries.push({note:n,range:rs[0]});const t=toneOf(n.id);groups.set(t,[...(groups.get(t)||[]),...rs])}noteHits.current=entries;for(const [t,rs] of groups)CSS.highlights.set('note-'+t,new Highlight(...rs));return()=>{for(const t of groups.keys())CSS.highlights.delete('note-'+t)}},[noteKey]);
+export default function Reader({b,ch,user,notes,add,remove,notify,aiReady,path}){const [tab,setTab]=useState('ai');const [sel,setSel]=useState(null);const [draft,setDraft]=useState(null);const [text,setText]=useState('');const [prompt,setPrompt]=useState('');const [quoted,setQuoted]=useState('');const {messages,busy,send:ask,clear:clearChat,warning:chatWarning}=useChat(path,user);const [confirmClear,setConfirmClear]=useState(false);const [saving,setSaving]=useState(false);const content=useRef(null),input=useRef(null),thread=useRef(null),side=useRef(null);const noteHits=useRef([]),noteList=useRef(null),targetCard=useRef(null),[jump,setJump]=useState(null);const index=b.chapters.findIndex(c=>c.id===ch.id);const noteKey=notes.map(n=>n.id).join(',');useEffect(()=>{if(!globalThis.CSS?.highlights||!globalThis.Highlight)return;const groups=new Map(),entries=[];for(const n of notes){const rs=noteRanges(content.current,n,ch.version);if(!rs.length)continue;entries.push({note:n,range:rs[0]});const t=toneOf(n.id);groups.set(t,[...(groups.get(t)||[]),...rs])}noteHits.current=entries;for(const [t,rs] of groups)CSS.highlights.set('note-'+t,new Highlight(...rs));return()=>{for(const t of groups.keys())CSS.highlights.delete('note-'+t)}},[noteKey]);
 useEffect(()=>{
   const el=content.current,registry=globalThis.CSS?.highlights;
   if(!el||!registry||!globalThis.Highlight)return;
@@ -147,16 +147,17 @@ useEffect(()=>{
 },[jump]);
 function resetSel(){window.getSelection()?.removeAllRanges();setSel(null)}function send(q=prompt){if(!aiReady||busy||!q.trim())return;ask(q.trim(),quoted);setPrompt('');setQuoted('')}
 const toolsPanel=(      <section ref={side} className="card flex-1 min-h-0 min-w-0 bg-base-100 lg:shadow-sm">
-      <div role="tablist" aria-label="章节工具" className="tabs tabs-border shrink-0 px-3 pt-2">
+      <div className="flex shrink-0 items-center justify-between gap-1 px-3 pt-2">
+      <div role="tablist" aria-label="章节工具" className="tabs tabs-border">
         {[['ai','AI 助教',GraduationCap],['notes','笔记',NotebookPen]].map(([v,label,Icon])=><button key={v} id={'tab-'+v} role="tab" aria-selected={v===tab} aria-controls="reading-panel" tabIndex={v===tab?0:-1} className={'tab gap-2 '+(v===tab?'tab-active':'')} onClick={()=>setTab(v)} onKeyDown={e=>{if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'ai':e.key==='End'?'notes':v==='ai'?'notes':'ai';setTab(next);document.getElementById('tab-'+next)?.focus()}}}><Icon size={16}/>{label}</button>)}
       </div>
+      {tab==='ai'&&(messages.length>0||chatWarning)&&<button type="button" className="btn btn-ghost btn-xs" onClick={()=>setConfirmClear(true)}>清除记录</button>}</div>
+      {tab==='ai'&&chatWarning&&<p role="alert" className="px-4 py-1 text-xs text-error">{chatWarning}</p>}
       <div role="tabpanel" id="reading-panel" aria-labelledby={'tab-'+tab} className="flex min-h-0 flex-1 flex-col">
       {tab==='notes'?<div ref={noteList} className="space-y-4 overflow-y-auto p-4">
         {notes.map(n=><NoteCard key={n.id} note={n} {...{user,remove}} onLocate={locateQuote} tone={toneOf(n.id)} targetRef={jump?.id===n.id?targetCard:undefined}/>)}{!notes.length&&<Empty icon={Feather} title="等你落下第一笔">阅读时遇到有感触的文字，就把它留下。</Empty>}
       </div>:<><div className="min-h-0 flex-1 space-y-4 overflow-auto p-4" ref={thread}>
-        <div className="flex items-center gap-2"><GraduationCap className="text-primary" size={20}/><h3 className="card-title">和这一章聊聊</h3></div><p className="text-xs text-base-content/65">当前章节：{ch.title}</p><p className="text-sm">从本章的重点开始，或选中原文再提问。对话仅自己可见。</p>
-        <div className="flex flex-wrap gap-2">{['概括本章重点',ch.body.includes('```')?'解释代码和公式':'给我一个阅读练习'].map(q=><button disabled={!aiReady||busy} className="btn btn-sm btn-soft btn-primary" onClick={()=>send(q)} key={q}>{q}<ArrowRight size={13}/></button>)}</div>
-        {messages.map((m,i)=><div className={'chat '+(m.role==='user'?'chat-end':'chat-start')} key={i}><div className="chat-header">{m.role==='ai'?'醒学堂助教':'我'}</div>
+        {messages.map((m,i)=><div className={'chat '+(m.role==='user'?'chat-end':'chat-start')} key={i}><div className="chat-header">{m.role==='ai'?'茉莉学堂助教':'我'}</div>
           <div className={'chat-bubble min-w-0 max-w-[95%] '+(m.role==='user'?'chat-bubble-primary':'')}>{m.quote&&<Excerpt>{m.quote}</Excerpt>}{m.role==='user'?<p className="whitespace-pre-wrap break-words">{m.text}</p>:m.text?<Render text={m.text} book={b.id}/>:busy&&i===messages.length-1?<span className="flex items-center gap-2 text-base-content/60" role="status"><span className="loading loading-dots loading-sm"/><span className="sr-only">正在生成回答</span></span>:null}</div></div>)}
       </div><form className="space-y-2 border-t border-base-300 p-3" onSubmit={e=>{e.preventDefault();send()}}>
         {quoted&&<div className="alert alert-soft py-2"><Quote size={14}/><span className="line-clamp-2 break-all text-xs">{quoted}</span><button type="button" className="btn btn-circle btn-ghost btn-xs" aria-label="移除引用" onClick={()=>setQuoted('')}><X size={13}/></button></div>}
@@ -191,6 +192,11 @@ return <div>
     <fieldset className="fieldset"><label className="fieldset-legend" htmlFor="note">我的想法</label><textarea id="note" className="textarea w-full" rows="4" autoFocus value={text} onChange={e=>setText(e.target.value)} placeholder="记下此刻的想法…"/>
       </fieldset>
     <div className="modal-action"><button className="btn" onClick={()=>setDraft(null)}>取消</button><button disabled={saving||!text.trim()} className="btn btn-primary" onClick={async()=>{setSaving(true);try{await add({quote:draft.quote,offset:draft.offset,prefix:draft.prefix,suffix:draft.suffix,version:ch.version,text:text.trim()});setDraft(null);focusPanel('notes');notify('笔记已保存')}catch(e){notify(e.message)}finally{setSaving(false)}}}>保存笔记</button></div></Modal>}
+  {confirmClear&&<Modal title="清除本章聊天记录？" close={()=>setConfirmClear(false)}>
+    <p>只清除当前账号在此浏览器中与《{ch.title}》有关的对话，无法恢复。其他章节和笔记不受影响。</p>
+    <div className="modal-action"><button className="btn" onClick={()=>setConfirmClear(false)}>取消</button>
+      <button className="btn btn-error" onClick={()=>{const ok=clearChat();setConfirmClear(false);if(ok)notify('本章聊天记录已清除')}}>确认清除</button></div>
+  </Modal>}
   </div>;
 }
 

@@ -15,9 +15,9 @@ function HeaderPicker({book,chapter,items}) {
   const panelId=chapter?'chapter-picker':'book-picker';
   useEffect(()=>{panel.current?.hidePopover()},[book.id,chapter?.id]);
   return <>
-    <button type="button" ref={trigger} popoverTarget={panelId} aria-label={label+'：'+selected.title} title={label}
-      className={'btn btn-sm min-w-0 justify-between '+(chapter?'shrink-0':'max-w-48')}>
-      <span className="truncate">{chapter?'第 '+chapter.id+' 章':book.title}</span><ChevronDown size={14} className="shrink-0"/>
+    <button type="button" ref={trigger} popoverTarget={panelId} aria-label={label+'：'+selected.title} title={label+'：'+selected.title}
+      className={'btn btn-sm min-w-0 justify-between '+(chapter?'max-w-64':'max-w-48')}>
+      <span className="truncate">{selected.title}</span><ChevronDown size={14} className="shrink-0"/>
     </button>
     <nav ref={panel} id={panelId} popover="auto" aria-label={label}
       className="fixed inset-auto top-16 left-[clamp(1rem,var(--picker-left),calc(100%-min(24rem,100%-2rem)-1rem))] m-0 max-h-[min(30rem,calc(100dvh-5rem))] w-[min(24rem,calc(100%-2rem))] overflow-y-auto overscroll-contain rounded-box border border-base-300 bg-base-100 shadow-lg"
@@ -77,7 +77,7 @@ function Workspace({user,logout}){
   return <div className="min-h-dvh bg-base-200/50">
     <header className="sticky top-0 z-30 bg-base-100 shadow-xs"><div className="navbar mx-auto h-16 max-w-[1440px] gap-2 px-4 sm:px-6 xl:px-8">
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-5">
-        <a className="shrink-0" href="#/shelf" aria-label="醒学堂，返回书架"><Brand/></a>
+        <a className="shrink-0" href="#/shelf" aria-label="茉莉学堂，返回书架"><Brand/></a>
         {b&&<HeaderPicker book={b} items={books}/>}
         {b&&ch&&<HeaderPicker book={b} chapter={ch} items={b.chapters}/>}
       </div>

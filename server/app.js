@@ -3,7 +3,7 @@ import {root} from './config.js';import {openStore,digest,matches} from './store
 const fail=(code,message)=>{throw Object.assign(new Error(message),{statusCode:code})};
 const chapterPath='/books/:book/chapters/:ch';
 export async function build(c,{serveUI=true}={}){
- const books=library(c.storage.books),db=openStore(c.storage.database),app=Fastify({logger:false,bodyLimit:128*1024});
+ const books=library(c.storage.books),db=openStore(c.storage.database),app=Fastify({logger:false,bodyLimit:128*1024});app.libraryProblems=books.problems;
  app.addHook('onClose',()=>db.close());await app.register(cookie);await app.register(rateLimit,{global:false});
  app.setErrorHandler((err,req,reply)=>{const code=err.statusCode||500;reply.code(code).send({error:code>=500?'服务暂不可用':code===429?'请求过于频繁，请稍后再试':err.message})});
  const cookieOpts={httpOnly:true,sameSite:'lax',secure:c.server.origin.startsWith('https:'),path:'/'};
