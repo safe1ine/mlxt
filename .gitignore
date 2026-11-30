@@ -3,4 +3,5 @@ dist/
 *.local
 config/app.local.json
 data/
+.monkeyai/
 
