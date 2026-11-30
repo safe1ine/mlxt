@@ -1,0 +1,29 @@
+{
+  "id": "3b1b-probability",
+  "title": "概率论",
+  "desc": "3Blue1Brown 概率专题精选 5 课：贝叶斯定理、医学检验悖论、二项分布、中心极限定理，以及高斯积分与概率密度；公式统一为 KaTeX，插图本地化，按小节整理为中文精读版。",
+  "order": 6,
+  "cover": "cover-probability.webp",
+  "chapters": [
+    {
+      "id": "01",
+      "file": "01-bayes.md"
+    },
+    {
+      "id": "02",
+      "file": "02-medical-test.md"
+    },
+    {
+      "id": "03",
+      "file": "03-binomial.md"
+    },
+    {
+      "id": "04",
+      "file": "04-clt.md"
+    },
+    {
+      "id": "05",
+      "file": "05-gaussian-pdf.md"
+    }
+  ]
+}

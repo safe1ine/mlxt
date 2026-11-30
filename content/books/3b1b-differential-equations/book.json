@@ -1,0 +1,29 @@
+{
+  "id": "3b1b-differential-equations",
+  "title": "微分方程",
+  "desc": "3Blue1Brown 微分方程专题精选 5 课：动力系统、偏微分方程与热方程、傅里叶级数、复指数与拉普拉斯变换；公式统一为 KaTeX，插图本地化，按小节整理为中文精读版。",
+  "order": 5,
+  "cover": "cover-differential-equations.webp",
+  "chapters": [
+    {
+      "id": "01",
+      "file": "01-tour.md"
+    },
+    {
+      "id": "02",
+      "file": "02-pde-heat.md"
+    },
+    {
+      "id": "03",
+      "file": "03-fourier-series.md"
+    },
+    {
+      "id": "04",
+      "file": "04-complex-exponents.md"
+    },
+    {
+      "id": "05",
+      "file": "05-laplace.md"
+    }
+  ]
+}

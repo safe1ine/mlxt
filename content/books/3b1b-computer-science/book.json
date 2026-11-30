@@ -1,0 +1,29 @@
+{
+  "id": "3b1b-computer-science",
+  "title": "计算机科学专题",
+  "desc": "3Blue1Brown 计算机科学专题精选 5 课：熵与压缩、Wordle 信息论、比特币、256 位安全与汉明码；公式统一为 KaTeX，插图本地化，按小节整理为中文精读版。",
+  "order": 4,
+  "cover": "cover-computer-science.webp",
+  "chapters": [
+    {
+      "id": "01",
+      "file": "01-entropy.md"
+    },
+    {
+      "id": "02",
+      "file": "02-wordle.md"
+    },
+    {
+      "id": "03",
+      "file": "03-bitcoin.md"
+    },
+    {
+      "id": "04",
+      "file": "04-256-bit.md"
+    },
+    {
+      "id": "05",
+      "file": "05-hamming-codes.md"
+    }
+  ]
+}
