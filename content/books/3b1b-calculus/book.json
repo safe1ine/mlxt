@@ -1,0 +1,57 @@
+{
+  "id": "3b1b-calculus",
+  "title": "微积分的本质",
+  "desc": "3Blue1Brown《微积分的本质》全 12 课。从圆的面积、导数的悖论与求导法则，到极限、积分、微积分基本定理、高阶导数、泰勒级数与变换视角；公式统一为 KaTeX，75 张精选插图全部本地化，按小节整理为中文精读版。",
+  "order": 3,
+  "cover": "cover-calculus.webp",
+  "chapters": [
+    {
+      "id": "01",
+      "file": "01-essence-of-calculus.md"
+    },
+    {
+      "id": "02",
+      "file": "02-derivatives.md"
+    },
+    {
+      "id": "03",
+      "file": "03-derivative-formulas.md"
+    },
+    {
+      "id": "04",
+      "file": "04-chain-rule-product-rule.md"
+    },
+    {
+      "id": "05",
+      "file": "05-eulers-number.md"
+    },
+    {
+      "id": "06",
+      "file": "06-implicit-differentiation.md"
+    },
+    {
+      "id": "07",
+      "file": "07-limits.md"
+    },
+    {
+      "id": "08",
+      "file": "08-integration.md"
+    },
+    {
+      "id": "09",
+      "file": "09-area-and-slope.md"
+    },
+    {
+      "id": "10",
+      "file": "10-higher-order-derivatives.md"
+    },
+    {
+      "id": "11",
+      "file": "11-taylor-series.md"
+    },
+    {
+      "id": "12",
+      "file": "12-derivatives-and-transforms.md"
+    }
+  ]
+}
