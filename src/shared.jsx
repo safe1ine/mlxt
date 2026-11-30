@@ -6,7 +6,7 @@ export const go = path => { location.hash = path; };
 
 export function Brand() {
   return <div className="flex items-center gap-3">
-    <div className="avatar avatar-placeholder"><div className="w-10 rounded-box bg-primary text-primary-content"><BookOpen size={21}/></div></div>
+    <img src="/moli.webp" alt="" width="40" height="40" className="size-10 rounded-box"/>
     <strong className="text-lg">醒学堂</strong>
   </div>;
 }
@@ -48,6 +48,6 @@ export function NoteCard({note,user,update,remove,source}) {
 export function Login({choose}) {
  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
  async function submit(e){e.preventDefault();if(busy)return;const data=new FormData(e.currentTarget);setBusy(true);setError('');try{choose(await api('/auth/login','POST',Object.fromEntries(data)))}catch(e){setError(e.message)}finally{setBusy(false)}}
- return <main className="hero min-h-dvh bg-base-200"><form onSubmit={submit} className="card m-4 w-[min(26rem,92vw)] bg-base-100 shadow-sm"><div className="card-body gap-4"><Brand/><label className="fieldset">账号<input className="input w-full" name="username" autoComplete="username" required autoFocus/></label><label className="fieldset">密码<input type="password" className="input w-full" name="password" autoComplete="current-password" required/></label>{error&&<p role="alert" className="text-error">{error}</p>}<button className="btn btn-primary" disabled={busy}>{busy?'正在登录…':'登录'}</button></div></form></main>
+ return <main className="hero min-h-dvh bg-base-200"><form onSubmit={submit} className="card m-4 w-[min(26rem,92vw)] bg-base-100 shadow-sm"><div className="card-body gap-4"><div className="flex flex-col items-center gap-3 text-center"><img src="/moli.webp" alt="" width="80" height="80" className="size-20 rounded-box"/><h1 className="text-2xl font-bold">醒学堂</h1></div><label className="fieldset">账号<input className="input w-full" name="username" autoComplete="username" required autoFocus/></label><label className="fieldset">密码<input type="password" className="input w-full" name="password" autoComplete="current-password" required/></label>{error&&<p role="alert" className="text-error">{error}</p>}<button className="btn btn-primary" disabled={busy}>{busy?'正在登录…':'登录'}</button></div></form></main>
 }
 
