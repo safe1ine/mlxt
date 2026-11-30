@@ -1,0 +1,53 @@
+{
+  "id": "nndl",
+  "title": "神经网络与深度学习",
+  "desc": "Michael Nielsen《Neural Networks and Deep Learning》中文精读版：前言、6 章正文、附录、致谢与 FAQ。以 MNIST 手写数字识别为主线，保留 Python 代码、公式与练习；根据 CC BY-NC 3.0 许可翻译，非商业用途，署名原作者。",
+  "order": 2,
+  "cover": "cover-nndl.webp",
+  "chapters": [
+    {
+      "id": "00",
+      "file": "00-preface.md"
+    },
+    {
+      "id": "01",
+      "file": "01-exercises.md"
+    },
+    {
+      "id": "02",
+      "file": "02-handwritten-digits.md"
+    },
+    {
+      "id": "03",
+      "file": "03-backpropagation.md"
+    },
+    {
+      "id": "04",
+      "file": "04-improving-learning.md"
+    },
+    {
+      "id": "05",
+      "file": "05-universality.md"
+    },
+    {
+      "id": "06",
+      "file": "06-why-deep-hard.md"
+    },
+    {
+      "id": "07",
+      "file": "07-deep-learning.md"
+    },
+    {
+      "id": "08",
+      "file": "08-appendix-intelligence.md"
+    },
+    {
+      "id": "09",
+      "file": "09-acknowledgements.md"
+    },
+    {
+      "id": "10",
+      "file": "10-faq.md"
+    }
+  ]
+}

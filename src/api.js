@@ -1,0 +1,6 @@
+import {useEffect,useState} from 'react';
+export async function request(path,options={}){const res=await fetch('/api'+path,{credentials:'same-origin',cache:'no-store',...options,headers:{...(options.body?{'content-type':'application/json'}:{}),...options.headers}});if(!res.ok){if(res.status===401&&!path.startsWith('/auth/'))window.dispatchEvent(new Event('session-ended'));const e=new Error((await res.json().catch(()=>({}))).error||'请求失败');e.status=res.status;throw e}return res}
+export async function api(path,method='GET',body,signal){const r=await request(path,{method,body:body===undefined?undefined:JSON.stringify(body),signal});return r.status===204?null:r.json()}
+export function useResource(path){const [result,set]=useState({});useEffect(()=>{if(!path)return;const ctrl=new AbortController();api(path,'GET',undefined,ctrl.signal).then(data=>set({path,data})).catch(e=>{if(!ctrl.signal.aborted)set({path,error:e.message})});return()=>ctrl.abort()},[path]);return result.path===path?result:{}}
+export function asset(id,src){if(!src?.startsWith('assets/'))return undefined;try{return '/api/books/'+encodeURIComponent(id)+'/assets/'+src.slice(7).split('/').map(s=>encodeURIComponent(decodeURIComponent(s))).join('/')}catch{return undefined}}
+

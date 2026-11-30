@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "LXGW Neo XiHei";
+  src: url("/fonts/LXGWNeoXiHei.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+html { scroll-padding-top: 4rem; }
+@plugin "daisyui" {
+  themes: light --default;
+  logs: false;
+}
+
+@theme {
+  --font-sans: "JetBrains Mono Variable", "LXGW Neo XiHei", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "LXGW Neo XiHei", monospace;
+}
+
+/* 笔记高亮：不同笔记用不同色相，重叠处混合后可区分。 */
+:root {
+  --note-tone-0: var(--color-warning);
+  --note-tone-1: var(--color-success);
+  --note-tone-2: var(--color-info);
+  --note-tone-3: var(--color-secondary);
+  --note-tone-4: var(--color-accent);
+  --note-tone-5: var(--color-error);
+  --note-tone-6: var(--color-primary);
+  --note-tone-7: var(--color-neutral);
+}
+::highlight(note-0) {
+  background-color: color-mix(in oklab, var(--note-tone-0) 10%, transparent);
+}
+::highlight(note-hover-0) {
+  background-color: color-mix(in oklab, var(--note-tone-0) 20%, transparent);
+}
+::highlight(note-1) {
+  background-color: color-mix(in oklab, var(--note-tone-1) 10%, transparent);
+}
+::highlight(note-hover-1) {
+  background-color: color-mix(in oklab, var(--note-tone-1) 20%, transparent);
+}
+::highlight(note-2) {
+  background-color: color-mix(in oklab, var(--note-tone-2) 10%, transparent);
+}
+::highlight(note-hover-2) {
+  background-color: color-mix(in oklab, var(--note-tone-2) 20%, transparent);
+}
+::highlight(note-3) {
+  background-color: color-mix(in oklab, var(--note-tone-3) 10%, transparent);
+}
+::highlight(note-hover-3) {
+  background-color: color-mix(in oklab, var(--note-tone-3) 20%, transparent);
+}
+::highlight(note-4) {
+  background-color: color-mix(in oklab, var(--note-tone-4) 10%, transparent);
+}
+::highlight(note-hover-4) {
+  background-color: color-mix(in oklab, var(--note-tone-4) 20%, transparent);
+}
+::highlight(note-5) {
+  background-color: color-mix(in oklab, var(--note-tone-5) 10%, transparent);
+}
+::highlight(note-hover-5) {
+  background-color: color-mix(in oklab, var(--note-tone-5) 20%, transparent);
+}
+::highlight(note-6) {
+  background-color: color-mix(in oklab, var(--note-tone-6) 10%, transparent);
+}
+::highlight(note-hover-6) {
+  background-color: color-mix(in oklab, var(--note-tone-6) 20%, transparent);
+}
+::highlight(note-7) {
+  background-color: color-mix(in oklab, var(--note-tone-7) 10%, transparent);
+}
+::highlight(note-hover-7) {
+  background-color: color-mix(in oklab, var(--note-tone-7) 20%, transparent);
+}
+

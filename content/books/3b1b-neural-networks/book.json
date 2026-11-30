@@ -1,0 +1,45 @@
+{
+  "id": "3b1b-neural-networks",
+  "title": "从感知机到大语言模型",
+  "desc": "3Blue1Brown 从感知机到大语言模型系列全 9 课。从手写数字识别、梯度下降与反向传播，到 Transformer、注意力机制与大语言模型；互动题保留为静态题目，插图全部本地化。",
+  "order": 1,
+  "cover": "cover-neural-networks.webp",
+  "chapters": [
+    {
+      "id": "01",
+      "file": "01-neural-networks.md"
+    },
+    {
+      "id": "02",
+      "file": "02-gradient-descent.md"
+    },
+    {
+      "id": "03",
+      "file": "03-network-analysis.md"
+    },
+    {
+      "id": "04",
+      "file": "04-backpropagation.md"
+    },
+    {
+      "id": "05",
+      "file": "05-backpropagation-calculus.md"
+    },
+    {
+      "id": "06",
+      "file": "06-large-language-models.md"
+    },
+    {
+      "id": "07",
+      "file": "07-transformers.md"
+    },
+    {
+      "id": "08",
+      "file": "08-attention.md"
+    },
+    {
+      "id": "09",
+      "file": "09-llm-facts.md"
+    }
+  ]
+}
