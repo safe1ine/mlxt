@@ -30,43 +30,51 @@ html { scroll-padding-top: 4rem; }
   --note-tone-7: var(--color-neutral);
 }
 ::highlight(note-0) {
-  background-color: color-mix(in oklab, var(--note-tone-0) 32%, transparent);
-  text-decoration: underline;
-  text-decoration-color: var(--note-tone-0);
+  background-color: color-mix(in oklab, var(--note-tone-0) 10%, transparent);
+}
+::highlight(note-hover-0) {
+  background-color: color-mix(in oklab, var(--note-tone-0) 20%, transparent);
 }
 ::highlight(note-1) {
-  background-color: color-mix(in oklab, var(--note-tone-1) 32%, transparent);
-  text-decoration: underline;
-  text-decoration-color: var(--note-tone-1);
+  background-color: color-mix(in oklab, var(--note-tone-1) 10%, transparent);
+}
+::highlight(note-hover-1) {
+  background-color: color-mix(in oklab, var(--note-tone-1) 20%, transparent);
 }
 ::highlight(note-2) {
-  background-color: color-mix(in oklab, var(--note-tone-2) 32%, transparent);
-  text-decoration: underline;
-  text-decoration-color: var(--note-tone-2);
+  background-color: color-mix(in oklab, var(--note-tone-2) 10%, transparent);
+}
+::highlight(note-hover-2) {
+  background-color: color-mix(in oklab, var(--note-tone-2) 20%, transparent);
 }
 ::highlight(note-3) {
-  background-color: color-mix(in oklab, var(--note-tone-3) 32%, transparent);
-  text-decoration: underline;
-  text-decoration-color: var(--note-tone-3);
+  background-color: color-mix(in oklab, var(--note-tone-3) 10%, transparent);
+}
+::highlight(note-hover-3) {
+  background-color: color-mix(in oklab, var(--note-tone-3) 20%, transparent);
 }
 ::highlight(note-4) {
-  background-color: color-mix(in oklab, var(--note-tone-4) 32%, transparent);
-  text-decoration: underline;
-  text-decoration-color: var(--note-tone-4);
+  background-color: color-mix(in oklab, var(--note-tone-4) 10%, transparent);
+}
+::highlight(note-hover-4) {
+  background-color: color-mix(in oklab, var(--note-tone-4) 20%, transparent);
 }
 ::highlight(note-5) {
-  background-color: color-mix(in oklab, var(--note-tone-5) 32%, transparent);
-  text-decoration: underline;
-  text-decoration-color: var(--note-tone-5);
+  background-color: color-mix(in oklab, var(--note-tone-5) 10%, transparent);
+}
+::highlight(note-hover-5) {
+  background-color: color-mix(in oklab, var(--note-tone-5) 20%, transparent);
 }
 ::highlight(note-6) {
-  background-color: color-mix(in oklab, var(--note-tone-6) 32%, transparent);
-  text-decoration: underline;
-  text-decoration-color: var(--note-tone-6);
+  background-color: color-mix(in oklab, var(--note-tone-6) 10%, transparent);
+}
+::highlight(note-hover-6) {
+  background-color: color-mix(in oklab, var(--note-tone-6) 20%, transparent);
 }
 ::highlight(note-7) {
-  background-color: color-mix(in oklab, var(--note-tone-7) 32%, transparent);
-  text-decoration: underline;
-  text-decoration-color: var(--note-tone-7);
+  background-color: color-mix(in oklab, var(--note-tone-7) 10%, transparent);
+}
+::highlight(note-hover-7) {
+  background-color: color-mix(in oklab, var(--note-tone-7) 20%, transparent);
 }
 

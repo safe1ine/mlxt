@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { UserCircleIcon } from '@hugeicons/core-free-icons';
 import { BookOpen, X, Trash2, ArrowUpRight } from 'lucide-react';
 import {api} from './api';
 
@@ -9,9 +11,6 @@ export function Brand() {
     <img src="/moli.webp" alt="" width="40" height="40" className="size-10 rounded-box"/>
     <strong className="text-lg">醒学堂</strong>
   </div>;
-}
-export function Avatar({name}) {
-  return <span className="avatar avatar-placeholder"><span className="w-8 rounded-full bg-secondary/15 text-secondary"><span>{name?.at(-1)}</span></span></span>;
 }
 export function Modal({title, close, children}) {
   const ref = useRef(null);
@@ -30,19 +29,18 @@ export function Empty({title,children,icon:Icon=BookOpen}) {
     <Icon className="text-base-content/50" size={28}/><h3 className="card-title">{title}</h3><p>{children}</p>
   </div></div>;
 }
-export function Excerpt({children}) {
-  return <blockquote className="max-h-36 overflow-auto border-s-2 border-primary ps-3 text-sm leading-relaxed break-words">{children}</blockquote>;
+export function Excerpt({children,preview=false,onLocate}) {
+  const classes='border-s-2 border-primary ps-3 text-sm leading-relaxed break-words ';
+  if(onLocate)return <button type="button" title="定位到原文" onClick={onLocate} className={classes+'w-full cursor-pointer bg-base-content/[0.03] text-start transition-colors hover:bg-base-content/10 focus-visible:outline-primary'}><span className="line-clamp-2 whitespace-pre-wrap">{children}</span></button>;
+  return <blockquote className={classes+(preview?'line-clamp-2 whitespace-pre-wrap':'max-h-36 overflow-auto')}>{children}</blockquote>;
 }
-export function NoteCard({note,user,remove,source,tone}) {
-  return <article className="card card-sm card-border bg-base-100 transition-colors hover:bg-base-content/10 hover:border-base-300"><div className="card-body">
-    <div className="flex flex-wrap items-center gap-2">{tone!==undefined&&<span data-tone={tone} className="size-2.5 shrink-0 rounded-full" style={{backgroundColor:'var(--note-tone-'+tone+')'}} aria-hidden="true"/>}<Avatar name={note.author}/><b>{note.author}</b>
-      </div>
-    <Excerpt>{note.quote}</Excerpt><p className="whitespace-pre-wrap break-words">{note.text}</p>
+export function NoteCard({note,user,remove,source,tone,targetRef,onLocate}) {
+  return <article ref={targetRef} tabIndex={-1} aria-current={targetRef?'true':undefined} className="card card-sm card-border overflow-hidden border-base-content/20 bg-base-100 outline-none">
+    <header className="flex min-h-10 items-center gap-2 border-b border-base-content/10 bg-base-200 px-4 py-2"><HugeiconsIcon icon={UserCircleIcon} size={20} color={tone!==undefined?'var(--note-tone-'+tone+')':'currentColor'} className="shrink-0" aria-hidden="true"/><b className="min-w-0 truncate" title={note.author}>{note.author}</b>
+      {user===note.user&&<button className="btn btn-xs btn-ghost btn-error ms-auto shrink-0" onClick={()=>remove(note.id)} aria-label="删除这条笔记"><Trash2 size={13}/>删除</button>}
+    </header><div className="card-body">
+    <Excerpt preview onLocate={()=>onLocate(note)}>{note.quote}</Excerpt><p className="whitespace-pre-wrap break-words">{note.text}</p>
     {source&&<a className="link link-primary text-xs" href={'#/book/'+note.book+'/'+note.ch}>{source}<ArrowUpRight className="inline" size={13}/></a>}
-    {user===note.user&&<div className="card-actions justify-end">
-      {/* 笔记一律公开，不再提供可见性切换 */}
-      <button className="btn btn-xs btn-ghost btn-error" onClick={()=>remove(note.id)} aria-label="删除这条笔记"><Trash2 size={13}/>删除</button>
-    </div>}
   </div></article>;
 }
 export function Login({choose}) {

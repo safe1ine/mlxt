@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BookOpen, ChevronRight, Check } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronRight, Check } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { UserCircleIcon, Logout01Icon } from '@hugeicons/core-free-icons';
 import {api,useResource} from './api';
@@ -9,14 +9,41 @@ import Reader from './Reader';
 import './style.css';
 
 const href = (b,ch) => '#/book/'+b.id+(ch?'/'+ch.id:'');
+function HeaderPicker({book,chapter,items}) {
+  const trigger=useRef(null), panel=useRef(null);
+  const label=chapter?'切换章节':'切换书籍', selected=chapter||book;
+  const panelId=chapter?'chapter-picker':'book-picker';
+  useEffect(()=>{panel.current?.hidePopover()},[book.id,chapter?.id]);
+  return <>
+    <button type="button" ref={trigger} popoverTarget={panelId} aria-label={label+'：'+selected.title} title={label}
+      className={'btn btn-sm min-w-0 justify-between '+(chapter?'shrink-0':'max-w-48')}>
+      <span className="truncate">{chapter?'第 '+chapter.id+' 章':book.title}</span><ChevronDown size={14} className="shrink-0"/>
+    </button>
+    <nav ref={panel} id={panelId} popover="auto" aria-label={label}
+      className="fixed inset-auto top-16 left-[clamp(1rem,var(--picker-left),calc(100%-min(24rem,100%-2rem)-1rem))] m-0 max-h-[min(30rem,calc(100dvh-5rem))] w-[min(24rem,calc(100%-2rem))] overflow-y-auto overscroll-contain rounded-box border border-base-300 bg-base-100 shadow-lg"
+      onBeforeToggle={e=>{if(e.newState==='open')e.currentTarget.style.setProperty('--picker-left',trigger.current.getBoundingClientRect().left+'px')}}
+      onToggle={e=>{if(e.newState==='open'){const item=e.currentTarget.querySelector('[aria-current]');if(item)item.scrollIntoView({block:'nearest'})}}}>
+      <ul className="menu w-full">{items.map(item=><li key={item.id} aria-current={item.id===selected.id?'true':undefined}>
+        <a href={chapter?href(book,item):href(item)} className={item.id===selected.id?'bg-base-200':''} onClick={()=>panel.current.hidePopover()}>
+          <span className="flex w-full min-w-0 items-center gap-3 py-1">
+            {chapter?<span className="badge badge-ghost badge-sm shrink-0">{item.id}</span>:<img className="h-11 w-16 shrink-0 rounded-field object-cover" src={item.cover} alt="" loading="lazy"/>}
+            <span className="min-w-0 flex-1"><span className="block font-semibold leading-snug">{item.title}</span>
+              <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-base-content/70">{chapter?item.preview:item.desc}</span></span>
+            {item.id===selected.id&&<Check size={15} className="shrink-0 text-primary" aria-hidden="true"/>}
+          </span>
+        </a>
+      </li>)}</ul>
+    </nav>
+  </>;
+}
 function BookCard({b}) {
-  return <a className="card card-sm bg-base-100 shadow-sm hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary" href={href(b)} aria-label={'打开'+b.title}><figure><img className="aspect-[5/2] w-full object-cover" src={b.cover} alt=""/></figure>
-    <div className="card-body">
-      <h2 className="card-title">{b.title}</h2><p className="text-base-content/70">{b.desc}</p>
+  return <a className="card card-sm bg-base-100 shadow-sm hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary" href={href(b)} aria-label={'打开'+b.title}><figure><img className="aspect-video w-full object-cover" src={b.cover} alt=""/></figure>
+    <div className="card-body gap-1.5 p-3.5">
+      <h2 className="card-title text-sm leading-snug sm:text-base">{b.title}</h2><p className="line-clamp-3 text-xs leading-relaxed text-base-content/70">{b.desc}</p>
     </div></a>;
 }
 function Shelf({books}) {
-  return <section aria-label="书架" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{books.map(b=><BookCard key={b.id} b={b}/>)}</section>;
+  return <section aria-label="书架" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{books.map(b=><BookCard key={b.id} b={b}/>)}</section>;
 }
 function Series({b}) { return <div className="space-y-5">
   <section className="card bg-base-100 shadow-sm md:card-side"><figure className="md:w-2/5"><img className="h-44 w-full object-cover md:h-full" src={b.cover} alt={b.title+'图版'}/></figure>
@@ -50,11 +77,9 @@ function Workspace({user,logout}){
   return <div className="min-h-dvh bg-base-200/50">
     <header className="sticky top-0 z-30 bg-base-100 shadow-xs"><div className="navbar mx-auto h-16 max-w-[1440px] gap-2 px-4 sm:px-6 xl:px-8">
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-5">
-        {b&&!ch?<div className="shrink-0"><Brand/></div>:<a className="shrink-0" href="#/shelf" aria-label="醒学堂，返回书架"><Brand/></a>}
-        {b&&<select className="select select-sm min-w-0 max-w-48" aria-label="切换书籍" value={b.id} onChange={e=>go('/book/'+e.target.value)}>
-          {books.map(book=><option key={book.id} value={book.id}>{book.title}</option>)}
-        </select>}
-        {ch&&<select aria-label="切换章节" className="select select-sm w-24 shrink-0 sm:w-32" value={ch.id} onChange={e=>go('/book/'+b.id+'/'+e.target.value)}>{b.chapters.map(c=><option key={c.id} value={c.id}>{c.id===ch.id?'第 '+c.id+' 章':'第 '+c.id+' 章 · '+c.title}</option>)}</select>}
+        <a className="shrink-0" href="#/shelf" aria-label="醒学堂，返回书架"><Brand/></a>
+        {b&&<HeaderPicker book={b} items={books}/>}
+        {b&&ch&&<HeaderPicker book={b} chapter={ch} items={b.chapters}/>}
       </div>
 
       <div className="dropdown dropdown-end" onKeyDown={e=>{if(e.key==='Escape'){e.currentTarget.querySelector('button').focus();document.getElementById('profile-actions')?.hidePopover()}}}>
