@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "LXGW Neo XiHei";
+  src: url("/fonts/LXGWNeoXiHei.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+html { scroll-padding-top: 4rem; }
+@plugin "daisyui" {
+  themes: light --default;
+  logs: false;
+}
+
+@theme {
+  --font-sans: "JetBrains Mono Variable", "LXGW Neo XiHei", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "LXGW Neo XiHei", monospace;
+}
+
+/* 命名文本范围由浏览器绘制，不属于 daisyUI 组件。 */
+::highlight(annotations) {
+  background-color: color-mix(in oklab, var(--color-warning) 35%, transparent);
+  text-decoration: underline;
+}
+
