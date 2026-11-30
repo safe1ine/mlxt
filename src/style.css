@@ -18,9 +18,55 @@ html { scroll-padding-top: 4rem; }
   --font-mono: "JetBrains Mono Variable", "LXGW Neo XiHei", monospace;
 }
 
-/* 命名文本范围由浏览器绘制，不属于 daisyUI 组件。 */
-::highlight(annotations) {
-  background-color: color-mix(in oklab, var(--color-warning) 35%, transparent);
+/* 笔记高亮：不同笔记用不同色相，重叠处混合后可区分。 */
+:root {
+  --note-tone-0: var(--color-warning);
+  --note-tone-1: var(--color-success);
+  --note-tone-2: var(--color-info);
+  --note-tone-3: var(--color-secondary);
+  --note-tone-4: var(--color-accent);
+  --note-tone-5: var(--color-error);
+  --note-tone-6: var(--color-primary);
+  --note-tone-7: var(--color-neutral);
+}
+::highlight(note-0) {
+  background-color: color-mix(in oklab, var(--note-tone-0) 32%, transparent);
   text-decoration: underline;
+  text-decoration-color: var(--note-tone-0);
+}
+::highlight(note-1) {
+  background-color: color-mix(in oklab, var(--note-tone-1) 32%, transparent);
+  text-decoration: underline;
+  text-decoration-color: var(--note-tone-1);
+}
+::highlight(note-2) {
+  background-color: color-mix(in oklab, var(--note-tone-2) 32%, transparent);
+  text-decoration: underline;
+  text-decoration-color: var(--note-tone-2);
+}
+::highlight(note-3) {
+  background-color: color-mix(in oklab, var(--note-tone-3) 32%, transparent);
+  text-decoration: underline;
+  text-decoration-color: var(--note-tone-3);
+}
+::highlight(note-4) {
+  background-color: color-mix(in oklab, var(--note-tone-4) 32%, transparent);
+  text-decoration: underline;
+  text-decoration-color: var(--note-tone-4);
+}
+::highlight(note-5) {
+  background-color: color-mix(in oklab, var(--note-tone-5) 32%, transparent);
+  text-decoration: underline;
+  text-decoration-color: var(--note-tone-5);
+}
+::highlight(note-6) {
+  background-color: color-mix(in oklab, var(--note-tone-6) 32%, transparent);
+  text-decoration: underline;
+  text-decoration-color: var(--note-tone-6);
+}
+::highlight(note-7) {
+  background-color: color-mix(in oklab, var(--note-tone-7) 32%, transparent);
+  text-decoration: underline;
+  text-decoration-color: var(--note-tone-7);
 }
 

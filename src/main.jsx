@@ -45,7 +45,7 @@ function Workspace({user,logout}){
   const notes=changed?.source===record.data&&changed?.path===notePath?changed.list:record.data||[];
   function editNotes(fn){setChanged(prev=>({path:notePath,source:record.data,list:fn(prev?.source===record.data&&prev?.path===notePath?prev.list:record.data||[])}))}
   const add=async n=>{const result=await api(notePath,'POST',n);editNotes(list=>[result,...list])};
-  const update=async id=>{try{const result=await api('/notes/'+id,'PATCH',{public:!notes.find(n=>n.id===id).public});editNotes(list=>list.map(n=>n.id===id?result:n))}catch(e){setToast(e.message)}};
+  // 笔记一律公开，不再需要切换可见性
   const loadError=shelf.error||detail.error||chapter.error||record.error;
   return <div className="min-h-dvh bg-base-200/50">
     <header className="sticky top-0 z-30 bg-base-100 shadow-xs"><div className="navbar mx-auto h-16 max-w-[1440px] gap-2 px-4 sm:px-6 xl:px-8">
@@ -64,7 +64,7 @@ function Workspace({user,logout}){
         </ul>
       </div>
     </div></header>
-    <main className={'mx-auto w-full max-w-[1440px] px-4 sm:px-6 xl:px-8 '+(ch?'py-4':'py-4 sm:py-6 xl:py-8')}>{loadError?<div role="alert" className="alert">{loadError}<button className="btn" onClick={()=>location.reload()}>重试</button></div>:!shelf.data||(path&&!b)||(chapterPath&&(!ch||!record.data))?<p>正在加载…</p>:b?(ch?<Reader key={chapterPath} {...{b,ch,notes,update,add}} user={user.id} aiReady={user.aiReady} path={chapterPath} remove={setDeleting} notify={setToast}/>:<Series b={b}/>):<Shelf books={books}/>}</main>
+    <main className={'mx-auto w-full max-w-[1440px] px-4 sm:px-6 xl:px-8 '+(ch?'py-4':'py-4 sm:py-6 xl:py-8')}>{loadError?<div role="alert" className="alert">{loadError}<button className="btn" onClick={()=>location.reload()}>重试</button></div>:!shelf.data||(path&&!b)||(chapterPath&&(!ch||!record.data))?<p>正在加载…</p>:b?(ch?<Reader key={chapterPath} {...{b,ch,notes,add}} user={user.id} aiReady={user.aiReady} path={chapterPath} remove={setDeleting} notify={setToast}/>:<Series b={b}/>):<Shelf books={books}/>}</main>
     {deleting&&<Modal title="删除这条笔记？" close={()=>setDeleting(null)}><p>删除后无法恢复，章节原文不会改变。</p><div className="modal-action"><button className="btn" onClick={()=>setDeleting(null)}>保留笔记</button><button className="btn btn-error" onClick={async()=>{try{await api('/notes/'+deleting,'DELETE');editNotes(list=>list.filter(n=>n.id!==deleting));setDeleting(null);setToast('笔记已删除')}catch(e){setToast(e.message)}}}>确认删除</button></div></Modal>}
     {toast&&<div className="toast toast-center z-40"><div className="alert alert-success" role="status"><Check size={15}/>{toast}</div></div>}
   </div>;

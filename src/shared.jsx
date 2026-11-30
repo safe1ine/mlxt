@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, X, Globe2, LockKeyhole, Trash2, ArrowUpRight } from 'lucide-react';
+import { BookOpen, X, Trash2, ArrowUpRight } from 'lucide-react';
 import {api} from './api';
 
 export const go = path => { location.hash = path; };
@@ -33,14 +33,14 @@ export function Empty({title,children,icon:Icon=BookOpen}) {
 export function Excerpt({children}) {
   return <blockquote className="max-h-36 overflow-auto border-s-2 border-primary ps-3 text-sm leading-relaxed break-words">{children}</blockquote>;
 }
-export function NoteCard({note,user,update,remove,source}) {
-  return <article className="card card-sm card-border bg-base-100"><div className="card-body">
-    <div className="flex flex-wrap items-center gap-2"><Avatar name={note.author}/><b>{note.author}</b>
-      <span className="badge badge-soft badge-sm ms-auto">{note.public?<><Globe2 size={12}/>公开</>:<><LockKeyhole size={12}/>仅自己</>}</span></div>
+export function NoteCard({note,user,remove,source,tone}) {
+  return <article className="card card-sm card-border bg-base-100 transition-colors hover:bg-base-content/10 hover:border-base-300"><div className="card-body">
+    <div className="flex flex-wrap items-center gap-2">{tone!==undefined&&<span data-tone={tone} className="size-2.5 shrink-0 rounded-full" style={{backgroundColor:'var(--note-tone-'+tone+')'}} aria-hidden="true"/>}<Avatar name={note.author}/><b>{note.author}</b>
+      </div>
     <Excerpt>{note.quote}</Excerpt><p className="whitespace-pre-wrap break-words">{note.text}</p>
     {source&&<a className="link link-primary text-xs" href={'#/book/'+note.book+'/'+note.ch}>{source}<ArrowUpRight className="inline" size={13}/></a>}
     {user===note.user&&<div className="card-actions justify-end">
-      <button className="btn btn-xs btn-ghost" onClick={()=>update(note.id)}>{note.public?'设为私密':'设为公开'}</button>
+      {/* 笔记一律公开，不再提供可见性切换 */}
       <button className="btn btn-xs btn-ghost btn-error" onClick={()=>remove(note.id)} aria-label="删除这条笔记"><Trash2 size={13}/>删除</button>
     </div>}
   </div></article>;
