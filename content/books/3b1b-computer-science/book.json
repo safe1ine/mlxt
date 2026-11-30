@@ -1,7 +1,7 @@
 {
   "id": "3b1b-computer-science",
   "title": "计算机科学专题",
-  "desc": "3Blue1Brown 计算机科学专题精选 5 课：熵与压缩、Wordle 信息论、比特币、256 位安全与汉明码；公式统一为 KaTeX，插图本地化，按小节整理为中文精读版。",
+  "desc": "3Blue1Brown 计算机科学专题全 13 课：熵与压缩、Wordle 信息论、比特币、256 位安全、流行病模拟、汉明码、Grover 量子搜索、汉诺塔与谢尔宾斯基。公式统一为 KaTeX，插图本地化，按原课小节整理为中文精读版。",
   "order": 4,
   "cover": "cover-computer-science.webp",
   "chapters": [
@@ -11,19 +11,51 @@
     },
     {
       "id": "02",
-      "file": "02-wordle.md"
+      "file": "02-cross-entropy.md"
     },
     {
       "id": "03",
-      "file": "03-bitcoin.md"
+      "file": "03-arithmetic-codes.md"
     },
     {
       "id": "04",
-      "file": "04-256-bit.md"
+      "file": "04-wordle.md"
     },
     {
       "id": "05",
-      "file": "05-hamming-codes.md"
+      "file": "05-wordle-2.md"
+    },
+    {
+      "id": "06",
+      "file": "06-bitcoin.md"
+    },
+    {
+      "id": "07",
+      "file": "07-256-bit-security.md"
+    },
+    {
+      "id": "08",
+      "file": "08-epidemic-simulations.md"
+    },
+    {
+      "id": "09",
+      "file": "09-hamming-codes.md"
+    },
+    {
+      "id": "10",
+      "file": "10-hamming-codes-2.md"
+    },
+    {
+      "id": "11",
+      "file": "11-grover.md"
+    },
+    {
+      "id": "12",
+      "file": "12-grover-clarification.md"
+    },
+    {
+      "id": "13",
+      "file": "13-hanoi-sierpinski.md"
     }
   ]
 }

@@ -1,29 +1,49 @@
 {
   "id": "3b1b-differential-equations",
   "title": "微分方程",
-  "desc": "3Blue1Brown 微分方程专题精选 5 课：动力系统、偏微分方程与热方程、傅里叶级数、复指数与拉普拉斯变换；公式统一为 KaTeX，插图本地化，按小节整理为中文精读版。",
+  "desc": "3Blue1Brown 微分方程专题全 10 课：动力系统、偏微分方程、热方程、傅里叶级数、复指数、拉普拉斯变换、矩阵指数与指数增长。公式统一为 KaTeX，插图本地化，按原课小节整理为中文精读版。",
   "order": 5,
   "cover": "cover-differential-equations.webp",
   "chapters": [
     {
       "id": "01",
-      "file": "01-tour.md"
+      "file": "01-differential-equations.md"
     },
     {
       "id": "02",
-      "file": "02-pde-heat.md"
+      "file": "02-pdes.md"
     },
     {
       "id": "03",
-      "file": "03-fourier-series.md"
+      "file": "03-heat-equation.md"
     },
     {
       "id": "04",
-      "file": "04-complex-exponents.md"
+      "file": "04-fourier-series.md"
     },
     {
       "id": "05",
-      "file": "05-laplace.md"
+      "file": "05-complex-exponents.md"
+    },
+    {
+      "id": "06",
+      "file": "06-laplace-transform.md"
+    },
+    {
+      "id": "07",
+      "file": "07-laplace-for-odes.md"
+    },
+    {
+      "id": "08",
+      "file": "08-eulers-formula.md"
+    },
+    {
+      "id": "09",
+      "file": "09-matrix-exponents.md"
+    },
+    {
+      "id": "10",
+      "file": "10-exponential-epidemics.md"
     }
   ]
 }
