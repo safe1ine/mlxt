@@ -189,7 +189,7 @@ const toolsPanel=(      <section ref={side} className="card flex-1 min-h-0 min-w
         {messages.map((m,i)=>m.role==='user'?(
           <div className="chat chat-end" key={i}><span className="sr-only">我的提问：</span>
             <div className="chat-bubble chat-bubble-primary min-w-0 max-w-[95%] p-4">
-              {m.quote&&<blockquote className="mb-2 max-h-36 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-white/10 px-3 py-2 text-xs leading-relaxed">{m.quote}</blockquote>}
+              {m.quote&&<blockquote className="mb-2 rounded-lg bg-white/10 px-3 py-2 text-xs leading-relaxed"><span className="line-clamp-3 whitespace-pre-wrap break-words">{m.quote}</span></blockquote>}
               <p className="whitespace-pre-wrap break-words">{m.text}</p>
             </div>
           </div>
@@ -199,7 +199,7 @@ const toolsPanel=(      <section ref={side} className="card flex-1 min-h-0 min-w
           </div>
         ))}
       </div><form className="space-y-2 border-t border-base-300 p-3" onSubmit={e=>{e.preventDefault();send()}}>
-        {quoted&&<div className="alert alert-soft py-2"><Quote size={14}/><span className="line-clamp-2 break-all text-xs">{quoted}</span><button type="button" className="btn btn-circle btn-ghost btn-xs" aria-label="移除引用" onClick={()=>setQuoted('')}><X size={13}/></button></div>}
+        {quoted&&<div className="alert alert-soft py-2"><Quote size={14}/><span className="line-clamp-3 min-w-0 whitespace-pre-wrap break-words text-xs">{quoted}</span><button type="button" className="btn btn-circle btn-ghost btn-xs" aria-label="移除引用" onClick={()=>setQuoted('')}><X size={13}/></button></div>}
         <div className="relative">
           <textarea disabled={!aiReady} maxLength={4000} className="textarea w-full resize-none pb-12 pe-11 text-base lg:text-sm" rows="2" ref={input} aria-label="关于本章提问" placeholder={aiReady?'关于这一章，聊点什么…':'AI 助教尚未配置'} value={prompt} onChange={e=>setPrompt(e.target.value)} onKeyDown={e=>{if(e.key!=='Enter'||e.nativeEvent.isComposing)return;if(e.shiftKey||e.ctrlKey||e.metaKey){e.preventDefault();const el=e.currentTarget,s=el.selectionStart,t=el.selectionEnd;setPrompt(p=>p.slice(0,s)+'\n'+p.slice(t));requestAnimationFrame(()=>{el.selectionStart=el.selectionEnd=s+1})}else{e.preventDefault();send()}}}/>
           <button className="btn btn-sm btn-primary btn-square absolute bottom-2 right-2" disabled={!aiReady||busy||!prompt.trim()} aria-label="发送提问">{busy?<span className="loading loading-spinner loading-xs" aria-hidden="true"/>:<ArrowUp size={16}/>}</button>
