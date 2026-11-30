@@ -1,0 +1,4 @@
+import {config} from './config.js';import {account,openStore} from './store.js';import {createInterface} from 'node:readline/promises';import {Writable} from 'node:stream';
+async function password(){if(!process.stdin.isTTY)throw Error('请在交互终端中输入密码');const silent=new Writable({write(_chunk,_enc,cb){cb()}});const rl=createInterface({input:process.stdin,output:silent,terminal:true});try{process.stdout.write('新密码（不回显）：');const first=await rl.question('');process.stdout.write('\n确认密码：');if(first!==await rl.question(''))throw Error('两次密码不一致');return first}finally{rl.close();process.stdout.write('\n')}}
+const [action,name]=process.argv.slice(2);let db;try{db=openStore(config().storage.database);const rows=await account(db,action,name,['create','reset-password'].includes(action)?await password():undefined);if(rows)console.table(rows);else console.log('账号操作已完成')}catch(e){console.error(e.message);process.exitCode=1}finally{db?.close()}
+

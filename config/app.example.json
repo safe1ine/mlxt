@@ -1,0 +1,19 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 3000,
+    "origin": "http://localhost:3000"
+  },
+  "storage": {
+    "database": "./data/xingxuetang.sqlite",
+    "books": "./content/books"
+  },
+  "session": {
+    "ttlDays": 14
+  },
+  "ai": {
+    "baseurl": "https://api.anthropic.com",
+    "apikey": "",
+    "modelname": ""
+  }
+}

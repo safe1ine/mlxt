@@ -1,16 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, X, Globe2, LockKeyhole, Trash2, ArrowUpRight } from 'lucide-react';
-import { people } from './library';
+import {api} from './api';
 
 export const go = path => { location.hash = path; };
-export function useSaved(key, initial) {
-  const [value, set] = useState(() => {
-    try { const raw = localStorage.getItem('shanye.1.' + key); return raw === null ? initial : JSON.parse(raw); }
-    catch { return initial; }
-  });
-  useEffect(() => { try { localStorage.setItem('shanye.1.' + key, JSON.stringify(value)); } catch {} }, [key, value]);
-  return [value, set];
-}
 
 export function Brand() {
   return <div className="flex items-center gap-3">
@@ -43,7 +35,7 @@ export function Excerpt({children}) {
 }
 export function NoteCard({note,user,update,remove,source}) {
   return <article className="card card-sm card-border bg-base-100"><div className="card-body">
-    <div className="flex flex-wrap items-center gap-2"><Avatar name={people[note.user]}/><b>{people[note.user]}</b>
+    <div className="flex flex-wrap items-center gap-2"><Avatar name={note.author}/><b>{note.author}</b>
       <span className="badge badge-soft badge-sm ms-auto">{note.public?<><Globe2 size={12}/>公开</>:<><LockKeyhole size={12}/>仅自己</>}</span></div>
     <Excerpt>{note.quote}</Excerpt><p className="whitespace-pre-wrap break-words">{note.text}</p>
     {source&&<a className="link link-primary text-xs" href={'#/book/'+note.book+'/'+note.ch}>{source}<ArrowUpRight className="inline" size={13}/></a>}
@@ -54,11 +46,8 @@ export function NoteCard({note,user,update,remove,source}) {
   </div></article>;
 }
 export function Login({choose}) {
-  return <main className="hero min-h-dvh bg-base-200"><div className="hero-content w-full">
-    <section className="card w-full max-w-md bg-base-100 shadow-sm"><div className="card-body gap-5"><Brand/>
-      <h1 className="card-title text-2xl">一起翻开下一页。</h1><p>选择一个演示身份，进入共享书架。不同身份有各自的私密笔记与章节对话。</p>
-      <div className="grid gap-2">{Object.entries(people).map(([id,name],i)=><button className={'btn '+(!i?'btn-primary':'btn-outline')} key={id} onClick={()=>choose(id)}>以{name}的身份进入<ArrowUpRight size={16}/></button>)}</div>
-      <small className="text-base-content/65">前端原型 · 无需密码，不代表真实身份验证</small>
-    </div></section></div></main>;
+ const [error,setError]=useState(''),[busy,setBusy]=useState(false);
+ async function submit(e){e.preventDefault();if(busy)return;const data=new FormData(e.currentTarget);setBusy(true);setError('');try{choose(await api('/auth/login','POST',Object.fromEntries(data)))}catch(e){setError(e.message)}finally{setBusy(false)}}
+ return <main className="hero min-h-dvh bg-base-200"><form onSubmit={submit} className="card m-4 w-[min(26rem,92vw)] bg-base-100 shadow-sm"><div className="card-body gap-4"><Brand/><label className="fieldset">账号<input className="input w-full" name="username" autoComplete="username" required autoFocus/></label><label className="fieldset">密码<input type="password" className="input w-full" name="password" autoComplete="current-password" required/></label>{error&&<p role="alert" className="text-error">{error}</p>}<button className="btn btn-primary" disabled={busy}>{busy?'正在登录…':'登录'}</button></div></form></main>
 }
 
