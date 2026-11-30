@@ -8,6 +8,40 @@
 }
 
 html { scroll-padding-top: 4rem; }
+.chat-transcript {
+  font-size: .9375rem;
+  --text-xs: .6875rem;
+  --text-sm: .8125rem;
+  --text-xl: 1.1875rem;
+}
+.numbered-code > code {
+  display: block;
+  padding: 1rem 0;
+  overflow: visible;
+  white-space: pre;
+  background: transparent;
+}
+.numbered-line {
+  display: inline-block;
+  position: relative;
+  width: 100%;
+  min-height: 1lh;
+  padding-inline: calc(var(--line-digits) + 1.5rem) 1rem;
+  vertical-align: top;
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+}
+.line-number {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--line-digits) + 1rem);
+  padding-inline-end: .5rem;
+  border-inline-end: 1px solid currentColor;
+  text-align: end;
+  opacity: .55;
+  user-select: none;
+}
+.line-number::before { content: attr(data-number); }
 @plugin "daisyui" {
   themes: light --default;
   logs: false;

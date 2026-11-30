@@ -30,16 +30,16 @@ export function Empty({title,children,icon:Icon=BookOpen}) {
   </div></div>;
 }
 export function Excerpt({children,preview=false,onLocate}) {
-  const classes='border-s-2 border-primary ps-3 text-sm leading-relaxed break-words ';
-  if(onLocate)return <button type="button" title="定位到原文" onClick={onLocate} className={classes+'w-full cursor-pointer bg-base-content/[0.03] text-start transition-colors hover:bg-base-content/10 focus-visible:outline-primary'}><span className="line-clamp-2 whitespace-pre-wrap">{children}</span></button>;
-  return <blockquote className={classes+(preview?'line-clamp-2 whitespace-pre-wrap':'max-h-36 overflow-auto')}>{children}</blockquote>;
+  const classes='border-s-2 border-primary ps-3 leading-relaxed break-words ';
+  if(onLocate)return <button type="button" title="定位到原文" onClick={onLocate} className={classes+'w-full cursor-pointer bg-base-content/[0.03] text-start text-xs transition-colors hover:bg-base-content/10 focus-visible:outline-primary'}><span className="line-clamp-2 whitespace-pre-wrap">{children}</span></button>;
+  return <blockquote className={classes+(preview?'line-clamp-2 whitespace-pre-wrap text-xs':'max-h-36 overflow-auto text-sm')}>{children}</blockquote>;
 }
-export function NoteCard({note,user,remove,source,tone,targetRef,onLocate}) {
+export function NoteCard({note,user,remove,source,tone,targetRef,onLocate,children}) {
   return <article ref={targetRef} tabIndex={-1} aria-current={targetRef?'true':undefined} className="card card-sm card-border overflow-hidden border-base-content/20 bg-base-100 outline-none">
     <header className="flex min-h-10 items-center gap-2 border-b border-base-content/10 bg-base-200 px-4 py-2"><HugeiconsIcon icon={UserCircleIcon} size={20} color={tone!==undefined?'var(--note-tone-'+tone+')':'currentColor'} className="shrink-0" aria-hidden="true"/><b className="min-w-0 truncate" title={note.author}>{note.author}</b>
       {user===note.user&&<button className="btn btn-xs btn-ghost btn-error ms-auto shrink-0" onClick={()=>remove(note.id)} aria-label="删除这条笔记"><Trash2 size={13}/>删除</button>}
     </header><div className="card-body">
-    <Excerpt preview onLocate={()=>onLocate(note)}>{note.quote}</Excerpt><p className="whitespace-pre-wrap break-words">{note.text}</p>
+    <Excerpt preview onLocate={()=>onLocate(note)}>{note.quote}</Excerpt><div className="min-w-0 text-base leading-relaxed">{children}</div>
     {source&&<a className="link link-primary text-xs" href={'#/book/'+note.book+'/'+note.ch}>{source}<ArrowUpRight className="inline" size={13}/></a>}
   </div></article>;
 }

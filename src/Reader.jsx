@@ -44,15 +44,44 @@ function ChapterOutline({article,chapter,onJump}) {
   </nav>;
 }
 
-function Render({text,book}) {
-  return <div className="min-w-0 space-y-4 leading-relaxed break-words [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden">
-    <Markdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex,rehypeHighlight]} components={{
+// 先高亮再按源码换行拆分，跨行的字符串和注释仍保留原有的着色。
+function tokenLines(nodes){
+  const lines=[[]];
+  for(const node of nodes){
+    const pieces=node.type==='text'
+      ?node.value.split('\n').map(value=>value?[{type:'text',value}]:[])
+      :tokenLines(node.children||[]).map(children=>[{...node,children}]);
+    pieces.forEach((piece,i)=>{if(i)lines.push([]);lines.at(-1).push(...piece)});
+  }
+  return lines;
+}
+function numberCodeLines(){
+  return function visit(node){
+    const code=node.tagName==='pre'&&node.children?.[0];
+    if(code?.tagName!=='code'){node.children?.forEach(visit);return}
+    const lines=tokenLines(code.children);
+    // Markdown 的末尾换行不额外编号，其余空行照常计数。
+    const trailing=lines.length>1&&!lines.at(-1).length;
+    if(trailing)lines.pop();
+    code.properties.style='--line-digits:'+String(lines.length).length+'ch';
+    code.children=lines.flatMap((children,i)=>[
+      {type:'element',tagName:'span',properties:{className:['numbered-line']},children:[
+        {type:'element',tagName:'span',properties:{className:['line-number'],ariaHidden:true,'data-number':i+1},children:[]},...children]},
+      ...(i<lines.length-1||trailing?[{type:'text',value:'\n'}]:[])
+    ]);
+  };
+}
+function Render({text,book,lineNumbers=false}) {
+  return <div className="min-w-0 space-y-4 leading-relaxed break-words [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_blockquote]:rounded-r [&_blockquote]:bg-base-content/[0.05] [&_blockquote]:py-2 [&_blockquote]:pe-3">
+    <Markdown remarkPlugins={[remarkMath]} rehypePlugins={lineNumbers?[rehypeKatex,rehypeHighlight,numberCodeLines]:[rehypeKatex,rehypeHighlight]} components={{
       h2:({children})=><h2 className="mt-6 text-xl font-bold">{children}</h2>,
       h3:({children})=><h3 className="font-semibold">{children}</h3>,
       blockquote:({children})=><Excerpt>{children}</Excerpt>,
       ol:({children})=><ol className="list-decimal space-y-1 ps-5">{children}</ol>,
       ul:({children})=><ul className="list-disc space-y-1 ps-5">{children}</ul>,
-      pre:({children})=><div className="min-w-0 max-w-full overflow-hidden rounded-box"><pre className="overflow-x-auto text-sm [&>code]:block [&>code]:overflow-x-auto [&>code]:bg-neutral [&>code]:p-4 [&>code]:text-neutral-content">{children}</pre></div>,
+      pre:({children})=>lineNumbers
+        ?<pre className="numbered-code min-w-0 rounded-box bg-neutral text-sm text-neutral-content">{children}</pre>
+        :<div className="min-w-0 max-w-full overflow-hidden rounded-box"><pre className="min-w-0 overflow-x-auto text-sm [&>code]:block [&>code]:overflow-x-auto [&>code]:bg-neutral [&>code]:p-4 [&>code]:text-neutral-content">{children}</pre></div>,
       img:({src,alt})=><img className="w-full rounded-box" src={asset(book,src)} alt={alt} loading="lazy"/>,
       a:({href,children})=><a className="link link-primary" href={href?.startsWith('assets/')?asset(book,href):href} target="_blank" rel="noreferrer">{children}</a>
     }}>{text}</Markdown>
@@ -155,10 +184,20 @@ const toolsPanel=(      <section ref={side} className="card flex-1 min-h-0 min-w
       {tab==='ai'&&chatWarning&&<p role="alert" className="px-4 py-1 text-xs text-error">{chatWarning}</p>}
       <div role="tabpanel" id="reading-panel" aria-labelledby={'tab-'+tab} className="flex min-h-0 flex-1 flex-col">
       {tab==='notes'?<div ref={noteList} className="space-y-4 overflow-y-auto p-4">
-        {notes.map(n=><NoteCard key={n.id} note={n} {...{user,remove}} onLocate={locateQuote} tone={toneOf(n.id)} targetRef={jump?.id===n.id?targetCard:undefined}/>)}{!notes.length&&<Empty icon={Feather} title="等你落下第一笔">阅读时遇到有感触的文字，就把它留下。</Empty>}
-      </div>:<><div className="min-h-0 flex-1 space-y-4 overflow-auto p-4" ref={thread}>
-        {messages.map((m,i)=><div className={'chat '+(m.role==='user'?'chat-end':'chat-start')} key={i}><div className="chat-header">{m.role==='ai'?'茉莉学堂助教':'我'}</div>
-          <div className={'chat-bubble min-w-0 max-w-[95%] '+(m.role==='user'?'chat-bubble-primary':'')}>{m.quote&&<Excerpt>{m.quote}</Excerpt>}{m.role==='user'?<p className="whitespace-pre-wrap break-words">{m.text}</p>:m.text?<Render text={m.text} book={b.id}/>:busy&&i===messages.length-1?<span className="flex items-center gap-2 text-base-content/60" role="status"><span className="loading loading-dots loading-sm"/><span className="sr-only">正在生成回答</span></span>:null}</div></div>)}
+        {notes.map(n=><NoteCard key={n.id} note={n} {...{user,remove}} onLocate={locateQuote} tone={toneOf(n.id)} targetRef={jump?.id===n.id?targetCard:undefined}><Render text={n.text} book={b.id}/></NoteCard>)}{!notes.length&&<Empty icon={Feather} title="等你落下第一笔">阅读时遇到有感触的文字，就把它留下。</Empty>}
+      </div>:<><div className="chat-transcript min-h-0 flex-1 space-y-4 overflow-auto p-4" ref={thread}>
+        {messages.map((m,i)=>m.role==='user'?(
+          <div className="chat chat-end" key={i}><span className="sr-only">我的提问：</span>
+            <div className="chat-bubble chat-bubble-primary min-w-0 max-w-[95%] p-4">
+              {m.quote&&<blockquote className="mb-2 max-h-36 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-white/10 px-3 py-2 text-xs leading-relaxed">{m.quote}</blockquote>}
+              <p className="whitespace-pre-wrap break-words">{m.text}</p>
+            </div>
+          </div>
+        ):(
+          <div className="min-w-0" key={i}><span className="sr-only">助教回复：</span>
+            {m.text?<Render text={m.text} book={b.id}/>:busy&&i===messages.length-1?<span className="flex items-center gap-2 text-base-content/60" role="status"><span className="loading loading-dots loading-sm"/><span className="sr-only">正在生成回答</span></span>:null}
+          </div>
+        ))}
       </div><form className="space-y-2 border-t border-base-300 p-3" onSubmit={e=>{e.preventDefault();send()}}>
         {quoted&&<div className="alert alert-soft py-2"><Quote size={14}/><span className="line-clamp-2 break-all text-xs">{quoted}</span><button type="button" className="btn btn-circle btn-ghost btn-xs" aria-label="移除引用" onClick={()=>setQuoted('')}><X size={13}/></button></div>}
         <div className="relative">
@@ -171,7 +210,7 @@ return <div>
   <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(16rem,1fr)]">
     <section ref={article} className="card min-w-0 bg-base-100 shadow-sm [&_:is(h1,h2,h3)]:scroll-mt-4"><div className="card-body gap-4 sm:p-8">
       <h1 className="card-title break-words text-2xl sm:text-3xl">{ch.title}</h1>
-      <div ref={content} className="min-w-0 max-w-[44em] text-base [&_p]:leading-[1.8]"><ChapterBody text={ch.body} book={b.id}/></div>
+      <div ref={content} className="min-w-0 max-w-[44em] text-base [&_p]:leading-[1.8]"><ChapterBody text={ch.body} book={b.id} lineNumbers/></div>
       <div className="divider my-1"/><footer className="card-actions justify-between">{index>0?<a className="btn btn-sm" href={'#/book/'+b.id+'/'+b.chapters[index-1].id}><ArrowLeft size={14}/>上一章</a>:<span/>}
         {index+1<b.chapters.length&&<a className="btn btn-sm btn-primary" href={'#/book/'+b.id+'/'+b.chapters[index+1].id}>下一章<ArrowRight size={14}/></a>}
       </footer></div></section>
@@ -189,7 +228,7 @@ return <div>
     <button className="btn btn-sm btn-neutral join-item" onClick={()=>{setDraft(sel);setText('');setPub(true);resetSel()}}><PenLine size={14}/>写笔记</button>
     <button className="btn btn-sm btn-neutral join-item" onClick={()=>{setQuoted(sel.quote);resetSel();focusPanel('ai');requestAnimationFrame(()=>input.current?.focus({preventScroll:true}))}}><MessageCircleQuestion size={14}/>问 AI</button></div>}
   {draft&&<Modal title="写一条笔记" close={()=>setDraft(null)}><Excerpt preview>{draft.quote}</Excerpt>
-    <fieldset className="fieldset"><label className="fieldset-legend" htmlFor="note">我的想法</label><textarea id="note" className="textarea w-full" rows="4" autoFocus value={text} onChange={e=>setText(e.target.value)} placeholder="记下此刻的想法…"/>
+    <fieldset className="fieldset"><label className="fieldset-legend" htmlFor="note">我的想法</label><textarea id="note" className="textarea w-full" rows="4" autoFocus value={text} onChange={e=>setText(e.target.value)} placeholder="记下想法，支持 Markdown 和 LaTeX 公式…"/>
       </fieldset>
     <div className="modal-action"><button className="btn" onClick={()=>setDraft(null)}>取消</button><button disabled={saving||!text.trim()} className="btn btn-primary" onClick={async()=>{setSaving(true);try{await add({quote:draft.quote,offset:draft.offset,prefix:draft.prefix,suffix:draft.suffix,version:ch.version,text:text.trim()});setDraft(null);focusPanel('notes');notify('笔记已保存')}catch(e){notify(e.message)}finally{setSaving(false)}}}>保存笔记</button></div></Modal>}
   {confirmClear&&<Modal title="清除本章聊天记录？" close={()=>setConfirmClear(false)}>
