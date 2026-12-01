@@ -65,7 +65,7 @@ def clean(s: str) -> str:
     s = re.sub(r"^---\n.*?\n---\n", "", s, flags=re.S)           # 元数据
     s = re.sub(r"^import .*$", "", s, flags=re.M)                # import 行
     s = re.sub(r"```.*?```", "", s, flags=re.S)                  # 代码块
-    s = re.sub(r"\$$.*?$\$", "", s, flags=re.S)                # 公式
+    s = re.sub(r"\$\$.*?\$\$", "", s, flags=re.S)                # 公式
     s = re.sub(r"<([A-Z]\w*)\b[^>]*?/>", "", s, flags=re.S)      # 自闭合组件 <X ... />
     s = re.sub(r"<([A-Z]\w*)\b.*?</\1>", "", s, flags=re.S)      # 成对组件 <X>...</X>（Note 等）
     s = re.sub(r"<[^>]+>", "", s)                                # 剩下的 HTML 标签
