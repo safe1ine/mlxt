@@ -1,7 +1,7 @@
 {
   "id": "3b1b-neural-networks",
   "title": "从感知机到大语言模型",
-  "desc": "3Blue1Brown 神经网络系列全 9 课。第一章为逐段中文全文；其余章节目前为中文精读（非全文翻译）。公式统一为 KaTeX，插图全部本地化。",
+  "desc": "3Blue1Brown 神经网络系列全 9 课。前两章为逐段中文全文；其余章节目前为中文精读（非全文翻译）。公式统一为 KaTeX，插图全部本地化。",
   "order": 1,
   "cover": "cover-neural-networks.webp",
   "chapters": [
