@@ -1,191 +1,144 @@
 # 从线性变换看叉积
 
-叉积的公式可能显得神秘，或者像某种疯狂巧合。但它不是。叉积与行列式之间存在根本联系。
+叉积公式看起来像谜团，或某种疯狂巧合。但它不是。叉积与行列式之间有根本联系。
 
-*2016 年 9 月 1 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss · [观看视频](https://www.youtube.com/watch?v=BaM7OCEm3G0)*
+“从 Grothendieck 那里，我还学到不要以证明困难为荣：困难意味着我们没理解。目标是画出一幅风景，使证明在其中显而易见。”
 
-> 从 [Grothendieck] 那里，我还学到不要以证明的困难为荣：困难意味着我们还没有理解。目标应该是画出这样一幅风景，让证明在其中变得显然。
->
-> \- Pierre Deligne
+—— Pierre Deligne
 
-上一章我们讲了如何计算两个向量的三维叉积 $\vec{\mathbf{v}}\times\vec{\mathbf{w}}$。这个做法很古怪：写一个矩阵，第二列是 $\vec{\mathbf{v}}$ 的坐标，第三列是 $\vec{\mathbf{w}}$ 的坐标；但第一列的元素竟然是基向量 $\hat{\imath}$、$\hat{\jmath}$、$\hat{k}$，并在计算时假装它们是数字。
+上一章讲如何计算两个三维向量的叉积 $\mathbf v\times\mathbf w$。做法很怪：写一个矩阵，第二列是 $\mathbf v$ 坐标，第三列是 $\mathbf w$ 坐标，第一列却放基向量 $\hat{\imath},\hat{\jmath},\hat{k}$，计算时把它们当数。
 
-$$
-\left[\begin{array}{l}v_1 \\v_2 \\v_3\end{array}\right]
-\times
-\left[\begin{array}{l}w_1 \\w_2 \\w_3\end{array}\right]
-=
-\det\left(\left[\begin{array}{lll}\hat{\imath} & v_1 & w_1 \\\hat{\jmath} & v_2 & w_2 \\\hat{k} & v_3 & w_3\end{array}\right]\right)
-$$
+如果不管怪异，一路算下去，会得到某个常数乘 $\hat{\imath}$，加某个常数乘 $\hat{\jmath}$，加某个常数乘 $\hat{k}$，定义一个新三维向量。
 
-如果你不管这种古怪，硬着头皮算下去，就会得到「某个常数乘以 $\hat{\imath}$，加某个常数乘以 $\hat{\jmath}$，再加某个常数乘以 $\hat{k}$」，这定义了一个新的三维向量。
+然后学生通常被告知：相信这个结果向量具有以下几何性质。
 
-$$
-\vec{\mathbf{p}} = \hat{\imath}\underbrace{\left(v_2 w_3-v_3 w_2\right)}_{\text{某个数}}+\hat{\jmath}\underbrace{\left(v_3 w_1-v_1 w_3\right)}_{\text{某个数}}+\hat{k}\underbrace{\left(v_1 w_2-v_2 w_1\right)}_{\text{某个数}}
-$$
+有暴力计算方法验证，但我想分享一条非常优雅的推理。它需要一些背景：第 5 章行列式、第 9 章对偶性。需要的话回去看。
 
-![叉积与平行四边形](assets/cross-products-extended/introduction/CrossProductParallelogram.svg)
+## 变换光照下
 
-到这里，学生通常被告知「相信就好」：得到的向量具有以下几何性质：
+回顾对偶性：任何从某空间到数轴的线性变换，都对应该空间中唯一向量；施加变换等于与该向量做点积。
 
-- 长度等于 $\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$ 张成的平行四边形面积。
-- 方向垂直于 $\vec{\mathbf{v}}$ 和 $\vec{\mathbf{w}}$。
-- 方向服从右手定则：食指指向 $\vec{\mathbf{v}}$，中指指向 $\vec{\mathbf{w}}$，竖起大拇指，拇指就指向新向量的方向。
+任何二维到一维的线性变换都对应某个向量。
 
-![右手定则](assets/cross-products-extended/introduction/RightHandRule.svg)
+数值上，因为这种变换由只有一行的矩阵描述，每列告诉基向量落到的数。用这个矩阵乘向量 $\mathbf v$，计算上等于把矩阵横过来得到的向量与 $\mathbf v$ 做点积。
 
-有一些暴力计算的方法可以验证这些事实，但我想分享一条非常优雅的推理。不过它需要一点背景，所以我假设大家都读过第 5 章（行列式）和第 9 章（对偶性）。如果需要，回去看看。
+结论：在数学荒野中遇到一个到数轴的线性变换，就能把它匹配到某个向量，叫变换的“对偶向量”；施加变换等于与该向量点积。
 
-## 在变换的光照下
+## 想法
 
-回顾一下：对偶性的意思是，只要你有一个从某个空间到数轴的线性变换，就存在该空间中唯一一个向量与它对应——执行这个线性变换，等同于与那个向量求点积。
+叉积给这个过程一个漂亮例子。需要一点功夫，但值得。我要定义一个三维到数轴的线性变换，它由两个向量 $\mathbf v,\mathbf w$ 定义。然后把这个变换与它在三维空间中的对偶向量对应起来，这个对偶向量就是 $\mathbf v\times\mathbf w$。理解这个变换，就能看清叉积的几何与计算之间的联系。
 
-![线性变换与 1x2 矩阵](assets/cross-products-extended/transformations/LinearTransformationVectorRelatedTo1x2Matrix.svg)
+先退一步：二维中，计算二维叉积要取一个矩阵的行列式，矩阵列是两向量坐标。没有基向量塞进矩阵的胡闹，只是普通行列式，返回数。几何上，它给出两向量张成的平行四边形面积，符号取决于定向。
 
-*任何二维到一维的线性变换，都对应某个向量。*
+如果不知道三维叉积，你可能会想：取三个三维向量 $\mathbf u,\mathbf v,\mathbf w$，把坐标作为 $3\times3$ 矩阵的列，算行列式。第 5 章说过，几何上这给出三向量张成的平行六面体体积，符号取决于右手定则定向。
 
-从数值上看，这是因为这类变换由一个只有一行的矩阵描述，每一列告诉你对应基向量落在哪个数字上。用这个矩阵乘某个向量 $\vec{\mathbf{v}}$，在计算上等同于把矩阵横过来得到向量，再与 $\vec{\mathbf{v}}$ 求点积。
+当然，这不是三维叉积；真正的叉积取两个向量，吐出一个向量，而不是取三个向量吐一个数。但这个想法已经很接近。
 
-![点积与对应的变换](assets/cross-products-extended/transformations/DotProductAndCorrespondingTransformation.svg)
+把第一个向量 $\mathbf u$ 看成变量，$\mathbf v,\mathbf w$ 固定。
 
-结论是：当你在数学的野外遇到一个到数轴的线性变换时，你总能把它匹配到某个向量，叫做这个变换的「对偶向量」；执行该变换，等同于与这个对偶向量求点积。
+于是得到一个三维到数轴的函数：输入 $\mathbf u$，取矩阵行列式，矩阵第一列是 $\mathbf u$，另两列是固定向量 $\mathbf v,\mathbf w$。几何上，对任意输入 $\mathbf u$，考虑它和 $\mathbf v,\mathbf w$ 定义的平行六面体，返回其体积，符号取决于定向。而且这个函数是线性的。
 
-## 核心想法
+现在我们在数学荒野中有一个输出数的线性变换。对偶性该在脑中亮起了。要找描述这个变换的矩阵；因为三维到一维，它是 $1\times3$ 矩阵。也就是说，找 $1\times3$ 矩阵，使乘 $\mathbf u$ 的结果，等于把 $\mathbf u$ 放进一个 $3\times3$ 矩阵第一列（另两列是 $\mathbf v,\mathbf w$）后算行列式。
 
-叉积为这个过程提供了一个非常漂亮的例子。需要花点力气，但绝对值得。我要定义一个从三维空间到数轴的线性变换，它由两个向量 $\vec{\mathbf{v}}$ 和 $\vec{\mathbf{w}}$ 定义。然后，当我们把这个变换与它在三维空间中的对偶向量对应起来时，那个对偶向量就是 $\vec{\mathbf{v}}$ 和 $\vec{\mathbf{w}}$ 的叉积。理解这个变换，就能看清叉积的几何与计算之间的联系。
+用对偶性，把矩阵横过来，就是找特殊三维向量 $\mathbf p$，使 $\mathbf p\cdot\mathbf u$ 等于“把 $\mathbf u$ 放第一列算行列式”。
 
-![几何与计算的联系](assets/cross-products-extended/the-idea/ConnectionBetweenGeometryAndComputation.svg)
-
-先退一步：在二维中，计算 $\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$ 的二维叉积，就是求一个矩阵的行列式，矩阵的两列分别是这两个向量的坐标。这里没有把基向量塞进矩阵的荒唐做法，只是一个普通的行列式，返回一个数字。几何上，它给出这两个向量张成的平行四边形面积，并根据定向可能取负值。
-
-![回顾二维叉积](assets/cross-products-extended/the-idea/Recall2dCrossProduct.svg)
-
-如果你还不知道三维叉积，你可能会猜：它是不是取三个独立的三维向量 $\vec{\mathbf{u}}$、$\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$，把坐标作为 $3\times3$ 矩阵的三列，然后求行列式？正如第 5 章所说，几何上这会给出这三个向量张成的平行六面体体积，正负号取决于这三个向量按右手定则的定向。
-
-![学生可能会怎么想](assets/cross-products-extended/the-idea/WhatAStudentMightThink.svg)
-
-当然，你们都知道这不是三维叉积：真正的三维叉积接收两个向量、输出一个向量，而不是接收三个向量、输出一个数字。但这个想法其实已经很接近真正的叉积了。把第一个向量 $\vec{\mathbf{u}}$ 看成变量，$\vec{\mathbf{v}}$ 和 $\vec{\mathbf{w}}$ 固定。
-
-![把 u 看成变量](assets/cross-products-extended/the-idea/ConsiderUToBeAVariable.svg)
-
-于是我们得到一个从三维空间到数轴的函数：输入某个向量 $\vec{\mathbf{u}}$，输出一个数字——取一个矩阵的行列式，第一列是 $\vec{\mathbf{u}}$，另外两列是常向量 $\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$。几何上，这个函数的意思是：对任意输入 $\vec{\mathbf{u}}$，考虑由 $\vec{\mathbf{u}}$、$\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$ 定义的平行六面体，返回它的体积，并根据定向取正负号。更重要的是，这个函数是线性的。
-
-![三个向量的行列式，u 是变量](assets/cross-products-extended/the-idea/DeterminantOfThreeVectorsVariableU.svg)
-
-现在，我们在数学的野外遇到了一个输出数字的线性变换，对偶性的想法应该在你脑中活跃起来了。我们要找到描述这个变换的矩阵——它是一个 $1\times3$ 矩阵，因为变换从三维到一维。换句话说，我们要找一个 $1\times3$ 矩阵，使得用它乘某个向量 $\vec{\mathbf{u}}$，得到的结果，等同于把 $\vec{\mathbf{u}}$ 放进一个 $3\times3$ 矩阵的第一列（另外两列是 $\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$ 的坐标），再求行列式。
-
-![编码三维到一维变换的 1x3 矩阵](assets/cross-products-extended/the-idea/1By3MatrixEncodingThe3dTo1dTransformation.svg)
-
-如果从对偶性的角度想，把这个矩阵横过来，我们要找的是一个特殊的三维向量，记作 $\vec{\mathbf{p}}$，使得 $\vec{\mathbf{p}}$ 与任意向量 $\vec{\mathbf{u}}$ 求点积，等同于把 $\vec{\mathbf{u}}$ 放进矩阵第一列再求行列式。
-
-![把三维到一维变换表示成向量](assets/cross-products-extended/the-idea/3dTo1dTransformationAsVector.svg)
-
-稍后再讲几何，先看看这在计算上意味着什么。$\vec{\mathbf{p}}$ 与 $\vec{\mathbf{u}}$ 的点积会给出
+稍后讲几何，先看计算。$\mathbf p\cdot\mathbf u$ 给出：
 
 $$
-(\text{某个东西})\cdot x + (\text{某个东西})\cdot y + (\text{某个东西})\cdot z
+p_1u_1+p_2u_2+p_3u_3
 $$
 
-这些「某个东西」就是 $\vec{\mathbf{p}}$ 的坐标。计算右边的行列式，可以整理成
+这些“某个东西”就是 $\mathbf p$ 的坐标。计算右边行列式，可以整理成同样形式。
+
+这显示那些“某个东西”是什么，从而得到 $\mathbf p$ 的坐标。
+
+所以这些系数就是我们要找的 $\mathbf p$ 的坐标。
+
+做过叉积计算的人会觉得很熟：把乘 $x,y,z$ 的常数项收集起来，和代入符号 $\hat{\imath},\hat{\jmath},\hat{k}$ 后看各系数聚集在哪个项上，没有区别。代入基向量只是信号：应把这三个系数解释为向量坐标。
+
+换句话说，这个古怪计算可以看成某个问题的答案：“哪个向量 $\mathbf p$ 具有这样的性质：与 $\mathbf u$ 点积，等于把 $\mathbf u$ 放进第一列（另两列是 $\mathbf v,\mathbf w$）后算行列式？”
+
+现在到最酷的部分，把它和前面叉积的几何理解连起来。再问同一个问题，但这次用几何回答：“哪个三维向量 $\mathbf p$ 具有这样的性质：与任意向量 $\mathbf u$ 点积，等于 $\mathbf u,\mathbf v,\mathbf w$ 定义的平行六面体的有符号体积？”
+
+即使图中把 $\mathbf u$ 画成：
 
 $$
-(v_2 w_3 - v_3 w_2)\cdot x + (v_3 w_1 - v_1 w_3)\cdot y + (v_1 w_2 - v_2 w_1)\cdot z
+\begin{bmatrix}-2\\0\\3\end{bmatrix}
 $$
 
-这就显示了那些「某个东西」是什么，也就是向量 $\vec{\mathbf{p}}$ 的坐标。
+让平行六面体有具体体积，仍要把 $\mathbf u$ 看成自由变化的变量。
 
-![p 与 u 的点积](assets/cross-products-extended/the-idea/DotProductBetweenPAndU.svg)
+记住点积的几何解释：把另一个向量投影到 $\mathbf p$，投影长度乘 $\mathbf p$ 长度。
 
-所以，这些「某个东西」的答案，就给出了我们要找的向量 $\vec{\mathbf{p}}$ 的坐标。
+平行六面体体积可以这样看：取 $\mathbf v,\mathbf w$ 定义的平行四边形面积，乘以 $\mathbf u$ 垂直于该平面的分量长度（而不是 $\mathbf u$ 的总长度）。
 
-![p 的分量](assets/cross-products-extended/the-idea/DotProductBetweenPAndUComponentsOfP.svg)
+换句话说，我们的线性函数作用于给定向量，就是把它投影到垂直于 $\mathbf v,\mathbf w$ 的直线上，再乘 $\mathbf v,\mathbf w$ 平行四边形面积。但这等于与一个向量做点积：该向量垂直于 $\mathbf v,\mathbf w$，长度等于平行四边形面积！
 
-但任何真正做过叉积计算的人都会觉得这很熟悉：像这样把乘在 $x$、$y$、$z$ 上的常数项收集起来，和代入 $\hat{\imath}$、$\hat{\jmath}$、$\hat{k}$ 这些符号、看每个符号上聚了哪些系数，是一回事。代入 $\hat{\imath}$、$\hat{\jmath}$、$\hat{k}$，只是一种信号，告诉我们应该把这三个系数解释成一个向量的坐标。
+如果选对方向，点积为负的情况，正好对应 $\mathbf u,\mathbf v,\mathbf w$ 右手定则定向为负。例如，交换 $\mathbf v,\mathbf w$ 可快速反转定向，使平行六面体体积变号。
 
-![叉积与基向量](assets/cross-products-extended/the-idea/CrossProductHats.svg)
+所以刚找到一个向量 $\mathbf p$：与 $\mathbf u$ 点积，等于计算以 $\mathbf u,\mathbf v,\mathbf w$ 为列的 $3\times3$ 矩阵行列式！
 
-换句话说，这个古怪的计算可以看成某个问题的答案：「哪个向量 $\vec{\mathbf{p}}$ 具有这样的特殊性质：它与 $\vec{\mathbf{u}}$ 的点积，等同于把 $\vec{\mathbf{u}}$ 放进一个矩阵第一列（另外两列是 $\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$ 的坐标）再求行列式？」
+因此，前面用记号技巧算出的答案，必然对应这个向量。这就是计算与几何解释相关的根本原因！
 
-![某个问题的答案](assets/cross-products-extended/the-idea/AnswerToACertainQuestion.svg)
+## 结论
 
-接下来是最精彩的部分，它把这一切与我之前展示的叉积几何理解联系起来。我们再问一遍同样的问题，但这次尝试用几何而不是计算来回答：「哪个三维向量 $\vec{\mathbf{p}}$ 具有这样的性质：它与某个向量 $\vec{\mathbf{u}}$ 的点积，等于由 $\vec{\mathbf{u}}$、$\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$ 定义的平行六面体的有符号体积？」
+总结：我们定义了一个由 $\mathbf v,\mathbf w$ 决定的三维到数轴线性变换。
 
-![几何问题的答案](assets/cross-products-extended/the-idea/AnswerToAGeometricQuestion.svg)
+然后从两个角度理解它的对偶向量——施加变换等于与该向量点积。
 
-*虽然图中把 $\vec{\mathbf{u}}$ 画成 $\left[\begin{array}{c}-2\\0\\3\end{array}\right]$，让平行六面体有了具体体积，但仍要把 $\vec{\mathbf{u}}$ 看成一个可以自由变化的变量。*
+一方面，计算角度得到“把 $\hat{\imath},\hat{\jmath},\hat{k}$ 放进第一列算行列式”的技巧。
 
-记住，向量 $\vec{\mathbf{p}}$ 与另一个向量的点积，几何解释是：把另一个向量投影到 $\vec{\mathbf{p}}$ 上，再用投影长度乘以 $\vec{\mathbf{p}}$ 的长度。
+另一方面，几何角度推出对偶向量必须垂直于 $\mathbf v,\mathbf w$，长度等于两向量张成的平行四边形面积，方向由右手定则决定。
 
-![回顾点积](assets/cross-products-extended/the-idea/RecallDotProduct.svg)
+两种方法都让我们比只看公式更深入理解 $\mathbf v\times\mathbf w$。
 
-平行六面体（由 $\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$、$\vec{\mathbf{u}}$ 形成）的体积可以这样理解：取 $\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$ 定义的平行四边形面积，乘以的不是 $\vec{\mathbf{u}}$ 的长度，而是 $\vec{\mathbf{u}}$ 垂直于该平行四边形的分量。
-
-![叉积的几何与体积](assets/cross-products-extended/the-idea/CrossProductGeometryVolume.svg)
-
-换句话说，我们的线性函数作用在给定向量上的方式是：把该向量投影到同时垂直于 $\vec{\mathbf{v}}$ 和 $\vec{\mathbf{w}}$ 的直线上，再用投影长度乘以 $\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$ 张成的平行四边形面积。但这等同于：用 $\vec{\mathbf{u}}$ 与一个向量求点积——这个向量垂直于 $\vec{\mathbf{v}}$ 和 $\vec{\mathbf{w}}$，长度等于平行四边形面积！
-
-![叉积、平行四边形与点积](assets/cross-products-extended/the-idea/CrossProductParallelogramAndDotProduct.svg)
-
-如果给这个向量选择合适的方向，那么点积为负的情况，正好对应 $\vec{\mathbf{u}}$、$\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$ 按右手定则定向为负的情况。例如，快速反转定向的办法是交换 $\vec{\mathbf{v}}$ 和 $\vec{\mathbf{w}}$，这会翻转平行六面体体积的符号。
-
-![负向的情况](assets/cross-products-extended/the-idea/CrossProductParallelogramAndDotProductNegative.svg)
-
-这意味着我们刚刚找到了一个向量 $\vec{\mathbf{p}}$：它与某个向量 $\vec{\mathbf{u}}$ 的点积，等同于计算一个 $3\times3$ 矩阵的行列式，而这个矩阵的三列分别是 $\vec{\mathbf{u}}$、$\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$ 的坐标！
-
-![行列式与点积](assets/cross-products-extended/the-idea/DeterminantAndDotProduct.svg)
-
-所以，之前用记号技巧算出来的答案，必然对应这个向量。这就是计算与几何解释之间存在联系的根本原因！
-
-## 结语
-
-总结一下刚才发生的事：我们定义了一个从三维空间到数轴的线性变换，它由向量 $\vec{\mathbf{v}}$ 和 $\vec{\mathbf{w}}$ 定义。
-
-![三维到一维的线性变换](assets/cross-products-extended/conclusion/3dTo1dLinearTransformation.svg)
-
-*三维到一维的线性变换。*
-
-然后，我们用两种不同的方式思考这个变换的对偶向量——也就是这样一个向量：执行该变换，等同于与它求点积。
-
-![变换的对偶向量](assets/cross-products-extended/conclusion/DualVectorOfTransformation.svg)
-
-*变换的对偶向量。*
-
-一方面，从计算角度思考对偶向量，会引导我们采用那个技巧：把 $\hat{\imath}$、$\hat{\jmath}$、$\hat{k}$ 代入矩阵第一列，再求行列式。
-
-![对偶向量的计算视角](assets/cross-products-extended/conclusion/DualVectorComputationalApproach.svg)
-
-但从几何角度思考，可以推出这个对偶向量必然垂直于 $\vec{\mathbf{v}}$ 和 $\vec{\mathbf{w}}$，长度等于这两个向量张成的平行四边形面积；方向由右手定则决定。
-
-![对偶向量的几何视角](assets/cross-products-extended/conclusion/DualVectorGeometricApproach.svg)
-
-无论哪种方式，找到这个线性变换的对偶向量，都能让我们对 $\vec{\mathbf{v}}$、$\vec{\mathbf{w}}$ 叉积的结果有比公式本身深得多的理解。
-
-![叉积公式](assets/cross-products-extended/conclusion/CrossProductFormula.svg)
-
-接下来是两个重要的线性代数概念：克拉默法则和基变换。
+接下来是线性代数两个重要概念：克拉默法则与基变换。
 
 ## 练习
 
-![右手定则一](assets/cross-products-extended/practice/RightHandRule1.svg)
+## 致谢
 
-**右手定则是否确认上图画的叉积 $\vec{\mathbf{v}}\times\vec{\mathbf{w}}$ 是正确的？**
+感谢支持本课制作的赞助者。
 
-- 是
-- 否
+## 原站插图
 
-![叉积练习](assets/cross-products-extended/practice/CrossProduct1.svg)
+以下 28 张图按原站 Read 页顺序保留。
 
-**根据上图，$\left[\begin{array}{c} 0 \\ 2 \\ -1 \end{array}\right]\times\left[\begin{array}{c} -2 \\ -1 \\ 1 \end{array}\right]$ 是多少？**
+### 原站图注
 
-- $\left[\begin{array}{c} 1 \\ 2 \\ 4 \end{array}\right]$
-- $\left[\begin{array}{c} 1 \\ -2 \\ 4 \end{array}\right]$
-- $\left[\begin{array}{c} -1 \\ -2 \\ -4 \end{array}\right]$
-- $\left[\begin{array}{c} -1 \\ -2 \\ 4 \end{array}\right]$
+- 任何二维到一维线性变换都对应某个向量。
+- 即使图中把 $\mathbf u$ 画成 $\begin{bmatrix}-2\\0\\3\end{bmatrix}$，让平行六面体有具体体积，仍要把 $\mathbf u$ 看成自由变量。
+- 三维到一维线性变换。
+- 变换的对偶向量。
+![原站插图](assets/cross-products-extended/read-001.svg)
+![原站插图](assets/cross-products-extended/read-002.svg)
+![原站插图](assets/cross-products-extended/read-003.svg)
+![原站插图](assets/cross-products-extended/read-004.svg)
+![原站插图](assets/cross-products-extended/read-005.svg)
+![原站插图](assets/cross-products-extended/read-006.svg)
+![原站插图](assets/cross-products-extended/read-007.svg)
+![原站插图](assets/cross-products-extended/read-008.svg)
+![原站插图](assets/cross-products-extended/read-009.svg)
+![原站插图](assets/cross-products-extended/read-010.svg)
+![原站插图](assets/cross-products-extended/read-011.svg)
+![原站插图](assets/cross-products-extended/read-012.svg)
+![原站插图](assets/cross-products-extended/read-013.svg)
+![原站插图](assets/cross-products-extended/read-014.svg)
+![原站插图](assets/cross-products-extended/read-015.svg)
+![原站插图](assets/cross-products-extended/read-016.svg)
+![原站插图](assets/cross-products-extended/read-017.svg)
+![原站插图](assets/cross-products-extended/read-018.svg)
+![原站插图](assets/cross-products-extended/read-019.svg)
+![原站插图](assets/cross-products-extended/read-020.svg)
+![原站插图](assets/cross-products-extended/read-021.svg)
+![原站插图](assets/cross-products-extended/read-022.svg)
+![原站插图](assets/cross-products-extended/read-023.svg)
+![原站插图](assets/cross-products-extended/read-024.svg)
+![原站插图](assets/cross-products-extended/read-025.svg)
+![原站插图](assets/cross-products-extended/read-026.svg)
+![原站插图](assets/cross-products-extended/read-027.svg)
+![原站插图](assets/cross-products-extended/read-028.svg)
 
 ---
 
-**下一课：** [克拉默法则的几何解释](https://www.3blue1brown.com/lessons/cramers-rule)
-
----
-
-来源：[Cross products in the light of linear transformations | Chapter 11](https://www.3blue1brown.com/lessons/cross-products-extended) · 2016 年 9 月 1 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss
+来源：[Cross products in the light of linear transformations](https://www.3blue1brown.com/lessons/cross-products-extended) · 3Blue1Brown · 中文翻译。
