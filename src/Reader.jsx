@@ -77,6 +77,10 @@ function Render({text,book,lineNumbers=false}) {
     <Markdown remarkPlugins={[remarkMath,remarkGfm]} rehypePlugins={lineNumbers?[rehypeKatex,rehypeHighlight,numberCodeLines]:[rehypeKatex,rehypeHighlight]} components={{
       h2:({children})=><h2 className="mt-6 text-xl font-bold">{children}</h2>,
       h3:({children})=><h3 className="font-semibold">{children}</h3>,
+      table:({children})=><div className="my-4 w-full overflow-x-auto"><table className="w-full border-collapse text-sm">{children}</table></div>,
+      thead:({children})=><thead className="border-b border-base-300">{children}</thead>,
+      th:({children})=><th className="whitespace-normal px-2 py-1.5 text-start font-semibold">{children}</th>,
+      td:({children})=><td className="border-t border-base-200 px-2 py-1.5 align-top">{children}</td>,
       blockquote:({children})=><Excerpt>{children}</Excerpt>,
       ol:({children})=><ol className="list-decimal space-y-1 ps-5">{children}</ol>,
       ul:({children})=><ul className="list-disc space-y-1 ps-5">{children}</ul>,
