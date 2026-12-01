@@ -1,7 +1,7 @@
 {
   "id": "3b1b-differential-equations",
   "title": "微分方程",
-  "desc": "3Blue1Brown 微分方程专题保留 3 个 Read 页：偏微分方程、傅里叶级数、欧拉公式的动态视角。欧拉公式为逐段中文全文；偏微分方程与傅里叶级数目前为中文精读（非全文翻译）。",
+  "desc": "3Blue1Brown 微分方程专题保留 3 个 Read 页：偏微分方程、傅里叶级数、欧拉公式的动态视角。偏微分方程与欧拉公式为逐段中文全文；傅里叶级数目前为中文精读（非全文翻译）。",
   "order": 5,
   "cover": "cover-differential-equations.webp",
   "chapters": [
