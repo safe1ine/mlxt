@@ -21,7 +21,13 @@
 
 组装的方式是 GPT-2 用的 **Pre-Norm**（第 36 讲）：先归一化，再进子层，再加残差。一个 Block 两个子层：
 
-$$x \leftarrow x + \text{Attn}(\text{LN}_1(x)),\qquad x \leftarrow x + \text{FFN}(\text{LN}_2(x))$$
+
+
+$$
+x \leftarrow x + \text{Attn}(\text{LN}_1(x)),\qquad x \leftarrow x + \text{FFN}(\text{LN}_2(x))
+$$
+
+
 
 ## model.py：四个小零件
 

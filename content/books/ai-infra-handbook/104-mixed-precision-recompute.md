@@ -53,7 +53,13 @@ FP16 最大 65504，最小的正规数 6.1e-05；BF16 的范围和 FP32 一样�
 
 Korthikanti 等人 2022 年的论文（Megatron-LM 团队）把这些一项项加起来，对 GPT 结构、16 位激活，每层是：
 
-$$\text{每层激活} = s\,b\,h\left(34 + \frac{5\,a\,s}{h}\right)\ \text{字节}$$
+
+
+$$
+\text{每层激活} = s\,b\,h\left(34 + \frac{5\,a\,s}{h}\right)\ \text{字节}
+$$
+
+
 
 s 是序列长度，b 是 micro-batch 大小，h 是隐藏维度，a 是头数。括号里的 34 来自和 s 成正比的那些张量（各种 [s, b, h] 和 [s, b, 4h]）；5as/h 来自注意力分数、softmax 结果、dropout 掩码这些 [a, s, s] 的矩阵，它和 **s²** 成正比。Llama 的 FFN 是 SwiGLU、没有 dropout，系数会有些不同，但量级一样。
 

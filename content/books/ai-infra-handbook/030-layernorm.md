@@ -19,7 +19,13 @@ LayerNorm 对**每个词的向量**单独操作。设这个向量是 **x** = (x�
 
 写成一个式子：
 
-$$\mathrm{LN}(\mathbf{x}) = \frac{\mathbf{x} - \mu}{\sqrt{\sigma^2 + \epsilon}}$$
+
+
+$$
+\mathrm{LN}(\mathbf{x}) = \frac{\mathbf{x} - \mu}{\sqrt{\sigma^2 + \epsilon}}
+$$
+
+
 
 分母里的 *ε* 是一个很小的数（比如 10⁻⁵），防止方差恰好为 0 时除以 0 报错。
 
@@ -40,7 +46,13 @@ $$\mathrm{LN}(\mathbf{x}) = \frac{\mathbf{x} - \mu}{\sqrt{\sigma^2 + \epsilon}}$
 
 强制把每个向量都拉成均值 0、方差 1，有时候会管得太死：比如某一个特征本来就该整体偏大一点，或者送进激活函数前需要整体往正方向偏一点。所以 LayerNorm 最后还有一步：乘一个向量 *γ*、加一个向量 *β*：
 
-$$\mathrm{LN}(\mathbf{x}) = \gamma \odot \frac{\mathbf{x} - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta$$
+
+
+$$
+\mathrm{LN}(\mathbf{x}) = \gamma \odot \frac{\mathbf{x} - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta
+$$
+
+
 
 ⊙ 表示逐元素相乘。*γ* 和 *β* 都是 d 维的、可以训练的参数，初始值分别是全 1 和全 0，也就是一开始什么都不改。训练中，网络可以通过它们给每一维自由调整合适的尺度和偏移，把被“拉死”的表达自由度还给模型。TinyLM 没有训练，所以直接用 *γ* = 1、*β* = 0。
 

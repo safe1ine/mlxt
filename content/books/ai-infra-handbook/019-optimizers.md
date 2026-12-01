@@ -65,7 +65,13 @@ Momentum 解决了“一致的方向要加速”，但它依然有一个软肋�
 
 更新参数时，用方向 **m** 除以尺度 √**v**：
 
-$$\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} - \eta\cdot\frac{\hat{m}}{\sqrt{\hat{v}} + \epsilon}$$
+
+
+$$
+\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} - \eta\cdot\frac{\hat{m}}{\sqrt{\hat{v}} + \epsilon}
+$$
+
+
 
 除以 √*v* 是整个算法的点睛之笔。如果一个参数的梯度一直很大，它的 √*v* 也会很大，一相除就把步长缩小了；如果一个参数的梯度一直很小，√*v* 也很小，一相除就把步长放大了。结果就是：**不管每个参数本身的梯度是大是小，每一步实际走的距离差不多都在 η 这个量级**。狭长山谷里陡的方向和平的方向，被硬生生拉到了同一个尺度上。
 

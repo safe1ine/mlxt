@@ -103,7 +103,13 @@ mps float16 fixed：逐 token 生成 32 个，前 32 个和参考一致；下一
 
 Qwen3 的激活值里有少数几个通道特别大（第 91 讲讲过这种离群值，量化方法都要对付它）。6544 这个数在 FP16 里完全放得下——FP16 的最大值是 65504。问题出在下一步：RMSNorm 要算平方的均值。
 
-$$\text{RMSNorm}(x) = \frac{x}{\sqrt{\frac{1}{d}\sum_i x_i^2 + \varepsilon}} \odot w$$
+
+
+$$
+\text{RMSNorm}(x) = \frac{x}{\sqrt{\frac{1}{d}\sum_i x_i^2 + \varepsilon}} \odot w
+$$
+
+
 
 6544 的平方是 4.28 × 10⁷，**超过了 FP16 的上限 65504**。于是 `x.pow(2)` 得到 `inf`，均值是 `inf`，`rsqrt(inf + eps)` 是 0，输出整层变成 0——再往后，残差连接（第 29 讲）让它还能传下去，但这一层的贡献全丢了。
 

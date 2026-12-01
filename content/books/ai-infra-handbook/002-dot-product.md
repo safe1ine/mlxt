@@ -42,7 +42,13 @@
 
 两个维度相同的向量 **a** 和 **b**，它们的点积定义为：**把对应分量相乘，再全部加起来**。
 
-$$\mathbf{a}\cdot\mathbf{b} = a_1b_1 + a_2b_2 + \dots + a_nb_n$$
+
+
+$$
+\mathbf{a}\cdot\mathbf{b} = a_1b_1 + a_2b_2 + \dots + a_nb_n
+$$
+
+
 
 注意结果是**一个数**，不是向量。这一点和上一讲的加法、数乘不同：加法和数乘的结果还是向量，点积则把两个向量“压缩”成了一个数。
 
@@ -56,7 +62,13 @@ GPU 短文和 GPU 长文的点积是 51，和美食文章只有 9。这次的排
 
 结论先写出来：
 
-$$\mathbf{a}\cdot\mathbf{b} = |\mathbf{a}|\,|\mathbf{b}|\cos\theta$$
+
+
+$$
+\mathbf{a}\cdot\mathbf{b} = |\mathbf{a}|\,|\mathbf{b}|\cos\theta
+$$
+
+
 
 **点积等于两个向量的长度相乘，再乘以夹角的余弦**。这个式子是这一讲的核心。用几何的话说，|**b**| cos θ 就是 **b** 在 **a** 方向上的“影子长度”（投影），所以点积就是“**a** 的长度 × **b** 在 **a** 上的投影”。
 
@@ -66,19 +78,43 @@ $$\mathbf{a}\cdot\mathbf{b} = |\mathbf{a}|\,|\mathbf{b}|\cos\theta$$
 
 第一步，对这个三角形用余弦定理。夹角 θ 对着的边是 |**a** − **b**|，所以
 
-$$|\mathbf{a}-\mathbf{b}|^2 = |\mathbf{a}|^2 + |\mathbf{b}|^2 - 2\,|\mathbf{a}|\,|\mathbf{b}|\cos\theta$$
+
+
+$$
+|\mathbf{a}-\mathbf{b}|^2 = |\mathbf{a}|^2 + |\mathbf{b}|^2 - 2\,|\mathbf{a}|\,|\mathbf{b}|\cos\theta
+$$
+
+
 
 第二步，换一种方法算左边。上一讲说过，长度的平方就是各分量平方之和。以 2 维为例：
 
-$$|\mathbf{a}-\mathbf{b}|^2 = (a_1-b_1)^2 + (a_2-b_2)^2$$
+
+
+$$
+|\mathbf{a}-\mathbf{b}|^2 = (a_1-b_1)^2 + (a_2-b_2)^2
+$$
+
+
 
 把两个平方展开：
 
-$$= a_1^2 - 2a_1b_1 + b_1^2 + a_2^2 - 2a_2b_2 + b_2^2$$
+
+
+$$
+= a_1^2 - 2a_1b_1 + b_1^2 + a_2^2 - 2a_2b_2 + b_2^2
+$$
+
+
 
 把同类的项归到一起：*a*₁² + *a*₂² 正好是 |**a**|²，*b*₁² + *b*₂² 正好是 |**b**|²，剩下的两项是 −2(*a*₁*b*₁ + *a*₂*b*₂)，括号里的正是点积。所以
 
-$$|\mathbf{a}-\mathbf{b}|^2 = |\mathbf{a}|^2 + |\mathbf{b}|^2 - 2\,\mathbf{a}\cdot\mathbf{b}$$
+
+
+$$
+|\mathbf{a}-\mathbf{b}|^2 = |\mathbf{a}|^2 + |\mathbf{b}|^2 - 2\,\mathbf{a}\cdot\mathbf{b}
+$$
+
+
 
 第三步，对比第一步和第二步的两个式子。左边一样，右边的 |**a**|² + |**b**|² 也一样，于是剩下的部分必须相等：2 **a** · **b** = 2 |**a**| |**b**| cos θ，两边除以 2 就得到了结论。
 
@@ -109,7 +145,13 @@ $$|\mathbf{a}-\mathbf{b}|^2 = |\mathbf{a}|^2 + |\mathbf{b}|^2 - 2\,\mathbf{a}\cd
 
 去掉长度的办法很直接：既然 **a** · **b** = |**a**| |**b**| cos θ，那就把两个长度除掉，只留下 cos θ。
 
-$$\cos\theta = \frac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{a}|\,|\mathbf{b}|}$$
+
+
+$$
+\cos\theta = \frac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{a}|\,|\mathbf{b}|}
+$$
+
+
 
 这个量叫做**余弦相似度**（cosine similarity）。它的取值范围是 −1 到 1：1 表示方向完全相同，0 表示互相垂直，−1 表示方向完全相反。不管向量本身有多长，结果都落在这个范围里。
 

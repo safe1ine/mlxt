@@ -118,7 +118,13 @@ def make_loader(ids, T, stride, batch_size, shuffle, seed=0):
 
 两者相加，就是送进第一层 Transformer Block 的输入：
 
-$$h_{b,t} = E_{\text{tok}}[\,x_{b,t}\,] + E_{\text{pos}}[\,t\,]$$
+
+
+$$
+h_{b,t} = E_{\text{tok}}[\,x_{b,t}\,] + E_{\text{pos}}[\,t\,]
+$$
+
+
 
 b 是 batch 里的第几个样本，t 是位置。x 的形状是 [B, T]，查表后是 [B, T, d]；位置嵌入查出来是 [T, d]，对 batch 里每个样本都一样，PyTorch 的广播会把它加到每个样本上。
 

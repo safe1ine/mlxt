@@ -43,7 +43,13 @@ Pre-Norm 有一个副作用：残差流本身再也没有被归一化过，数�
 
 **RMSNorm**（均方根归一化）去掉了其中与“均值”有关的部分：
 
-$$\mathrm{RMSNorm}(\mathbf{x}) = \gamma \odot \frac{\mathbf{x}}{\sqrt{\mathrm{mean}(\mathbf{x}^2) + \epsilon}}$$
+
+
+$$
+\mathrm{RMSNorm}(\mathbf{x}) = \gamma \odot \frac{\mathbf{x}}{\sqrt{\mathrm{mean}(\mathbf{x}^2) + \epsilon}}
+$$
+
+
 
 它不减均值，直接用“各个数平方的平均，再开根号”（均方根，root mean square）去除。也没有 *β*，只有 *γ*。
 

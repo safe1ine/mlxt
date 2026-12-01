@@ -14,7 +14,13 @@
 
 为了把每个细节都看透，我们拿一个足够小、但包含完整两层结构的网络：一个输入 x，经过第一层（带 ReLU）、第二层，输出 *ŷ*，再和答案 y 算平方误差：
 
-$$z_1=w_1x+b_1,\quad h=\mathrm{ReLU}(z_1),\quad \hat{y}=w_2h+b_2,\quad e=\hat{y}-y,\quad L=e^2$$
+
+
+$$
+z_1=w_1x+b_1,\quad h=\mathrm{ReLU}(z_1),\quad \hat{y}=w_2h+b_2,\quad e=\hat{y}-y,\quad L=e^2
+$$
+
+
 
 这是第 15 讲那种多层网络的最小版本：宽度 1、两层。一共有 4 个需要学习的参数：*w*₁、*b*₁、*w*₂、*b*₂。
 
@@ -46,11 +52,23 @@ $$z_1=w_1x+b_1,\quad h=\mathrm{ReLU}(z_1),\quad \hat{y}=w_2h+b_2,\quad e=\hat{y}
 
 **链式法则**（chain rule，第 8 讲）说：一串影响接起来，总的放大倍数就是每一段倍数相乘。想象 *w*₂ 增加了 0.001：*ŷ* 会增加 0.001 × 1.0；*e* 跟着增加同样多；*L* 再变化它的 −0.4 倍，总共是 0.001 × 1.0 × 1 × (−0.4)。所以
 
-$$\frac{\partial L}{\partial w_2}=\frac{\partial L}{\partial e}\times\frac{\partial e}{\partial \hat{y}}\times\frac{\partial \hat{y}}{\partial w_2}=(-0.4)\times 1 \times 1.0=-0.4$$
+
+
+$$
+\frac{\partial L}{\partial w_2}=\frac{\partial L}{\partial e}\times\frac{\partial e}{\partial \hat{y}}\times\frac{\partial \hat{y}}{\partial w_2}=(-0.4)\times 1 \times 1.0=-0.4
+$$
+
+
 
 再求离得更远的 ∂*L*/∂*w*₁。它的路径更长：*w*₁ → *w*₁x → *z*₁ → *h* → *w*₂*h* → *ŷ* → *e* → *L*，每一段的局部导数依次是：x = 1.5、1、ReLU 的斜率 1（因为前向时 *z*₁ = 1.0 &gt; 0，第 14 讲）、*w*₂ = 1.5、1、1、2*e* = −0.4。全部乘起来：
 
-$$\frac{\partial L}{\partial w_1}=(-0.4)\times 1\times 1\times 1.5\times 1\times 1\times 1.5=-0.9$$
+
+
+$$
+\frac{\partial L}{\partial w_1}=(-0.4)\times 1\times 1\times 1.5\times 1\times 1\times 1.5=-0.9
+$$
+
+
 
 仔细看这两个式子：后半段 (−0.4) × 1 × 1 是**完全一模一样**的。从 *L* 走回 *ŷ* 这一段，两条路径都在重复计算。到了几十层的深度网络里，如果每个参数都从头到尾算一遍整条路径，前面的公共段会被重复算上千万次。
 
@@ -60,7 +78,13 @@ $$\frac{\partial L}{\partial w_1}=(-0.4)\times 1\times 1\times 1.5\times 1\times
 
 规则只有一条。假设某个节点的输出是 *u*，后面的节点已经把 ∂*L*/∂*u* 算好了传回来，我们叫它**上游梯度**。而 *u* 是由输入 *v* 算出来的，节点自己知道局部导数 ∂*u*/∂*v*。那么传给 *v* 的梯度就是：
 
-$$\frac{\partial L}{\partial v}=\frac{\partial L}{\partial u}\times\frac{\partial u}{\partial v}$$
+
+
+$$
+\frac{\partial L}{\partial v}=\frac{\partial L}{\partial u}\times\frac{\partial u}{\partial v}
+$$
+
+
 
 也就是说，每个节点完全不需要知道整个网络长什么样，它只要会做两件事：
 
@@ -84,7 +108,13 @@ $$\frac{\partial L}{\partial v}=\frac{\partial L}{\partial u}\times\frac{\partia
 
 反向走完，4 个参数的梯度是：
 
-$$\frac{\partial L}{\partial w_1}=-0.9,\quad\frac{\partial L}{\partial b_1}=-0.6,\quad\frac{\partial L}{\partial w_2}=-0.4,\quad\frac{\partial L}{\partial b_2}=-0.4$$
+
+
+$$
+\frac{\partial L}{\partial w_1}=-0.9,\quad\frac{\partial L}{\partial b_1}=-0.6,\quad\frac{\partial L}{\partial w_2}=-0.4,\quad\frac{\partial L}{\partial b_2}=-0.4
+$$
+
+
 
 全是负数，说明 4 个参数都该往大调一点，这样 *ŷ* 会从 1.8 往 2 靠。这正符合直觉：预测小了，就把能让预测变大的参数都往上调。
 
@@ -112,17 +142,29 @@ $$\frac{\partial L}{\partial w_1}=-0.9,\quad\frac{\partial L}{\partial b_1}=-0.6
 
 先看权重 *W*_(kj)：它出现在第 j 列的每一个 *Y*_(ij) 里（对所有样本/词 i = 1…s 都乘了一遍 *X*_(ik)）。按刚才“分叉就相加”和“乘法互换乘对方”的规则，它从 s 个位置收到梯度，每个位置贡献 d*Y*_(ij) × *X*_(ik)，全部加起来：
 
-$$\frac{\partial L}{\partial W_{kj}}=\sum_{i}X_{ik}\cdot\mathrm{d}Y_{ij}
+
+
+$$
+\frac{\partial L}{\partial W_{kj}}=\sum_{i}X_{ik}\cdot\mathrm{d}Y_{ij}
 \quad\Rightarrow\quad
-\frac{\partial L}{\partial W}=X^{T}\cdot\mathrm{d}Y$$
+\frac{\partial L}{\partial W}=X^{T}\cdot\mathrm{d}Y
+$$
+
+
 
 这里的 *X*^(T) 是 *X* 的**转置**：把行和列互换，形状从 s × *d*_(in) 变成 *d*_(in) × s。
 
 再看输入 *X*_(ik)：它出现在第 i 行的每一个 *Y*_(ij) 里（乘了 *W*_(kj)），同样把所有 j 加起来：
 
-$$\frac{\partial L}{\partial X_{ik}}=\sum_{j}\mathrm{d}Y_{ij}\cdot W_{kj}
+
+
+$$
+\frac{\partial L}{\partial X_{ik}}=\sum_{j}\mathrm{d}Y_{ij}\cdot W_{kj}
 \quad\Rightarrow\quad
-\frac{\partial L}{\partial X}=\mathrm{d}Y\cdot W^{T}$$
+\frac{\partial L}{\partial X}=\mathrm{d}Y\cdot W^{T}
+$$
+
+
 
 写代码或推导时，最快的检查办法是**核对矩阵形状**：*X*^(T)（*d*_(in) × s）乘 d*Y*（s × *d*_(out)）得到 *d*_(in) × *d*_(out)，正好和 *W* 一样；d*Y*（s × *d*_(out)）乘 *W*^(T)（*d*_(out) × *d*_(in)）得到 s × *d*_(in)，正好和 *X* 一样。梯度的形状永远和对应的原矩阵一模一样。
 
