@@ -1,85 +1,237 @@
-# 隐函数求导到底在做什么
+# 隐函数求导
 
-有些曲线不是写成 y=f(x)，而是写成 x 与 y 的关系式，例如圆方程 x²+y²=25。这一章解释如何在这种曲线上的每一点求切线斜率。
+如何用“多输入函数的微小扰动”理解隐函数求导。
 
-*2017 年 5 月 3 日 · 3Blue1Brown · 中文精读版 · 根据 CC BY-NC-SA 4.0 许可翻译，非商业用途。*
+“在你不知道一句话是什么意思之前，不要问它是否真实。”
+
+分享一件我初学微积分时觉得特别奇怪的事。
 
 ## 隐式曲线
 
-圆 $x^2+y^2=25$ 是一个典型的隐式曲线：它没有把 $y$ 单独解出来，但每一点附近仍然有局部斜率。
+假设有一个圆心在原点、半径为 5 的圆。它的方程是 $x^2+y^2=5^2$：圆上所有点到原点距离都是 5，由勾股定理保证。
 
-![圆与切线](assets/implicit-differentiation/circle-radius-5.svg)
+假设想求这个圆在某点 $(x,y)=(3,4)$ 处切线的斜率。
 
-在圆上取一点 $(x,y)$，切线斜率记作 $\frac{dy}{dx}$。把方程两边都对 $x$ 求导，注意 $y$ 也是 $x$ 的函数：
+如果你熟悉几何，可能知道切线垂直于该点半径。但假设不知道，或者想要能推广到其他曲线的方法。
+
+像其他切线斜率问题一样，关键是放大到曲线看起来像自己的切线，再问沿曲线走一小步。
+
+这一小步的 $y$ 分量叫 $dy$，$x$ 分量叫 $dx$，所求斜率就是上升/水平 $dy/dx$。
+
+但与以前的切线问题不同，这条曲线不是函数图像。不能像以前那样，问“输入微小扰动导致输出微小变化”来求导。方程中 $x$ 不是输入，$y$ 不是输出；它们只是由方程联系的两个相互依赖的值。
+
+这叫“隐式曲线”：所有满足某个关于 $x,y$ 的等式的点 $(x,y)$ 的集合。
+
+求这种曲线 $dy/dx$ 的过程，是我初学微积分时觉得最怪的事：对方程两边同时求导，像这样：
 
 $$
-\frac{d}{dx}(x^2+y^2)=\frac{d}{dx}25.
+2x\,dx+2y\,dy=0
 $$
 
-左边第一项是 $2x$；第二项用链式法则，得到 $2y\frac{dy}{dx}$。因此
+能看出为什么怪吧？对多变量表达式求导是什么意思？为什么这样加上 $dy$ 和 $dx$？与函数不同，这里没有清晰的输入到输出流。但如果盲目往前走，可以整理出：
 
 $$
-2x+2y\frac{dy}{dx}=0,
-\qquad
-\frac{dy}{dx}=-\frac{x}{y}.
+\frac{dy}{dx}=-\frac{x}{y}
 $$
 
-![圆上的切线斜率](assets/implicit-differentiation/circle-tangent-line.svg)
-
-这个结果很直观：在圆的最右端 $(5,0)$，切线竖直，斜率无穷大；在圆的最上端 $(0,5)$，切线水平，斜率为 $0$。
+在 $(3,4)$ 处，斜率就是 $-3/4$。这个奇怪过程叫“隐函数求导”。别担心，我会解释如何理解对多变量表达式求导。但先放下这个问题，看它和另一类问题“相关变化率”的关系。
 
 ## 相关变化率
 
-隐函数求导也适合处理「几个量同时随时间变化」的问题。例如一架梯子靠在墙上，底端以一定速度向外滑，顶端下降得多快？
+想象一把 5 米长的梯子靠在墙上，顶端离地 4 米；由勾股定理，底端离墙 3 米。
 
-![梯子问题](assets/implicit-differentiation/ladder-setup.jpg)
+假设梯子下滑，顶端以 1 米/秒下降。初始时刻，底端离墙的速度是多少？
 
-设梯子底端离墙 $x(t)$，顶端高 $y(t)$，梯子长度为 $L$：
+有趣吧？底端到墙的距离完全由顶端到地面的距离决定，所以信息足够确定两个变化率的关系；但具体怎么联系并不显然。
 
-$$
-x^2+y^2=L^2.
-$$
-
-两边对时间 $t$ 求导：
+先给量命名。顶端到地面距离记 $y(t)$，底端到墙距离记 $x(t)$；关键方程是勾股定理：
 
 $$
-2x\frac{dx}{dt}+2y\frac{dy}{dt}=0,
-\qquad
-\frac{dy}{dt}=-\frac{x}{y}\frac{dx}{dt}.
+x(t)^2+y(t)^2=5^2
 $$
 
-底端向外滑得越快、$x/y$ 越大，顶端下降得越快。
+这个方程强大，因为它在所有时刻都成立。
 
-## 更一般的隐函数
+一种解法是解出 $x(t)$，根据顶端 1 米/秒下降求 $y(t)$，再对结果求导，得 $dx/dt$。
 
-对任意方程 $F(x,y)=0$，在一点附近，若 $F$ 对 $y$ 的偏导不为零，就可以把 $y$ 看成 $x$ 的隐函数，并用
+这可以；愿意多次用链式法则，这方法一定行。但我想展示另一种理解。
 
-$$
-\frac{dy}{dx}=-\frac{F_x}{F_y}
-$$
+方程左边是时间函数，但它恰好等于常数，所以这个值随时间不变。
 
-求斜率。这里 $F_x$、$F_y$ 分别是 $F$ 对 $x$、$y$ 的偏导。
+不过，这个表达式依赖时间，可以像其他以 $t$ 为输入的函数一样操作。特别地，可以对左边求导：问“让一点时间 $dt$ 过去，导致 $y$ 略降、$x$ 略增，这个表达式变化多少？”
 
-![隐式曲线与局部斜率](assets/implicit-differentiation/function-of-two-variables.svg)
+一方面，导数应为 0，因为表达式是常数；常数不在乎时间微小扰动，保持不动。另一方面，作为时间函数求导会得到什么？
 
-## 用隐函数求 $\ln x$ 的导数
+$x(t)^2$ 的导数是 $2x(t)$ 乘 $x$ 的导数——链式法则。$2x\,dx$ 表示 $x$ 变化引起的 $x^2$ 变化，再除以 $dt$。同样，$y(t)^2$ 的变化率是 $2y(t)$ 乘 $y$ 的导数。
 
-设 $y=\ln x$，则 $e^y=x$。两边对 $x$ 求导：
+所以：
 
 $$
-e^y\frac{dy}{dx}=1,
-\qquad
-\frac{dy}{dx}=\frac1{e^y}=\frac1x.
+2x\frac{dx}{dt}+2y\frac{dy}{dt}=0
 $$
 
-![指数与对数曲线](assets/implicit-differentiation/implicit-natural-log.svg)
+整个表达式必须为 0，等价于说 $x^2+y^2$ 在梯子移动时不变。初始 $t=0$，$y=4$，$x=3$；顶端以 1 米/秒下降，所以 $dy/dt=-1$ 米/秒。
 
-这个方法展示了隐函数求导的威力：即使不能显式解出 $y$，只要关系式成立，就能求导。
+代入：
 
-## 小结
+$$
+2(3)\frac{dx}{dt}+2(4)(-1)=0
+$$
 
-隐函数求导的步骤只有一句话：**把方程两边都对 $x$ 求导，把 $y$ 当成 $x$ 的函数，然后解出 $\frac{dy}{dx}$。** 它把「曲线方程」直接翻译成「切线斜率」，不需要先解出 $y=f(x)$。
+解得：
+
+$$
+\frac{dx}{dt}=\frac43\text{ 米/秒}
+$$
+
+## 隐函数求导
+
+把这和圆切线问题比较。两者都有 $x^2+y^2=5^2$，都对两边求导。但梯子问题中，表达式是时间函数，所以求导有清晰含义：随时间的变化率。
+
+圆的情形奇怪在于：没有说“过了微小时间 $dt$，导致 $x,y$ 变化”；导数里的 $dx,dy$ 自由漂浮，不绑定某个共同变量（比如时间）。
+
+可以这样理解：给表达式 $x^2+y^2$ 起名 $S$。$S$ 本质上是二元函数：给平面上每个点 $(x,y)$ 关联一个数。
+
+对圆上的点，这个数恰好是 25。
+
+如果离开圆向外走，值更大；靠近原点，值更小。
+
+对 $S$ 求导，就是考虑两个变量的微小变化：$x$ 变化 $dx$，$y$ 变化 $dy$；不一定要留在圆上，可以是 $xy$ 平面上任意方向的微小步。
+
+然后问 $S$ 变化多少。从原点到扰动点的 $S$ 值之差，叫 $dS$ 或“函数 $S$ 的变化”。
+
+如前面课程所见，$dx,dy$ 的平方项在扰动趋近 0 时可忽略。
+
+从 $(3,4)$ 出发，假设 $dx=-0.02$，$dy=-0.01$。那么 $S$ 的变化，即 $x^2+y^2$ 在这步中的变化，约为：
+
+$$
+2(3)(-0.02)+2(4)(-0.01)
+$$
+
+这就是导数表达式 $2x\,dx+2y\,dy$ 的含义：它告诉你 $x^2+y^2$ 变化多少，由起点 $(x,y)$ 和微小步 $(dx,dy)$ 决定。
+
+和所有导数一样，这只是近似，但 $dx,dy$ 越小时越准确。
+
+关键点：如果限制在沿圆的步子上，就是要求 $S$ 不变；它从 25 开始，要保持 25，即 $dS=0$。所以令 $2x\,dx+2y\,dy=0$，就是“微小步留在圆上”的条件。
+
+更精确地说，这个条件让你留在圆的切线上，而不是圆本身；但对足够小的步，两者基本一样。
+
+## 另一个例子
+
+$x^2+y^2=5^2$ 没有特殊性。任何关于 $x,y$ 的表达式都表示某条曲线；对两边求导，就能联系沿曲线的 $dx,dy$。
+
+再看一个例子：
+
+$$
+\sin(x)\cdot y^2=x
+$$
+
+它对应平面上许多 U 形曲线，表示满足左边等于右边的所有点。
+
+想象走一小步 $(dx,dy)$，不一定留在曲线上。
+
+对两边求导，告诉我们两边值变化多少。左边用乘积法则：“左 d 右加右 d 左”：
+
+$$
+\sin(x)\cdot 2y\,dy+y^2\cdot\cos(x)\,dx
+$$
+
+右边是 $x$，变化正好是 $dx$。所以：
+
+$$
+\sin(x)\cdot2y\,dy+y^2\cos(x)\,dx=dx
+$$
+
+令两边变化相等，就是说：如果微小步要留在曲线上，左右两边必须变化相同；这是原方程继续成立的唯一方式。
+
+之后可以按问题需要做代数，最常见目标是求 $dy/dx$。
+
+## 求 $\ln x$ 的导数
+
+再举一例：用这技术发现新导数公式。前面说过 $e^x$ 的导数是自身；它的反函数自然对数 $\ln x$ 呢？
+
+$\ln x$ 的图像可看成隐式曲线：所有满足 $y=\ln x$ 的点。这里 $x,y$ 没有其他例子里那么交织。图像斜率 $dy/dx$ 应该就是 $\ln x$ 的导数，对吧？
+
+先把 $y=\ln x$ 改写成：
+
+$$
+e^y=x
+$$
+
+这正是自然对数的含义：“$e$ 的多少次方等于 $x$？”
+
+图像上也合理：画对角线并反射，可以看到两函数互为反函数。
+
+已知 $e^y$ 的导数，可以对 $e^y=x$ 两边求导，问微小步 $(dx,dy)$ 如何改变两边。
+
+要让步留在曲线上，左边变化 $e^y\,dy$ 必须等于右边变化 $dx$：
+
+$$
+e^y\,dy=dx
+$$
+
+整理：
+
+$$
+\frac{dy}{dx}=\frac1{e^y}
+$$
+
+而在这条曲线上，$e^y$ 按定义等于 $x$，所以斜率是 $1/x$。
+
+因此：
+
+$$
+\frac{d}{dx}\ln x=\frac1x
+$$
+
+## 练习
+
+## 下一课
+
+顺便说，这些都是多变量微积分的一瞥：考虑多输入函数，以及调整输入时函数如何变化。关键始终是：脑中要有清晰图像，知道有哪些微小扰动，以及它们如何相互依赖。
+
+下一课讲极限到底是什么，以及如何用它形式化导数。
+
+## 致谢
+
+感谢支持本课制作的赞助者。
+
+## 原站插图
+
+以下 25 张图按原站 Read 页顺序保留。
+
+### 原站图注
+
+- 沿曲线小步的 $y$ 分量叫 $dy$，$x$ 分量叫 $dx$，斜率是 $dy/dx$。
+- 如果离开圆向外走，值更大；靠近原点，值更小。
+- 如前面课程所见，$dx,dy$ 的平方项在扰动趋近 0 时可忽略。
+- 图像上，画对角线并反射，可看到两函数互为反函数。
+![原站插图](assets/implicit-differentiation/read-001.svg)
+![原站插图](assets/implicit-differentiation/read-002.svg)
+![原站插图](assets/implicit-differentiation/read-003.svg)
+![原站插图](assets/implicit-differentiation/read-004.svg)
+![原站插图](assets/implicit-differentiation/read-005.svg)
+![原站插图](assets/implicit-differentiation/read-006.jpg)
+![原站插图](assets/implicit-differentiation/read-007.jpg)
+![原站插图](assets/implicit-differentiation/read-008.jpg)
+![原站插图](assets/implicit-differentiation/read-009.jpg)
+![原站插图](assets/implicit-differentiation/read-010.svg)
+![原站插图](assets/implicit-differentiation/read-011.svg)
+![原站插图](assets/implicit-differentiation/read-012.svg)
+![原站插图](assets/implicit-differentiation/read-013.svg)
+![原站插图](assets/implicit-differentiation/read-014.svg)
+![原站插图](assets/implicit-differentiation/read-015.svg)
+![原站插图](assets/implicit-differentiation/read-016.svg)
+![原站插图](assets/implicit-differentiation/read-017.svg)
+![原站插图](assets/implicit-differentiation/read-018.svg)
+![原站插图](assets/implicit-differentiation/read-019.svg)
+![原站插图](assets/implicit-differentiation/read-020.svg)
+![原站插图](assets/implicit-differentiation/read-021.svg)
+![原站插图](assets/implicit-differentiation/read-022.svg)
+![原站插图](assets/implicit-differentiation/read-023.svg)
+![原站插图](assets/implicit-differentiation/read-024.svg)
+![原站插图](assets/implicit-differentiation/read-025.svg)
 
 ---
 
-来源：[Implicit differentiation, what's going on here?](https://www.3blue1brown.com/lessons/implicit-differentiation) · 3Blue1Brown · 中文精读版，仅用于非商业阅读。
+来源：[Implicit differentiation, what's going on here?](https://www.3blue1brown.com/lessons/implicit-differentiation) · 3Blue1Brown · 中文翻译。
