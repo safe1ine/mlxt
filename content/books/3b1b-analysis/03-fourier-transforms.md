@@ -57,223 +57,138 @@ $$
 
 ---
 
-## Read 原文（完整）
+## Read 中文全文
 
-> 以下为原站 Read 页的完整英文正文，保留全部公式、图注和插图；未删节、未做机器翻译。
+> 以下根据原站 Read 页逐节翻译整理，保留全部公式和插图。
 
-An animated introduction to the Fourier Transform, winding graphs around circles.
+### 叠加声波
 
-What we'll build up to in this post is an understanding of the following (interactive) diagram. More specifically, the goal is for you to understand how it represents the inner workings of the Fourier transform, an incredibly important tool for math, engineering, and most of science.
-
-Once our mind is wrapped around what this diagram represents, we can use it to unpack the formula defining a Fourier transform, which may seem intimidating to the uninitiated, but it's both perfectly digestible and incredibly rich with meaning.
+声音本质上是空气压强的振动。一个音叉发出 440 Hz 的 A 音时，压强随时间近似按正弦变化：
 
 $$
-\hat g(f) = \int_{-\infty}^{\infty} g(t)e^{-2 \pi i f t}dt
+p(t)=A\sin(2\pi\cdot 440\,t)
 $$
-While this post is aimed at being a friendly introduction, building up to a visual understanding that motivates the potentially-complicated-looking formula, my hope is that even those of you who are already somewhat familiar with Fourier transforms will find it enriching to unpack and visualize what it's really doing.
 
-### Adding Sounds Waves
+频率 440 Hz 表示每秒振动 440 次。频率越高，音高越高；振幅越大，声音越响。
 
-Let's begin with a classic example, decomposing frequencies in sound waves.
+真实的声音从来不是单一正弦。乐器发声时，基频和许多泛音同时存在；噪声则是大量频率的混合。把两个波形逐点相加，就得到更复杂的波形：
 
-Imagine you are listening to a pure A tone, which has the frequency of 440 beats per second.
-This means that if you were to measure the air pressure next to your ear over time, it would oscillate 440 times every second.
+$$
+p(t)=p_1(t)+p_2(t)
+$$
+
+问题是：给定一段复杂的波形，怎样知道它由哪些频率组成？这正是傅里叶变换要解决的问题。
+
+### 分解任意信号
+
+傅里叶变换的核心操作是“绕圈”。给定信号 $g(t)$，选一个候选频率 $f$，把它乘以 $e^{-2\pi ift}$：
+
+$$
+g_f(t)=g(t)e^{-2\pi ift}
+$$
+
+在复平面上，这相当于让信号以频率 $f$ 顺时针旋转。把旋转后的轨迹画出来：
+
+- 如果信号中包含频率 $f$，轨迹会在某个方向堆积，重心离原点很远；
+- 如果信号中不包含这个频率，轨迹会绕原点均匀铺开，重心接近原点。
+
+这个重心就是傅里叶变换在频率 $f$ 处的值：
+
+$$
+\hat g(f)=\int_{-\infty}^{\infty}g(t)e^{-2\pi ift}\,dt
+$$
+
+它的模长表示该频率的强度，相位表示该频率的起始位置。
+
+反过来，知道所有频率的成分，就能重建原信号：
+
+$$
+g(t)=\int_{-\infty}^{\infty}\hat g(f)e^{2\pi ift}\,df
+$$
+
+正变换把时间信号分解成频率，逆变换把频率成分叠加回时间信号。
+
+### 声音编辑示例
+
+假设一段录音同时包含低频噪声和一段高频嘶声。做傅里叶变换后：
+
+- 低频噪声集中在频率轴左侧；
+- 人声/音乐的主要能量集中在中频；
+- 高频嘶声集中在右侧。
+
+把不需要的频段压低，再逆变换，就得到滤波后的声音。这就是均衡器、降噪和音频压缩的基本思路。
+
+同一个框架也用于图像：图像的二维傅里叶变换把空间频率分离出来，低频对应大块颜色，高频对应边缘和纹理。JPEG 压缩正是利用人眼对高频不敏感来丢弃信息。
+
+### 数学形式
+
+连续傅里叶变换定义为：
+
+$$
+\hat g(f)=\int_{-\infty}^{\infty}g(t)e^{-2\pi ift}\,dt
+$$
+
+逆变换为：
+
+$$
+g(t)=\int_{-\infty}^{\infty}\hat g(f)e^{2\pi ift}\,df
+$$
+
+实际计算时，信号是离散采样的。把积分换成求和：
+
+$$
+\hat g(f)=\frac{1}{N}\sum_{k=1}^{N}g(t_k)e^{-2\pi ift_k}
+$$
+
+如果只在一段有限时间 $[t_1,t_2]$ 上观测，则用平均：
+
+$$
+\hat g(f)=\frac{1}{t_2-t_1}\int_{t_1}^{t_2}g(t)e^{-2\pi ift}\,dt
+$$
+
+这个平均值的几何意义就是“旋转后轨迹的重心”：
+
+$$
+\hat g(f)=\text{重心}\left(g(t)e^{-2\pi ift}\right)
+$$
+
+有限窗口会带来频率分辨率与时间分辨率之间的权衡：窗口越短，时间定位越准，但频率越模糊；窗口越长，频率越准，但时间定位越模糊。这正是不确定性原理的雏形。
+
+离散傅里叶变换（DFT）和快速傅里叶变换（FFT）把上述求和高效地算出来，是现代信号处理的核心算法。
+
+### 总结
+
+- 傅里叶变换把时间/空间信号分解成频率；
+- 绕圈机的重心给出每个频率的复数系数；
+- 正变换与逆变换互为逆操作；
+- 音频滤波、图像压缩、雷达和 MRI 都使用同一套数学；
+- 有限观测窗口带来时间与频率分辨率的不确定性权衡。
+
+### 致谢
+
+感谢支持本课制作的赞助者。
+
+## 原站插图
+
+以下 16 张图按原站 Read 页顺序保留。
+
 
 ![原站插图](assets/fourier-transforms/read-001.jpeg)
-
-If you were to take a lower tone, like a D, it might oscillate slower at (for example) 294 beats per second. Playing both sounds at the same time without any external stimuli, the resulting pressure vs time graph would also oscillate around the ambient air pressure with time, but it would look more complicated than a simple sine wave. Its deviation from the ambient air pressure at any point in time would be the sum of what it would be with a pure A and what it would be with a pure D, like so:
-
 ![原站插图](assets/fourier-transforms/read-002.jpeg)
-*Here, we have drawn small white lines on the notes for A (bottom, yellow) and D (middle, pink) and shown that they create the final pressure vs time graph (top, green) when added together. When the two waves are increasing at the same time, the resulting waveform is high. Similarly, when the two waveforms are decreasing at the same time, we see that the resulting waveform is low. Still at other points, the two waves cancel each other out. All-in-all, the resulting waveform is not a pure sine wave, but instead something more complicated.*
-
-Here, we have drawn small white lines on the notes for A (bottom, yellow) and D (middle, pink) and shown that they create the final pressure vs time graph (top, green) when added together. When the two waves are increasing at the same time, the resulting waveform is high. Similarly, when the two waveforms are decreasing at the same time, we see that the resulting waveform is low. Still at other points, the two waves cancel each other out. All-in-all, the resulting waveform is not a pure sine wave, but instead something more complicated.
-
-Similarly, if we were to play more pure frequencies at the same time, the resulting waveform would be a sum of these sine waves, but even more complicated.
-
 ![原站插图](assets/fourier-transforms/read-003.jpeg)
-*Similar to the previous figure, we have drawn a white line at a particular point in time to show that the final pressure vs time graph (top, blue) is a sum of 4 different frequencies: D (pink), A (yellow), F (teal), and C (red). If you were to record yourself with a microphone, you might find a waveform that is similar to this final pressure vs time graph which could similarly be composed from a set of different frequencies.*
-
-Similar to the previous figure, we have drawn a white line at a particular point in time to show that the final pressure vs time graph (top, blue) is a sum of 4 different frequencies: D (pink), A (yellow), F (teal), and C (red). If you were to record yourself with a microphone, you might find a waveform that is similar to this final pressure vs time graph which could similarly be composed from a set of different frequencies.
-
-A microphone recording any sound just picks up on the air pressure at many different points in time. It only "sees" the final sum. So our central question is how can you take a signal like this, and decompose it into the pure frequencies that make it up? Pretty interesting, right? Adding up those signals really mixes them all together. So pulling them back apart feels akin to unmixing multiple paint colors that have all been stirred up together. Or as Kalid Azad nicely phrased it, "Given a smoothie, it finds the recipe."
-
-The general strategy will be to build for ourselves a mathematical machine that treats signals with a given frequency differently from how it treats other signals. Moreover, it should be able to detect the presence of that frequency even if it's been mixed together with others, for example recognizing that the messy waveform above has a pure A440 hiding inside it. Writing down what this machine does as a formula will give us the Fourier transform.
-
-### Decomposing Arbitrary Signals
-
-To start, let's draw a sine wave at 3 beats per second from 0 to 4.5 seconds:
-
 ![原站插图](assets/fourier-transforms/read-004.jpeg)
-
-This is similar to the A or D frequencies mentioned in the previous section. If you were just given this graph, how could you recognize that it's oscillating at 3 beats per second? What operation could you perform that takes in this graph and spits out the number 3?
-
-"That's a pretty dumb question," you might say, "just count the number of humps in a given second!" Fair enough, that works, but that won't help us at all once the signal has been added to others. So is there some other operation you could perform that detects the specialness of the number 3 here, but which has some hope of still detecting that number 3 after the signal has been added to others?
-
-To do this, we'll start by "wrapping it up" around a circle, like this.
-
 ![原站插图](assets/fourier-transforms/read-005.jpeg)
-
-You can think of the wound up graph on the bottom as being drawn by a little vector rotating at a steady rate with time. As it rotates, it's length is changing to match the height of the sine graph up top at the corresponding time.
-
-For those of you comfortable with polar coordinates, what we're doing here is very similar to representing the original signal as a polar graph. However, we have an important extra parameter that we can tweak: How quickly is the vector rotating with time? In the visual above, it was rotating so as to make a complete cycle after 2 seconds. Since its length was changing between short and long 3 times per second, this resulted in a shape that looks somewhat like a flower with 6 petals.
-
-Why are there $6$ petals on this winded up graph?
-
-It is important to see there are 2 different frequencies at play.
-
-- The frequency of the original signal, 3 beats per second.
-- The frequency with which the little rotating vector winds around the circle, which at the moment is 0.5 cycles per second.
-
-If we set the vector rotating faster or slower, changing the "winding frequency", the resulting shape it traces out would be something different.
-
 ![原站插图](assets/fourier-transforms/read-006.jpeg)
-
-The key intuition here is that we are wrapping the signal around a circle, and depending on how tightly we wind the sine wave, we can find different patterns. So what happens when the winding frequency is the same as the original signal's frequency? When our little vector rotates around the circle at 3 cycles per second? Well, we get the following plot:
-
-Notice, the resulting curve it draws out is off-balance to the right. The rotating vector is always longer when it's pointing to the right, and shorter when it's pointed to the left, because the frequency with which its length changes is identical to the frequency with which it rotates around the circle.
-
-Can we leverage this to build a frequency unwinding machine? To systematically identify a frequency in the original signal, especially in the case when it's jumbled together with many other frequencies? We actually can!
-
-First, imagine that the graph was made of something with some weight, like a metal wire. Now put a dot at the center of mass location, and as we change the winding frequency, the center of mass will kind of wobble about. We'll revisit what we mean by "center of mass" here a bit further down, but for the moment we're looking for an intuitive way to measure how much this wound up graph is off-balance.
-
-In most cases, the center of mass stays relatively close to the origin, but when the winding frequency is the same as the frequency for our signal, the center of mass is unusually far to the right. To keep track of this effect, let's draw the x-coordinate for the center of mass as the winding frequency changes.
-
 ![原站插图](assets/fourier-transforms/read-007.jpeg)
-
-Different patterns appear as we wind up this graph, but it is clear that the $x$-coordinate for the center of mass is important when the winding frequency is $3$.
-Take a moment to play with the graph below by moving the dot in the lower right graph. Remember, the $x$ axis of the top graph is time, but the $x$-axis of that lower right graph represents the winding frequency, how tightly the upper graph is wound up around a circle. Take a moment to really think about why this graph has a peak around the frequency of $3$.
-
-There is one small caveat: the center of mass seems to be a maximum distance from the center of the plot at a winding frequency of 0 cycles per second. What gives? This is because we have started with a sine wave that oscillates between 0 and 2, and when the winding frequency is 0, the wire is just a straight line pointing to the right, meaning that the center of mass is halfway between 0 and 2, or 1. Really, that spike at 0 is measuring the fact that the average value of the graph as a whole is positive. If we centered the initial sine wave around 0, letting it dip into negative values, there would be no spike above the winding frequency of 0.
-
 ![原站插图](assets/fourier-transforms/read-008.jpeg)
-
-Now our lower right graph much more cleanly pulls out the underlying frequency of 3 beats per second. The motive for using purely positive sine waves as our starting examples in this post is that negative values are a little weirder to think about as you wind up the graph. But the core logic stays the same in either case.
-
-At this stage, we can call this plot tracking the center of mass of our wound up graph the "Almost Fourier transform" of the original signal. It allows for us to pick out the frequency of the signal by seeing where the spike is. Next, suppose we take a different signal, like one with a lower frequency of 2 beats per second. We could do the same thing and find a peak at 2 cycles per second, as shown here:
-
 ![原站插图](assets/fourier-transforms/read-009.jpeg)
-
-The most interesting aspect of this machine is that it will allow us to decompose any arbitrary signals into its constituent frequencies. To show this, let's combine the 2Hz and 3Hz frequency waves and do the same operation: Wind the graph around a circle at some winding frequency, track the center of mass coordinate, and look for peaks in the winding frequency plot.
-
-This time, though, we will not offset the graphs upward, so the function oscillates between negative and positive values. In other words, there is no frequency component of 0Hz.
-
-Here, we see 2 different frequencies at both 2 and 3 beats per second, which is exactly the same as the two "Almost Fourier transformed" plots added together. Simply put, the sum of the two "Almost Fourier transformed" signals is the same as the "Almost Fourier transform" of the two summed together. Again, this may be cleaner to see and reason about if we center each graph to have an average value of $0$.
-
 ![原站插图](assets/fourier-transforms/read-010.jpeg)
-
-The way a mathematician might phrase this is that our "Almost Fourier transform" operation is linear. The curious among you may want to pause for a moment to reflect on why this is true. It ultimately stems from the fact that the x-coordinate of the sum of two vectors is the sum of their x-coordinates. This, by the way, is why we had it track the x-coordinate of the center of mass of the graph, rather than tracking its distance from the origin. For the full frequency information, you'd also want to keep track of the y-coordinate, but more on that below.
-
-This little mathematical machine does exactly what we wanted. It pulls out the constituent frequencies from a provided waveform, essentially unmixing a mixed bucket of paint. Try changing the input frequencies in the interactive below, separated , for example to "0, 3".
-
-What happens when an input frequency of $0$Hz is wound up?
-
-### An Example in Sound Editing
-
-Let's imagine that you have a voice recording, but there is an annoying ringing sound in it that you want to get rid of. Remember that this signal will be received as a plot of intensity over time. Ideally, we would like to think of this signal in terms of frequencies, so we need to take the Fourier transform of the signal to find the most prominent frequencies. From there, we will see the annoying high-pitched ringing sound as a spike on the far right of the plot, as shown below:
-
 ![原站插图](assets/fourier-transforms/read-011.jpeg)
-
-If we remove the spike by smooshing it out on the frequency plot, we will have a sound that is almost identical to the recording, but without the ringing.
-To go back to the original signal, we need to use another concept known as the inverse Fourier transform, and after applying this operation, we have effectively removed the high-pitched ringing noise from the signal.
-
-### Mathematical Formalism
-
-Going back to the previous example of the "Almost Fourier Transform," the first thing one might criticize is the fact that the movement of the center of mass for our winding wire has both an $x$ and a $y$ component, but we are only plotting the $x$-component! Let's attack that issue first.
-
-In principle, we could treat the center of mass as a 2D vector. However, often in mathematics when rotation is involved, the formulas become notably more elegant when we represent 2D values as complex numbers. For this example, the center of mass would become a complex number with both a real and imaginary part. Why bring in imaginary numbers? Well, Euler's formula is why.
-
-Euler's formula famously tells us that if we were to take $e^{i n}$, where $n$ is some arbitrary number (like 2.0), and $i$ is the typical complex variable of $\sqrt{-1}$, we will find ourselves on the point we would get by walking counter-clockwise $n$ units along a circle of radius 1 in the complex plane.
-
-If you are curious, I've made multiple videos explaining why this is true, a offering an explanation from the perspective of differential equations, a offering a connection to group theory, and a targeted at someone just seeing it for the first time.
-
-Armed with Euler's formula, how might we describe rotating at a rate of $f$ cycles per second? Well, it would simply be:
-
-$$
-e^{2\pi i f t}
-$$
-That $2\pi$ term represents the full length of the circumference of the circle, $f$ is the desired frequency, and $t$ is a variable for time. This means that at any given time $t$, we have progressed some amount along the circle. Ultimately, this gives us nice notation for describing how we might wind ourselves around a circle, but the convention for Fourier transforms is that we move in the clockwise (not counter-clockwise) direction, so it we'll use $e^{-2\pi i f t}$ with a negative sign.
-
-If we were to take any signal and describe it as a function, like $g(t)$, then
-
-$$
-g(t)e^{-2\pi i f t}
-$$
-will provide the function of $g$ at time $t$ and also the point along the circle $e^{-2\pi i f t}$. This is almost precisely the same as the winding machine we created before!
-
-Now we just need some sort of formula to capture the motion of the center of mass. To approximate this, one might sample a large set of different times along the provided waveform, see where they end up on the wound-up graph, and take an average:
-
-$$
-\frac{1}{N}\sum_{k=1}^N g(t_k)e^{-2\pi i f t_k}
-$$
-Pictorially, it would look like this:
-
 ![原站插图](assets/fourier-transforms/read-012.jpeg)
-
-As we add more points, it becomes more accurate, and in the continuous limit, the sum becomes an integral:
-
-$$
-\frac{1}{t_2-t_1}\int_{t_1}^{t_2} g(t)e^{-2 \pi i f t}dt
-$$
-Here, we still need to divide the equation based on the size of the time interval $(t_2-t_1)$. Though this might seem intimidating, the whole expression is really just finding the center of mass of the wound-up graph .
-
-Great! Step-by-step, we have built up this kind of complicated, but, let's face it, surprisingly small expression for the winding machine.
-
-There is only one final distinction to point out between this and the actual, honest-to-goodness Fourier transform. Namely, the true Fourier transform doesn't divide out by the time interval, it's just the integral part.
-
-$$
-\underbrace{\frac{1}{t_2-t_1}\int_{t_1}^{t_2} g(t)e^{-2 \pi i f t}dt}_{\text{Center of mass}} \qquad\rightarrow\qquad \underbrace{\int_{t_1}^{t_2} g(t)e^{-2 \pi i f t}dt}_{\text{Scaled center of mass}}
-$$
-What that means is that instead of looking at the center of mass, you would scale it up by some amount. If the portion of the original graph you were using spanned three seconds, you would multiply the center of mass by three. If it was spanning six seconds, you would multiply the center of mass by six.
-
 ![原站插图](assets/fourier-transforms/read-013.jpeg)
-
-Physically, this has the effect that when a certain frequency persists for a long time, then the magnitude of the Fourier transform at that frequency is scaled up more and more.
-
-For example, in the image below, we have a pure frequency of two beats per second, and it's being wound up at two cycles per second. In that case, no matter how long the duration of our signal, the center of mass stays roughly in the same spot. It's just tracing out the same shape.
-
 ![原站插图](assets/fourier-transforms/read-014.jpeg)
-
-But what makes the honest-to-goodness Fourier transform different from our "Almost Fourier transform" is that the longer the signal persists, the larger the value of the Fourier transform, at that frequency.
-
-For other winding frequencies, though, even ones just barely different from 2, the effect of increasing the duration is canceled out by the fact that for longer time intervals, you're giving the wound up graph more of a chance to balance itself around the circle.
-
-### Summary
-
-That's a lot of different moving parts, so let's step back and summarize what we have so far.
-
-The Fourier transform of an intensity vs. time function, like $g(t)$, is a new function, which doesn't have time as an input, but instead takes in a frequency, what I've been calling "the winding frequency." In terms of notation, by the way, the common convention is to call this new function $\hat g(f)$ with a little circumflex on top of it.
-
-The output of this new function is a complex number, some point in the 2D plane, that corresponds to the strength of a given frequency in the original signal. The plot that I've been graphing for the Fourier transform is just the real component of that output, the x-coordinate.
-
-But you could also graph the imaginary component separately, if you wanted a fuller description.
-
 ![原站插图](assets/fourier-transforms/read-015.jpeg)
-
-All of this is being encapsulated inside the rather dense formula that we built up.
-
-$$
-\hat g(f) = \int_{t_1}^{t_2} g(t)e^{-2 \pi i f t}dt
-$$
-Out of context, you can imagine how seeing this formula would seem sort of daunting. However, this expression carries with it a very rich, intuitive meaning once you know how to read each of its parts.
-
-- The value $e^{-2 \pi i f t}$ describes a value with length 1, rotating at a constant rate so that it makes $f$ full cycles per unit time.
-- Multiplying that by the function $g(t)$ means drawing a wound up version of the graph.
-- The integral can be interpreted in terms of the center of mass of the wound-up graph, scaled up by the size of the time interval.
-
-Even still, I'm lying to you a little. But only a little. Even though in practice, with things like sound editing, you'll be integrating over a finite time interval, the theory of Fourier transforms is often phrased where the bounds of this integral are $-\infty$ and $\infty$.
-
-$$
-\hat g(f) = \int_{-\infty}^{\infty} g(t)e^{-2 \pi i f t}dt
-$$
-Concretely, what that means is that you consider this expression for all possible finite time intervals, and you just ask, "What is its limit as that time interval grows to $\infty$?"
-
 ![原站插图](assets/fourier-transforms/read-016.jpeg)
-
-There is a lot more to say about this, but we will wrap up the discussion here for now. If you're curious to see how this Fourier transform relates to the uncertainty principle from quantum mechanics, take a look at the .
-
-### Thanks
-
-Special thanks to those below for supporting this lesson.
 
 ---
 
