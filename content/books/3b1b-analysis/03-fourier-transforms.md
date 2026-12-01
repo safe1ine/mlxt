@@ -233,4 +233,4 @@ $$
 
 ---
 
-来源：[But what is the Fourier Transform? A visual introduction](https://www.3blue1brown.com/lessons/fourier-transforms) · 3Blue1Brown · 中文精读/导读。
+来源：[But what is the Fourier Transform? A visual introduction](https://www.3blue1brown.com/lessons/fourier-transforms) · 3Blue1Brown · 中文翻译。

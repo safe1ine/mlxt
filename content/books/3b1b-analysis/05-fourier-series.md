@@ -260,11 +260,6 @@ $$
 
 另一方面，傅里叶级数只是更深思想的第一次窥见：指数函数（包括复数甚至矩阵推广）在微分方程、尤其线性方程中非常重要。把函数拆成指数函数组合，会在不同形式中反复出现。
 
-### 致谢
-
-感谢支持本课制作的赞助者。
-
-
 
 ## 补充：技术细节
 
@@ -279,6 +274,11 @@ $$
 Gibbs 过冲的峰值约为跳变高度的 9%；增加项数只会让过冲更窄，不会让它消失。
 
 实际计算中，DFT 的频率分辨率由采样长度决定；采样越久，频率越密，但时间定位越差。
+
+### 致谢
+
+感谢支持本课制作的赞助者。
+
 
 ## 原站插图
 
@@ -309,4 +309,4 @@ Gibbs 过冲的峰值约为跳变高度的 9%；增加项数只会让过冲更�
 
 ---
 
-来源：[But what is a Fourier series? From heat flow to drawing with circles](https://www.3blue1brown.com/lessons/fourier-series) · 3Blue1Brown · 中文精读/导读。
+来源：[But what is a Fourier series? From heat flow to drawing with circles](https://www.3blue1brown.com/lessons/fourier-series) · 3Blue1Brown · 中文翻译。
