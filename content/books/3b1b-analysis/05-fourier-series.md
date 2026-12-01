@@ -2,7 +2,7 @@
 
 傅里叶级数处理的是周期函数：把周期为 T 的函数拆成一系列正弦、余弦，或者等价地拆成一组匀速旋转的复数。
 
-![周期信号的频率分解](assets/fourier-series/fourier_intro_2.jpeg)
+
 
 ## 从热方程开始
 
@@ -38,9 +38,9 @@ $$
 
 ![不同频率模式独立衰减](assets/fourier-series/heat_1.jpeg)
 
-![热扩散的中间状态](assets/fourier-series/heat_2.jpeg)
+![温度分布的三维视图](assets/fourier-series/heat_2.jpeg)
 
-![高频细节先衰减](assets/fourier-series/heat_3.jpeg)
+![热方程是线性的：解可以叠加](assets/fourier-series/heat_3.jpeg)
 
 ## 系数从哪里来：正交性
 
@@ -76,15 +76,17 @@ $$
 
 每一项 $c_ne^{2\pi inx/T}$ 都是一个以频率 $n/T$ 旋转的圆。把许多圆首尾相接，就能画出复杂的图形。
 
-![用旋转的圆画图](assets/fourier-series/imm_1.jpeg)
+![傅里叶级数与变换家族（右为 Joseph Fourier）](assets/fourier-series/imm_1.jpeg)
 
 ## 收敛与 Gibbs 现象
 
 傅里叶级数在光滑函数上收敛得很好；在跳变处，部分和会在跳变附近产生过冲，这就是 Gibbs 现象。增加项数不会让过冲消失，只会让它更靠近跳变点。
 
-![用有限项逼近方波](assets/fourier-series/heat_4.jpeg)
+![方波的有限项傅里叶分解](assets/fourier-series/fourier_intro_2.jpeg)
 
-![增加项数后的逼近](assets/fourier-series/heat_5.jpeg)
+
+
+![一维温度分布随时间变化](assets/fourier-series/heat_5.jpeg)
 
 ## 本课要点
 

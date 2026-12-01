@@ -42,7 +42,7 @@ $$
 
 正变换把时间信号分解成频率，逆变换把频率成分叠加回时间信号。两者是一对可逆操作（在适当的函数空间里）。
 
-![频率分解与重建](assets/fourier-transforms/com_1.jpeg)
+![不同频率下的重心位置](assets/fourier-transforms/com_1.jpeg)
 
 ## 声音编辑中的例子
 
@@ -50,7 +50,7 @@ $$
 
 ![不同频率成分的叠加](assets/fourier-transforms/DAFC.jpeg)
 
-![三个频率分量的相位关系](assets/fourier-transforms/3ps.jpeg)
+![单频信号的强度峰值](assets/fourier-transforms/3ps.jpeg)
 
 这也是音乐均衡器、图像压缩、雷达和 MRI 重建的共同数学基础：先换到频率域，在那里做更容易的操作，再换回来。
 
