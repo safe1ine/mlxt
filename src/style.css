@@ -8,6 +8,12 @@
 }
 
 html { scroll-padding-top: 4rem; }
+:is(#book-picker, #chapter-picker) li > a:active {
+  color: inherit;
+  background-color: color-mix(in oklab, var(--color-base-content) 14%, transparent);
+  background-image: none;
+  box-shadow: none;
+}
 .chat-transcript {
   font-size: .9375rem;
   --text-xs: .6875rem;

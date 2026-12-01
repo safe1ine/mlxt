@@ -67,11 +67,11 @@ function HeaderPicker({book,chapter,items,groups}) {
     </nav>
   </>;
 }
-function Progress({b}){return b.readIds?.length ? <span className="badge badge-soft badge-success badge-sm">读过 {b.readIds.length} / {b.chapterCount??b.chapters.length}</span> : null}
+function Progress({b}){return b.readIds?.length ? <span className="badge badge-soft badge-success badge-sm shrink-0 whitespace-nowrap">读过 {Math.floor(100*b.readIds.length/(b.chapterCount??b.chapters.length))}%</span> : null}
 function BookCard({b}) {
   return <a className="card card-sm bg-base-100 shadow-sm hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary" href={href(b)} aria-label={'打开'+b.title}><figure><img className="aspect-video w-full object-cover" src={b.cover} alt=""/></figure>
     <div className="card-body gap-1.5 p-3.5">
-      <h2 className="card-title text-sm leading-snug sm:text-base">{b.title}</h2><p className="line-clamp-3 text-xs leading-relaxed text-base-content/70">{b.desc}</p><Progress b={b}/>
+      <div className="flex items-start justify-between gap-2"><h2 className="card-title min-w-0 break-words text-sm leading-snug sm:text-base">{b.title}</h2><Progress b={b}/></div><p className="line-clamp-3 text-xs leading-relaxed text-base-content/70">{b.desc}</p>
     </div></a>;
 }
 function Shelf({books}) {
@@ -99,7 +99,7 @@ function Catalog({b}) {
 }
 function Series({b}) { return <div className="space-y-5">
   <section className="card bg-base-100 shadow-sm md:card-side"><figure className="md:w-2/5"><img className="h-44 w-full object-cover md:h-full" src={b.cover} alt={b.title+'图版'}/></figure>
-    <div className="card-body"><h1 className="card-title text-3xl">{b.title}</h1><p>{b.desc}</p><Progress b={b}/>
+    <div className="card-body"><div className="flex items-start justify-between gap-2"><h1 className="card-title min-w-0 break-words text-3xl">{b.title}</h1><Progress b={b}/></div><p>{b.desc}</p>
       <div className="card-actions mt-2"><a className="btn btn-primary" href={href(b,b.chapters[0])}><BookOpen size={16}/>开始阅读</a></div>
     </div></section>
     <Catalog b={b}/>
