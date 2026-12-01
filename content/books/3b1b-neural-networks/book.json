@@ -1,7 +1,7 @@
 {
   "id": "3b1b-neural-networks",
   "title": "从感知机到大语言模型",
-  "desc": "3Blue1Brown 从感知机到大语言模型系列全 9 课。从手写数字识别、梯度下降与反向传播，到 Transformer、注意力机制与大语言模型；互动题保留为静态题目，插图全部本地化。",
+  "desc": "3Blue1Brown 从感知机到大语言模型系列全 9 课。从手写数字识别、梯度下降与反向传播，到 Transformer、注意力机制与大语言模型；互动题保留为静态题目，插图全部本地化；中文精读，非全文翻译。",
   "order": 1,
   "cover": "cover-neural-networks.webp",
   "chapters": [
