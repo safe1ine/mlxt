@@ -12,7 +12,7 @@
 
 ## 三维
 
-考虑一个输入、输出都是三维向量的线性变换。
+例如，考虑一个输入、输出都是三维向量的线性变换。
 
 ![原站插图](assets/3d-transformations/read-001.svg)
 
@@ -68,9 +68,27 @@ $$
 \begin{bmatrix}1\\0\\-2\end{bmatrix}
 $$
 
-输出向量是什么？可参考基向量落点可视化。
+**第 1 题：** 输出向量是什么？可参考基向量落点可视化。
 
 ![原站插图](assets/3d-transformations/read-011.svg)
+
+从下列向量中选择：
+
+- $\begin{bmatrix}-2\\1\\-2\end{bmatrix}$
+- $\begin{bmatrix}0\\2\\4\end{bmatrix}$
+- $\begin{bmatrix}2\\-1\\1\end{bmatrix}$
+- $\begin{bmatrix}1\\-2\\0\end{bmatrix}$
+
+**答案：** $\begin{bmatrix}1\\-2\\0\end{bmatrix}$（第四项）。把输入向量的三个坐标分别乘矩阵的三列再相加：
+
+$$
+1\begin{bmatrix}0\\0\\1\end{bmatrix}
++0\begin{bmatrix}0.5\\0.5\\0\end{bmatrix}
+-2\begin{bmatrix}-0.5\\1\\0.5\end{bmatrix}
+=\begin{bmatrix}0\\0\\1\end{bmatrix}
++\begin{bmatrix}1\\-2\\-1\end{bmatrix}
+=\begin{bmatrix}1\\-2\\0\end{bmatrix}
+$$
 
 ## 例子
 
@@ -98,7 +116,14 @@ $$
 
 所以是第三列。
 
-绕 $z$ 轴逆时针旋转 90 度，对应的变换矩阵是什么？为了区分顺时针与逆时针，可以想象一个平放在 $xy$ 平面上、朝向 $+z$ 方向的钟面。
+**第 2 题：** 绕 $z$ 轴逆时针旋转 90 度，对应的变换矩阵是什么？为了区分顺时针与逆时针，可以想象一个平放在 $xy$ 平面上、朝向 $+z$ 方向的钟面。
+
+- $\begin{bmatrix}0&1&0\\-1&0&0\\0&0&-1\end{bmatrix}$
+- $\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}$
+- $\begin{bmatrix}1&0&0\\0&1&0\\0&0&1\end{bmatrix}$
+- $\begin{bmatrix}-1&0&0\\0&-1&0\\0&0&1\end{bmatrix}$
+
+**答案：** $\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}$（第二项）。逆时针旋转 90 度时，$\hat{\imath}$ 落到 $\begin{bmatrix}0\\1\\0\end{bmatrix}$，$\hat{\jmath}$ 落到 $\begin{bmatrix}-1\\0\\0\end{bmatrix}$，$\hat{k}$ 不动，因此三列依次如上。
 
 ## 组合变换
 

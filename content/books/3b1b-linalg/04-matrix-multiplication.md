@@ -67,6 +67,17 @@ $$
 
 有点怪的是，这让我们从右往左读：先施加右边矩阵表示的变换，再施加左边矩阵表示的变换。这来自函数记号——函数写在变量左边，所以复合总要从右往左读。对希伯来语读者是好消息，对其余人不是。
 
+$$
+\begin{aligned}
+&\qquad f(g(x)) \\
+&\underleftarrow{\text{从右往左读}} \\
+&\underbrace{\begin{bmatrix}1&1\\0&1\end{bmatrix}}_{\text{剪切}}
+\underbrace{\begin{bmatrix}0&-1\\1&0\end{bmatrix}}_{\text{旋转}}
+=
+\underbrace{\begin{bmatrix}1&-1\\1&0\end{bmatrix}}_{\text{复合}}
+\end{aligned}
+$$
+
 ### 计算新矩阵
 
 另一个例子。两个矩阵 $M_1,M_2$ 做不同变换。
@@ -79,20 +90,38 @@ $$
 
 试试不用图像，只用矩阵里的数值。
 
-先确定 $\hat i$ 去哪。施加 $M_1$ 后，$\hat i$ 的新坐标是 $M_1$ 的第一列。要看去 $M_2$ 后怎样，用 $M_2$ 乘 $M_1$ 的第一列。按上一章方法算，得到：
+先确定 $\hat i$ 去哪。施加 $M_1$ 后，$\hat i$ 的新坐标是 $M_1$ 的第一列。要看去 $M_2$ 后怎样，用 $M_2$ 乘 $M_1$ 的第一列。按上一章方法算：
 
 $$
+\begin{aligned}
+M_2(M_1(\hat i))
+&=
+\begin{bmatrix}0&2\\1&0\end{bmatrix}
+\begin{bmatrix}1&-2\\1&0\end{bmatrix}
+\begin{bmatrix}1\\0\end{bmatrix} \\
+&=
+1\begin{bmatrix}0\\1\end{bmatrix}
++1\begin{bmatrix}2\\0\end{bmatrix} \\
+&=
 \begin{bmatrix}2\\1\end{bmatrix}
+\end{aligned}
 $$
 
 同样，可以求 $\hat j$ 经过两次变换后的落点：
 
 $$
+\begin{aligned}
+M_2(M_1(\hat j))
+&=
 \begin{bmatrix}0&2\\1&0\end{bmatrix}
 \begin{bmatrix}1&-2\\1&0\end{bmatrix}
-\begin{bmatrix}0\\1\end{bmatrix}
-=
+\begin{bmatrix}0\\1\end{bmatrix} \\
+&=
+-2\begin{bmatrix}0\\1\end{bmatrix}
++0\begin{bmatrix}2\\0\end{bmatrix} \\
+&=
 \begin{bmatrix}0\\-2\end{bmatrix}
+\end{aligned}
 $$
 
 所以两矩阵的乘积是：
@@ -108,9 +137,36 @@ $$
 
 再用变量走一遍同样过程，说明推理对任意矩阵都成立。符号更多、占空间更大，但对以前按传统方式学矩阵乘法的人应该很满足。
 
+$$
+\underbrace{\begin{bmatrix}a&b\\c&d\end{bmatrix}}_{M_2}
+\underbrace{\begin{bmatrix}e&f\\g&h\end{bmatrix}}_{M_1}
+=
+\underbrace{\begin{bmatrix}?&?\\?&?\end{bmatrix}}_{M_2M_1}
+$$
+
 跟踪 $\hat i$：先看右边矩阵的第一列，这是 $\hat i$ 最初落点。用左边矩阵乘这个列，就是 $\hat i$ 的中间版本经过第二个变换后的落点。所以乘积矩阵的第一列，总等于左矩阵乘右矩阵的第一列。
 
+$$
+\begin{bmatrix}a&b\\c&d\end{bmatrix}
+\begin{bmatrix}e\\g\end{bmatrix}
+=
+e\begin{bmatrix}a\\c\end{bmatrix}
++g\begin{bmatrix}b\\d\end{bmatrix}
+=
+\begin{bmatrix}ae+bg\\ce+dg\end{bmatrix}
+$$
+
 同样，$\hat j$ 最初落在右矩阵第二列；左矩阵乘这个第二列，得到 $\hat j$ 的最终位置，也就是乘积矩阵第二列。
+
+$$
+\begin{bmatrix}a&b\\c&d\end{bmatrix}
+\begin{bmatrix}f\\h\end{bmatrix}
+=
+f\begin{bmatrix}a\\c\end{bmatrix}
++h\begin{bmatrix}b\\d\end{bmatrix}
+=
+\begin{bmatrix}af+bh\\cf+dh\end{bmatrix}
+$$
 
 $$
 \underbrace{\begin{bmatrix}a&b\\c&d\end{bmatrix}}_{M_2}
@@ -137,7 +193,35 @@ $$
 
 整体效果非常不同，所以顺序显然重要！用变换思考，你可以在脑中可视化，不必做矩阵乘法。
 
-也可以用数值证明矩阵乘法不可交换，或用反例。但用视觉变换展示不可交换性直观得多。
+也可以用数值计算说明矩阵乘法不满足交换律。例如下面两个矩阵：
+
+$$
+\begin{bmatrix}1&0\\0&0\end{bmatrix}
+\begin{bmatrix}0&1\\0&0\end{bmatrix}
+=
+\begin{bmatrix}0&1\\0&0\end{bmatrix}
+$$
+
+交换顺序后：
+
+$$
+\begin{bmatrix}0&1\\0&0\end{bmatrix}
+\begin{bmatrix}1&0\\0&0\end{bmatrix}
+=
+\begin{bmatrix}0&0\\0&0\end{bmatrix}
+$$
+
+两者并不相等：
+
+$$
+\begin{bmatrix}0&1\\0&0\end{bmatrix}
+\neq
+\begin{bmatrix}0&0\\0&0\end{bmatrix}
+$$
+
+但用视觉变换展示不可交换性，直观得多。
+
+不过也有例外：$\begin{bmatrix}0&-1\\1&0\end{bmatrix}$ 和 $\begin{bmatrix}-2&0\\0&-2\end{bmatrix}$ 这两个矩阵就是可交换的，按任一顺序相乘，结果都相同。
 
 一个有趣事实：把两个轴按相同倍数缩放的矩阵，与所有矩阵都可交换！因为标量—矩阵乘法可交换。给定矩阵 $M$ 和标量 $a$：
 

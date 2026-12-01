@@ -1,8 +1,8 @@
 # 多层感知机与事实存储
 
-拆解 Transformer 中的多层感知机，以及它如何存储事实。
+拆解 Transformer 中的多层感知机，以及它们可能如何存储事实。
 
-给大语言模型输入“Michael Jordan plays the sport of ___”，它正确预测 basketball，说明模型数千亿参数中某处存储了“这个人—这项运动”的关联。
+如果给大语言模型输入“Michael Jordan plays the sport of ___”，而它能正确预测下一个词是 basketball，那将说明：在模型数千亿参数中的某处，可能存储了“这个人—这项运动”的关联。
 
 ![原站插图](assets/mlp/read-001.jpg)
 
@@ -130,8 +130,6 @@ MLP 第一步：流入向量乘一个非常大的矩阵。深度学习中不足�
 
 更好的是：若第一行是“名 Michael + 姓 Jordan”方向，记作 $\vec M+\vec J$。
 
-![原站插图](assets/mlp/read-020.jpg)
-
 用 $\vec M+\vec J$ 与嵌入 $\vec E$ 点积，分配律展开：
 
 $$
@@ -139,6 +137,8 @@ $$
 =
 \vec M\cdot\vec E+\vec J\cdot\vec E
 $$
+
+![原站插图](assets/mlp/read-020.jpg)
 
 注意：若向量编码全名 Michael Jordan，这个点积为 2；否则小于等于 1。
 

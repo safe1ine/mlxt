@@ -4,6 +4,8 @@
 
 “作为数学家，他想象力不够；但他成了诗人，现在很好。”
 
+—— David Hilbert
+
 上一课介绍导数及其与变化率的关系后，下一步是学习计算显式公式函数的导数。典型微积分学生会花很多时间练习求导，常常脱离具体变化率问题。例如，练习册可能要求求这个函数的导数：
 
 $$
@@ -87,7 +89,7 @@ $$
 每个薄正方形体积为 $x^2\cdot dx$（面积乘厚度），所以总共 $3x^2dx$ 的体积变化。棱边和角落还有一些细条，但体积正比于 $dx^2$ 或 $dx^3$，可以忽略。因为最终要除以 $dx$，如果还剩下 $dx$，这些项在 $dx\to0$ 时不会存活。
 
 $$
-(x+dx)^3=x^3+3x^2\,dx+3x\,dx^2+dx^3
+(x+dx)^3=x^3+\color{orange}3x^2\color{currentColor}\,dx\color{gray}+3x\,dx^2+dx^3
 $$
 
 所以 $x^3$ 的导数是 $3x^2$。图像上，这意味着 $x^3$ 在每个 $x$ 处的切线斜率正好是 $3x^2$。
@@ -106,15 +108,17 @@ $$
 
 | 多项式 | 展开 |
 | --- | --- |
-| $f(x)=x^1$ | $(x+dx)^1=x+1\,dx$ |
-| $f(x)=x^2$ | $(x+dx)^2=x^2+2x\,dx+dx^2$ |
-| $f(x)=x^3$ | $(x+dx)^3=x^3+3x^2\,dx+3x\,dx^2+dx^3$ |
-| $f(x)=x^4$ | $(x+dx)^4=x^4+4x^3\,dx+6x^2\,dx^2+4x\,dx^3+dx^4$ |
-| $f(x)=x^5$ | $(x+dx)^5=x^5+5x^4\,dx+10x^3\,dx^2+10x^2\,dx^3+5x\,dx^4+dx^5$ |
+| $f(x)=x^1$ | $(x+dx)^1=x+\color{orange}{1}\color{currentColor}\,dx$ |
+| $f(x)=x^2$ | $(x+dx)^2=x^2+\color{orange}2x\color{currentColor}\,dx\color{gray}+dx^2$ |
+| $f(x)=x^3$ | $(x+dx)^3=x^3+\color{orange}3x^2\color{currentColor}\,dx\color{gray}+3x\,dx^2+dx^3$ |
+| $f(x)=x^4$ | $(x+dx)^4=x^4+\color{orange}4x^3\color{currentColor}\,dx\color{gray}+6x^2\,dx^2+4x\,dx^3+dx^4$ |
+| $f(x)=x^5$ | $(x+dx)^5=x^5+\color{orange}5x^4\color{currentColor}\,dx\color{gray}+10x^3\,dx^2+10x^2\,dx^3+5x\,dx^4+dx^5$ |
 
-关注微小扰动带来的变化率（红色部分），忽略含 $dx^2$ 的项，出现的模式就是“幂法则”。给定 $x^n$，应用规则得到导数：
+关注微小扰动带来的变化率（表中橙色高亮的一次项），忽略含 $dx^2$ 的项，出现的模式就是“幂法则”。给定 $x^n$，应用规则得到导数：
 
 ![原站插图](assets/derivatives-power-rule/read-009.svg)
+
+幂法则定义。
 
 $$
 \frac{d}{dx}x^n=nx^{n-1}
@@ -186,5 +190,5 @@ $$
 
 ---
 
-来源：[Derivatives of polynomial functions](https://www.3blue1brown.com/lessons/derivatives-power-rule) · 3Blue1Brown · 中文翻译。
+来源：[Derivative formulas through geometry](https://www.3blue1brown.com/lessons/derivatives-power-rule) · 3Blue1Brown · 中文翻译。
 

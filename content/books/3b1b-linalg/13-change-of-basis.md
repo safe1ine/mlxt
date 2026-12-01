@@ -186,6 +186,24 @@ $$
 
 一种理清思路的方法是：它拿我们对她意思的误解（用我们系统同样坐标得到的向量），变换成她真正指的向量，只不过用我们的坐标系表达。
 
+**小测：** 当 Jennifer 在她那个由基 $\mathbf b_1=\begin{bmatrix}2\\1\end{bmatrix}$ 和 $\mathbf b_2=\begin{bmatrix}-1\\1\end{bmatrix}$ 定义的坐标系中想到向量 $\begin{bmatrix}2\\-3\end{bmatrix}$ 时，用标准基该怎样描述同一个向量？
+
+- $\begin{bmatrix}8\\1\end{bmatrix}$
+- $\begin{bmatrix}7\\-1\end{bmatrix}$
+- $\begin{bmatrix}5\\-2\end{bmatrix}$
+- $\begin{bmatrix}5\\2\end{bmatrix}$
+
+**答案：** $\begin{bmatrix}7\\-1\end{bmatrix}$（第二项）。这个向量等于 $2\mathbf b_1-3\mathbf b_2=2\begin{bmatrix}2\\1\end{bmatrix}-3\begin{bmatrix}-1\\1\end{bmatrix}=\begin{bmatrix}4\\2\end{bmatrix}+\begin{bmatrix}3\\-3\end{bmatrix}=\begin{bmatrix}7\\-1\end{bmatrix}$。
+
+**小测：** 假设还有一个人叫 Olive，他们使用的基与 Jennifer 和我们的都不同，基向量是 $\mathbf b_1=\begin{bmatrix}2\\3\end{bmatrix}$ 和 $\mathbf b_2=\begin{bmatrix}-3\\2\end{bmatrix}$。他们用坐标 $\begin{bmatrix}-1\\2\end{bmatrix}$ 描述的向量，翻译到我们的坐标系中是什么？
+
+- $\begin{bmatrix}4\\7\end{bmatrix}$
+- $\begin{bmatrix}-8\\1\end{bmatrix}$
+- $\begin{bmatrix}4\\1\end{bmatrix}$
+- $\begin{bmatrix}-4\\7\end{bmatrix}$
+
+**答案：** $\begin{bmatrix}-8\\1\end{bmatrix}$（第二项）。按他们的坐标组合基向量：$-1\mathbf b_1+2\mathbf b_2=-\begin{bmatrix}2\\3\end{bmatrix}+2\begin{bmatrix}-3\\2\end{bmatrix}=\begin{bmatrix}-2\\-3\end{bmatrix}+\begin{bmatrix}-6\\4\end{bmatrix}=\begin{bmatrix}-8\\1\end{bmatrix}$。
+
 ### 从我们的到她
 
 反过来呢？本章前面例子中，我们系统中向量坐标：
@@ -247,6 +265,15 @@ $$
 $$
 M^{-1}=\frac{1}{\det(M)}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}
 $$
+
+**小测：** 在由基 $\mathbf b_1=\begin{bmatrix}2\\3\end{bmatrix}$ 和 $\mathbf b_2=\begin{bmatrix}-3\\2\end{bmatrix}$ 定义的 Olive 语言中，他们会怎样描述我们用坐标 $\begin{bmatrix}-5\\-1\end{bmatrix}$ 描述的那个向量？
+
+- $\begin{bmatrix}-1\\1\end{bmatrix}$
+- $\begin{bmatrix}1\\1\end{bmatrix}$
+- $\begin{bmatrix}-1\\-1\end{bmatrix}$
+- $\begin{bmatrix}-1\\0\end{bmatrix}$
+
+**答案：** $\begin{bmatrix}-1\\1\end{bmatrix}$（第一项）。基矩阵 $\begin{bmatrix}2&-3\\3&2\end{bmatrix}$ 的行列式为 $13$，其逆为 $\frac{1}{13}\begin{bmatrix}2&3\\-3&2\end{bmatrix}$；用它乘 $\begin{bmatrix}-5\\-1\end{bmatrix}$，得 $\frac{1}{13}\begin{bmatrix}-13\\13\end{bmatrix}=\begin{bmatrix}-1\\1\end{bmatrix}$。
 
 ## 翻译变换
 
@@ -332,7 +359,7 @@ $$
 
 就想到“数学同理心”。中间矩阵是你眼中的变换；外面两个矩阵是同理心、视角转换；整个乘积是别人眼中的同一变换。
 
-为什么关心其他坐标系？下一章特征值与特征向量会给出重要例子。
+为什么关心其他坐标系？下一章特征值与特征向量会给出重要例子。我们下章见！
 
 ## 致谢
 

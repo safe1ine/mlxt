@@ -62,9 +62,16 @@
 
 其他一些，后面会看到，用语言描述比较棘手。
 
-下图哪些变换是线性的？
+**第 1 题：** 下图哪些变换是线性的？
 
 ![原站插图](assets/linear-transformations/read-012.jpg)
+
+- A
+- B
+- C
+- D
+
+**答案：** C。A、B、D 中都有一组网格线变弯，不再满足“所有直线仍是直线、网格线平行且等距”；只有 C 的网格线仍是直线、平行且等距，原点也保持不动。
 
 ## 矩阵
 
@@ -104,6 +111,15 @@ $$
 
 值得停下来想，这很重要。
 
+**第 2 题：** 已知某变换把 $\hat{\imath}$ 送到 $\begin{bmatrix}-1\\1\end{bmatrix}$，把 $\hat{\jmath}$ 送到 $\begin{bmatrix}-2\\-1\end{bmatrix}$，它会把输入向量 $\begin{bmatrix}-3\\-1\end{bmatrix}$ 变换成什么？
+
+- $\begin{bmatrix}5\\-2\end{bmatrix}$
+- $\begin{bmatrix}4\\-1\end{bmatrix}$
+- $\begin{bmatrix}-5\\2\end{bmatrix}$
+- $\begin{bmatrix}5\\1\end{bmatrix}$
+
+**答案：** $\begin{bmatrix}5\\-2\end{bmatrix}$（第一项）。按坐标组合两列的落点：$-3\begin{bmatrix}-1\\1\end{bmatrix}+(-1)\begin{bmatrix}-2\\-1\end{bmatrix}=\begin{bmatrix}3\\-3\end{bmatrix}+\begin{bmatrix}2\\1\end{bmatrix}=\begin{bmatrix}5\\-2\end{bmatrix}$。
+
 只要记录 $\hat{\imath},\hat{\jmath}$ 的落点，这个方法对任何输入向量都成立。
 
 写成一般坐标 $x,y$：它会落在 $x$ 乘 $\hat{\imath}$ 的落点：
@@ -138,6 +154,15 @@ $$
 
 ![原站插图](assets/linear-transformations/read-020.svg)
 
+**第 3 题：** 把输入 $\begin{bmatrix}3\\-4\end{bmatrix}$ 交给矩阵 $\begin{bmatrix}1&-6\\4&2\end{bmatrix}$ 描述的线性变换，会得到什么向量？
+
+- $\begin{bmatrix}28\\8\end{bmatrix}$
+- $\begin{bmatrix}-22\\10\end{bmatrix}$
+- $\begin{bmatrix}27\\4\end{bmatrix}$
+- $\begin{bmatrix}22\\10\end{bmatrix}$
+
+**答案：** $\begin{bmatrix}27\\4\end{bmatrix}$（第三项）。$3\begin{bmatrix}1\\4\end{bmatrix}+(-4)\begin{bmatrix}-6\\2\end{bmatrix}=\begin{bmatrix}3\\12\end{bmatrix}+\begin{bmatrix}24\\-8\end{bmatrix}=\begin{bmatrix}27\\4\end{bmatrix}$。
+
 推广到一般矩阵：
 
 $$
@@ -164,8 +189,6 @@ $$
 
 是第二个基向量的落点。
 
-![原站插图](assets/linear-transformations/read-021.svg)
-
 结果是：
 
 $$
@@ -174,6 +197,8 @@ x\begin{bmatrix}a\\c\end{bmatrix}
 =
 \begin{bmatrix}ax+by\\cx+dy\end{bmatrix}
 $$
+
+![原站插图](assets/linear-transformations/read-021.svg)
 
 把矩阵放在向量左边，像函数一样，就定义了“矩阵向量乘法”。然后可以让高中生无缘无故背这个公式。
 
@@ -206,6 +231,15 @@ $$
 想知道任意向量逆时针转 90 度后怎样，用这个矩阵乘它的坐标。
 
 ![原站插图](assets/linear-transformations/read-024.svg)
+
+**第 4 题：** 用旋转矩阵 $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$ 乘向量 $\begin{bmatrix}2\\3\end{bmatrix}$，结果是什么？
+
+- $\begin{bmatrix}-3\\2\end{bmatrix}$
+- $\begin{bmatrix}-2\\3\end{bmatrix}$
+- $\begin{bmatrix}3\\2\end{bmatrix}$
+- $\begin{bmatrix}3\\-2\end{bmatrix}$
+
+**答案：** $\begin{bmatrix}-3\\2\end{bmatrix}$（第一项）。$2\begin{bmatrix}0\\1\end{bmatrix}+3\begin{bmatrix}-1\\0\end{bmatrix}=\begin{bmatrix}-3\\2\end{bmatrix}$。
 
 ### 剪切
 
@@ -261,7 +295,7 @@ $$
 
 ![原站插图](assets/linear-transformations/read-027.svg)
 
-为体会这两个性质限制多强，回想上一章：写向量坐标：
+为体会这两个性质限制多强，并推想这对线性变换的外观意味着什么，回想上一章的一个重要事实：当你写出带坐标的向量
 
 $$
 \vec v=\begin{bmatrix}-1\\2\end{bmatrix}
@@ -284,6 +318,15 @@ $$
 ![原站插图](assets/linear-transformations/read-030.svg)
 
 这就是为什么知道两个基向量去哪，其他全都确定。其实，任何张成二维空间的其他向量对，知道它们去哪也能确定整个变换；但 $\hat{\imath},\hat{\jmath}$ 是标准基，所以矩阵用它们写。
+
+**第 5 题：** 某个线性变换把 $\begin{bmatrix}2\\3\end{bmatrix}$ 送到 $\begin{bmatrix}8\\1\end{bmatrix}$，把 $\begin{bmatrix}-2\\1\end{bmatrix}$ 送到 $\begin{bmatrix}0\\3\end{bmatrix}$，描述它的变换矩阵是什么？
+
+- $\begin{bmatrix}1&2\\-1&1\end{bmatrix}$
+- $\begin{bmatrix}2&1\\1&1\end{bmatrix}$
+- $\begin{bmatrix}1&-2\\-1&1\end{bmatrix}$
+- $\begin{bmatrix}1&2\\1&-1\end{bmatrix}$
+
+**答案：** $\begin{bmatrix}1&2\\-1&1\end{bmatrix}$（第一项）。矩阵的两列是两个基向量的落点，验证：$\begin{bmatrix}1&2\\-1&1\end{bmatrix}\begin{bmatrix}2\\3\end{bmatrix}=\begin{bmatrix}8\\1\end{bmatrix}$，$\begin{bmatrix}1&2\\-1&1\end{bmatrix}\begin{bmatrix}-2\\1\end{bmatrix}=\begin{bmatrix}0\\3\end{bmatrix}$。
 
 用这些形式性质，为什么原点必须不动？
 

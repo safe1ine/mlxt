@@ -51,6 +51,8 @@ $$
 - 是
 - 否
 
+**答案：** 是。$\mathbf w$ 从 $\mathbf v$ 逆时针转，叉积为正。
+
 **给定下图：**
 
 ![原站插图](assets/cross-products/read-008.svg)
@@ -60,9 +62,11 @@ $$
 - 是
 - 否
 
+**答案：** 否。$\mathbf w$ 从 $\mathbf v$ 顺时针转，叉积为负。
+
 ## 用行列式计算
 
-当然，你希望能自己算面积。第 5 章的行列式登场。二维叉积 $\mathbf v\times\mathbf w$：把 $\mathbf v$ 坐标写矩阵第一列，$\mathbf w$ 坐标写第二列，算行列式。
+当然，你希望能自己算面积。第 6 章的行列式登场。二维叉积 $\mathbf v\times\mathbf w$：把 $\mathbf v$ 坐标写矩阵第一列，$\mathbf w$ 坐标写第二列，算行列式。
 
 ![原站插图](assets/cross-products/read-009.svg)
 
@@ -113,6 +117,8 @@ $$
 - $-11$
 - $11$
 - $10$
+
+**答案：** $11$（第三项）。按行列式计算：$\det\begin{bmatrix}1&4\\-2&3\end{bmatrix}=1\cdot3-4\cdot(-2)=11$。
 
 ## 性质
 
@@ -170,6 +176,8 @@ $$
 - $\begin{bmatrix}-6\\0\\0\end{bmatrix}$
 - $\begin{bmatrix}6\\0\\0\end{bmatrix}$
 - $\begin{bmatrix}0\\0\\-6\end{bmatrix}$
+
+**答案：** $\begin{bmatrix}0\\0\\-6\end{bmatrix}$（第四项）。按分量计算：$0\cdot0-0\cdot(-3)=0$，$0\cdot0-2\cdot0=0$，$2\cdot(-3)-0\cdot0=-6$。
 
 ## 计算
 
