@@ -18,9 +18,9 @@
 
 ## 和法则
 
-$f(x)=g(x)+h(x)$ 的导数加法法则。
-
 ![原站插图](assets/chain-rule-and-product-rule/read-001.svg)
+
+$f(x)=g(x)+h(x)$ 的导数加法法则。
 
 和法则最简单，虽然念起来绕口：两个函数之和的导数，等于它们导数之和。但值得用例子热身，真正想清楚“对和求导”意味着什么；因为乘积和复合的导数模式没那么直接，需要这种更深的思考。
 
@@ -138,13 +138,13 @@ $f(x)=g(x)h(x)$ 的一般乘积法则。
 
 ![原站插图](assets/chain-rule-and-product-rule/read-019.svg)
 
-![原站插图](assets/chain-rule-and-product-rule/read-020.svg)
-
 求导时，再次想给 $x$ 一个微小 $dx$。可以想象 $x$ 从实际数 1.5 开始，$dx$ 是趋近 0 的小数，比如 0.1。
 
-![原站插图](assets/chain-rule-and-product-rule/read-021.svg)
+![原站插图](assets/chain-rule-and-product-rule/read-020.svg)
 
 第二个值的变化，即 $dx$ 引起的 $x^2$ 变化，叫 $d(x^2)$，可展开为 $2x\,dx$。对具体输入，长度是 $2(1.5)dx$；但先保留 $d(x^2)$。进一步把 $x^2$ 命名为 $h$，于是这个扰动 $d(x^2)$ 就是 $dh$。
+
+![原站插图](assets/chain-rule-and-product-rule/read-021.svg)
 
 $\sin(h)$ 向左移动，而 $dh$ 向右，只说明变化 $d(\sin h)$ 是负数。
 
@@ -168,9 +168,11 @@ $$
 \frac{df}{dx}=\cos(x^2)\cdot2x
 $$
 
+![原站插图](assets/chain-rule-and-product-rule/read-023.svg)
+
 注意：外层函数的导数，仍然代入未改变的内层函数，再乘内层函数的导数。
 
-![原站插图](assets/chain-rule-and-product-rule/read-023.svg)
+![原站插图](assets/chain-rule-and-product-rule/read-024.svg)
 
 $\sin x$ 和 $x^2$ 没有特殊性。对两个函数 $g(x)$ 和 $h(x)$，复合函数 $g(h(x))$ 的导数是：
 
@@ -180,11 +182,9 @@ $$
 
 这就是“链式法则”。
 
-![原站插图](assets/chain-rule-and-product-rule/read-024.svg)
+![原站插图](assets/chain-rule-and-product-rule/read-025.svg)
 
 $f(x)=g(h(x))$ 的链式法则。
-
-![原站插图](assets/chain-rule-and-product-rule/read-025.svg)
 
 注意，外层 $g$ 的导数写成 $\frac{d}{dh}$ 而不是 $\frac{d}{dx}$。符号上提醒你仍要把内层函数代入这个导数；同时它也反映外层导数真正代表什么。
 
@@ -202,7 +202,7 @@ $dh$ 相消，得到最终输出微小变化与输入微小变化之比。这个
 
 系列开头说过，但值得重复：看和读微积分的机械过程，永远不能替代自己练习、自己练出计算肌肉。我希望替你练，但球在你那边，朋友，去找练习。
 
-我能提供、也希望对提供的是：展示这些规则从哪来，它们不是要背要砸的公式，而是你也能通过耐心思考导数含义发现的自然模式。
+我能提供、也希望已经提供的是：展示这些规则从哪来，它们不是要背、要反复操练的公式，而是你也能通过耐心思考导数含义发现的自然模式。
 
 ## 练习
 
@@ -230,7 +230,11 @@ $$
 df=2\sin x\cdot\cos x\,dx
 $$
 
-整理得导数。
+整理得导数：
+
+$$
+\frac{df}{dx}=2\sin x\cos x
+$$
 
 也可以用面积建模：把函数看成边长为 $\sin x$ 的正方形面积。
 
@@ -244,7 +248,11 @@ $$
 
 ![原站插图](assets/chain-rule-and-product-rule/read-032.svg)
 
-两边除以 $dx$，得到与链式法则相同的导数。
+两边除以 $dx$，得到与链式法则相同的导数：
+
+$$
+\frac{df}{dx}=2\sin x\cos x
+$$
 
 ![原站插图](assets/chain-rule-and-product-rule/read-033.jpg)
 
@@ -256,7 +264,7 @@ $$
 
 - $f(x)=g(x)+h(x)$ 的导数加法法则。
 - $f(x)=g(x)h(x)$ 的一般乘积法则。
-- 一般乘积法则。
+- $f(x)=g(h(x))$ 的链式法则。
 - $\sin(h)$ 向左移动，而 $dh$ 向右，只说明 $d(\sin h)$ 是负数。
 - $f(x)=\sin(x^2)$ 的导数，通过 $h=x^2$ 重新表达。
 

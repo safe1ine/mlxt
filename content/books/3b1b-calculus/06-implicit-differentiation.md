@@ -4,6 +4,8 @@
 
 “在你不知道一句话是什么意思之前，不要问它是否真实。”
 
+— Errett Bishop
+
 分享一件我初学微积分时觉得特别奇怪的事。
 
 ## 隐式曲线
@@ -18,9 +20,9 @@
 
 如果你熟悉几何，可能知道切线垂直于该点半径。但假设不知道，或者想要能推广到其他曲线的方法。
 
-![原站插图](assets/implicit-differentiation/read-003.svg)
-
 像其他切线斜率问题一样，关键是放大到曲线看起来像自己的切线，再问沿曲线走一小步。
+
+![原站插图](assets/implicit-differentiation/read-003.svg)
 
 这一小步的 $y$ 分量叫 $dy$，$x$ 分量叫 $dx$，所求斜率就是上升/水平 $dy/dx$。
 
@@ -28,21 +30,25 @@
 
 这叫“隐式曲线”：所有满足某个关于 $x,y$ 的等式的点 $(x,y)$ 的集合。
 
-![原站插图](assets/implicit-differentiation/read-004.svg)
-
-![原站插图](assets/implicit-differentiation/read-005.svg)
-
 求这种曲线 $dy/dx$ 的过程，是我初学微积分时觉得最怪的事：对方程两边同时求导，像这样：
+
+- 对 $x^2$ 求导，写成 $2x\cdot dx$。
+- 同样，$y^2$ 变成 $2y\cdot dy$。
+- 右边的常数 $5^2$ 求导就是 $0$。
 
 $$
 2x\,dx+2y\,dy=0
 $$
+
+![原站插图](assets/implicit-differentiation/read-004.svg)
 
 能看出为什么怪吧？对多变量表达式求导是什么意思？为什么这样加上 $dy$ 和 $dx$？与函数不同，这里没有清晰的输入到输出流。但如果盲目往前走，可以整理出：
 
 $$
 \frac{dy}{dx}=-\frac{x}{y}
 $$
+
+![原站插图](assets/implicit-differentiation/read-005.svg)
 
 在 $(3,4)$ 处，斜率就是 $-3/4$。这个奇怪过程叫“隐函数求导”。别担心，我会解释如何理解对多变量表达式求导。但先放下这个问题，看它和另一类问题“相关变化率”的关系。
 
@@ -128,7 +134,7 @@ $$
 
 ![原站插图](assets/implicit-differentiation/read-015.svg)
 
-然后问 $S$ 变化多少。从原点到扰动点的 $S$ 值之差，叫 $dS$ 或“函数 $S$ 的变化”。
+然后问 $S$ 变化多少。从起点到扰动点的 $S$ 值之差，叫 $dS$ 或“函数 $S$ 的变化”。
 
 ![原站插图](assets/implicit-differentiation/read-016.svg)
 
@@ -168,19 +174,19 @@ $$
 
 ![原站插图](assets/implicit-differentiation/read-019.svg)
 
-![原站插图](assets/implicit-differentiation/read-020.svg)
-
 对两边求导，告诉我们两边值变化多少。左边用乘积法则：“左 d 右加右 d 左”：
 
 $$
 \sin(x)\cdot 2y\,dy+y^2\cdot\cos(x)\,dx
 $$
 
-右边是 $x$，变化正好是 $dx$。所以：
+右边是 $x$，变化正好是 $dx$[^1]。所以：
 
 $$
 \sin(x)\cdot2y\,dy+y^2\cos(x)\,dx=dx
 $$
+
+![原站插图](assets/implicit-differentiation/read-020.svg)
 
 令两边变化相等，就是说：如果微小步要留在曲线上，左右两边必须变化相同；这是原方程继续成立的唯一方式。
 
@@ -194,8 +200,6 @@ $$
 
 $\ln x$ 的图像可看成隐式曲线：所有满足 $y=\ln x$ 的点。这里 $x,y$ 没有其他例子里那么交织。图像斜率 $dy/dx$ 应该就是 $\ln x$ 的导数，对吧？
 
-![原站插图](assets/implicit-differentiation/read-022.svg)
-
 先把 $y=\ln x$ 改写成：
 
 $$
@@ -204,11 +208,13 @@ $$
 
 这正是自然对数的含义：“$e$ 的多少次方等于 $x$？”
 
+![原站插图](assets/implicit-differentiation/read-022.svg)
+
 图像上也合理：画对角线并反射，可以看到两函数互为反函数。
 
-![原站插图](assets/implicit-differentiation/read-023.svg)
-
 已知 $e^y$ 的导数，可以对 $e^y=x$ 两边求导，问微小步 $(dx,dy)$ 如何改变两边。
+
+![原站插图](assets/implicit-differentiation/read-023.svg)
 
 要让步留在曲线上，左边变化 $e^y\,dy$ 必须等于右边变化 $dx$：
 
@@ -222,9 +228,9 @@ $$
 \frac{dy}{dx}=\frac1{e^y}
 $$
 
-而在这条曲线上，$e^y$ 按定义等于 $x$，所以斜率是 $1/x$。
-
 ![原站插图](assets/implicit-differentiation/read-024.svg)
+
+而在这条曲线上，$e^y$ 按定义等于 $x$，所以斜率是 $1/x$。
 
 ![原站插图](assets/implicit-differentiation/read-025.svg)
 
@@ -235,6 +241,15 @@ $$
 $$
 
 ## 练习
+
+对于由方程 $y^2-x^2=1$ 定义的隐式曲线，点 $(1,\sqrt{2})$ 处的切线斜率是多少？并将它与函数 $f(x)=\sqrt{1+x^2}$ 在 $x=1$ 处的导数作比较。
+
+- $1$
+- $\sqrt{2}$
+- $\frac{1}{\sqrt{2}}$
+- $\frac{1}{2}$
+
+参考答案：$\frac{1}{\sqrt{2}}$。
 
 ## 下一课
 
@@ -252,6 +267,8 @@ $$
 - 如果离开圆向外走，值更大；靠近原点，值更小。
 - 如前面课程所见，$dx,dy$ 的平方项在扰动趋近 0 时可忽略。
 - 图像上，画对角线并反射，可看到两函数互为反函数。
+
+[^1]: 你可能会想，$x$ 的导数就是 $1$；没错，函数 $f(x)=x$ 的导数是 $df/dx=1$。不过在这里，我们关心的是这一边的值因那个微小步改变了多少——这相当于在 $f(x)=x$ 的情形里只计算 $df$。
 
 ---
 

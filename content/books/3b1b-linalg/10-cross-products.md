@@ -30,6 +30,10 @@ $\mathbf v$ 与 $\mathbf w$ 的叉积（写作 $\times$）是这个平行四边�
 
 所以顺序重要。交换 $\mathbf v,\mathbf w$，考虑 $\mathbf w\times\mathbf v$，叉积变成原来的相反数。
 
+$$
+\mathbf{v}\times\mathbf{w}=-\mathbf{w}\times\mathbf{v}
+$$
+
 我的记法：按顺序取两个基向量的叉积 $\hat{\imath}\times\hat{\jmath}$，结果应为正。基向量的顺序定义了定向。既然 $\hat{\imath}$ 在 $\hat{\jmath}$ 右边，我记住：只要 $\mathbf w$ 从 $\mathbf v$ 逆时针转，$\mathbf v\times\mathbf w$ 就为正。
 
 ![原站插图](assets/cross-products/read-005.svg)
@@ -38,13 +42,23 @@ $\mathbf v$ 与 $\mathbf w$ 的叉积（写作 $\times$）是这个平行四边�
 
 ![原站插图](assets/cross-products/read-006.svg)
 
-给定下图：
+**给定下图：**
 
 ![原站插图](assets/cross-products/read-007.svg)
 
-给定下图：
+**小测：** $\mathbf v\times\mathbf w$ 为正吗？
+
+- 是
+- 否
+
+**给定下图：**
 
 ![原站插图](assets/cross-products/read-008.svg)
+
+**小测：** $\mathbf v\times\mathbf w$ 为正吗？
+
+- 是
+- 否
 
 ## 用行列式计算
 
@@ -70,6 +84,8 @@ $\mathbf v$ 与 $\mathbf w$ 的叉积（写作 $\times$）是这个平行四边�
 
 ### 行列式例子
 
+![原站插图](assets/cross-products/read-013.svg)
+
 例如：
 
 $$
@@ -87,11 +103,16 @@ $$
 
 平行四边形面积是 5；因为 $\mathbf w$ 从 $\mathbf v$ 顺时针转，值为负，所以是 $-5$。
 
-![原站插图](assets/cross-products/read-013.svg)
-
 ![原站插图](assets/cross-products/read-014.svg)
 
 建议在脑中玩一玩这个概念，建立叉积直觉。
+
+**小测：** 设 $\mathbf v=\begin{bmatrix}1\\-2\end{bmatrix}$，$\mathbf w=\begin{bmatrix}4\\3\end{bmatrix}$，$\mathbf v\times\mathbf w$ 等于多少？
+
+- $5$
+- $-11$
+- $11$
+- $10$
 
 ## 性质
 
@@ -113,7 +134,21 @@ $$
 
 虽然刚才做的都是合理数学操作，但严格说，那不是真正的叉积。真正的叉积把两个三维向量组合成一个新的三维向量。
 
-仍考虑两个向量定义的平行四边形，面积仍很重要。图中向量面积为 9。
+$$
+\begin{bmatrix}
+v_1\\v_2\\v_3
+\end{bmatrix}
+\times
+\begin{bmatrix}
+w_1\\w_2\\w_3
+\end{bmatrix}
+=
+\begin{bmatrix}
+p_1\\p_2\\p_3
+\end{bmatrix}
+$$
+
+仍考虑两个向量定义的平行四边形，面积仍很重要。图中向量张成的平行四边形面积为 9 平方单位。
 
 ![原站插图](assets/cross-products/read-017.svg)
 
@@ -129,6 +164,12 @@ $$
 
 ![原站插图](assets/cross-products/read-020.svg)
 
+**小测：** 设 $\mathbf v=\begin{bmatrix}2\\0\\0\end{bmatrix}$，$\mathbf w=\begin{bmatrix}0\\-3\\0\end{bmatrix}$，$\mathbf v\times\mathbf w$ 是什么？
+
+- $\begin{bmatrix}0\\0\\6\end{bmatrix}$
+- $\begin{bmatrix}-6\\0\\0\end{bmatrix}$
+- $\begin{bmatrix}6\\0\\0\end{bmatrix}$
+- $\begin{bmatrix}0\\0\\-6\end{bmatrix}$
 
 ## 计算
 
@@ -147,7 +188,7 @@ $$
 
 ![原站插图](assets/cross-products/read-021.svg)
 
-荒谬之处很明显：把向量放进矩阵元素是什么意思？学生常被告知这是记号技巧；把 $\hat{\imath},\hat{\jmath},\hat{k}$ 当成数做完全部计算，得到这些基向量的某个线性组合；这个组合定义的向量，就是唯一垂直于 $\mathbf v,\mathbf w$、长度等于平行四边形面积、方向符合右手定则的向量。
+荒谬之处很明显：把向量放进矩阵元素是什么意思？学生常被告知这只是记号技巧；把 $\hat{\imath},\hat{\jmath},\hat{k}$ 当成数做完全部计算，会得到这些基向量的某个线性组合；学生又被告知，由这个线性组合定义的向量，就是唯一垂直于 $\mathbf v,\mathbf w$、长度等于平行四边形面积、方向符合右手定则的向量。
 
 ![原站插图](assets/cross-products/read-022.svg)
 

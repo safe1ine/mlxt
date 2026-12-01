@@ -8,7 +8,7 @@
 
 特征向量和特征值常让学生觉得不直观。“为什么要做这个？”“这到底什么意思？”这些问题常在计算海洋中漂浮无解。本系列更新时，很多人说特别期待可视化这个主题。
 
-我怀疑原因不是特征东西特别复杂或解释差；其实它相对直接，大多数书也解释得不错。问题在于，只有对前面许多主题有扎实视觉理解，它才真正说得通。最重要的是把矩阵看成线性变换；还需要熟悉行列式、线性方程组、基变换。对特征东西的困惑，通常来自这些基础之一不稳，而不是特征向量本身。
+我怀疑原因不是特征东西特别复杂或解释得差；其实它相对直接，大多数书也解释得不错。问题在于，只有对前面许多主题有扎实视觉理解，它才真正说得通。最重要的是把矩阵看成线性变换；还需要熟悉行列式、线性方程组、基变换。对特征东西的困惑，通常来自这些基础之一不稳，而不是特征向量和特征值本身。
 
 ## 一个例子
 
@@ -78,9 +78,7 @@ $$
 
 用旋转轴和旋转角度理解三维旋转，比用完整 $3\times3$ 矩阵容易得多。
 
-三维旋转轴。
-
-## 三维旋转轴（图示）
+## 三维旋转轴
 
 ![原站插图](assets/eigenvalues/read-010.svg)
 
@@ -104,9 +102,11 @@ $A$ 是变换矩阵，$\vec v$ 是特征向量，$\lambda$ 是对应特征值。
 
 ![原站插图](assets/eigenvalues/read-012.svg)
 
+这个式子说的是：矩阵—向量乘积 $A\vec v$ 得到的结果，与用特征值 $\lambda$ 缩放特征向量 $\vec v$ 相同。
+
 ![原站插图](assets/eigenvalues/read-013.svg)
 
-左边是矩阵—向量乘法，右边是标量—向量乘法；先看有点别扭。把右边改写成矩阵—向量乘法：用一个把向量缩放 $\lambda$ 倍的矩阵。
+求矩阵 $A$ 的特征向量和特征值，就是找出使这个式子成立的 $\vec v$ 和 $\lambda$ 值。左边是矩阵—向量乘法，右边是标量—向量乘法，一开始处理起来有点别扭。把右边改写成矩阵—向量乘法：用一个把向量缩放 $\lambda$ 倍的矩阵。
 
 ![原站插图](assets/eigenvalues/read-014.svg)
 
@@ -114,17 +114,17 @@ $A$ 是变换矩阵，$\vec v$ 是特征向量，$\lambda$ 是对应特征值。
 
 ![原站插图](assets/eigenvalues/read-015.svg)
 
-![原站插图](assets/eigenvalues/read-016.svg)
-
 两边都像矩阵—向量乘法后，移项并提取 $\vec v$：
 
 $$
 (A-\lambda I)\vec v=0
 $$
 
-现在要找非零 $\vec v$，使新矩阵乘它得到零向量。
+![原站插图](assets/eigenvalues/read-016.svg)
 
-## 行列式为零
+零向量当然总满足这个式子，但那很无聊；我们要找的是非零特征向量。
+
+### 行列式为零
 
 第 5、6 章说过：矩阵乘非零向量得到零，唯一可能是矩阵把空间压到更低维，即行列式为 0。
 
@@ -144,9 +144,9 @@ $$
 
 ![原站插图](assets/eigenvalues/read-019.svg)
 
-![原站插图](assets/eigenvalues/read-020.svg)
-
 目标是找使行列式为 0 的 $\lambda$：此时被调整的变换压缩空间。本例最佳点是 $\lambda=1$。
+
+![原站插图](assets/eigenvalues/read-020.svg)
 
 $\lambda$ 与矩阵绑定；换矩阵，$\lambda$ 可能不是 1。$\lambda=1$ 时，$A-\lambda I$ 把空间压到一条线，所以存在非零 $\vec v$ 使：
 
@@ -164,11 +164,9 @@ $$
 
 停一下，确认这条推理舒服。
 
-## 特征多项式
+### 特征多项式
 
-“矩阵减 $\lambda I$，令行列式为 0，把 $\lambda$ 当变量”这个表达式是特征值的基础。若没有扎实理解行列式及其与线性方程组非零解的关系，这表达式会显得凭空出现。
-
-![原站插图](assets/eigenvalues/read-021.svg)
+“矩阵减 $\lambda I$，令行列式为 0，把 $\lambda$ 当变量”这个表达式是特征值的基础。这正是引言里提到的那种东西。若没有扎实理解行列式及其与线性方程组非零解的关系，这个表达式会显得凭空出现。
 
 回到开头矩阵：
 
@@ -176,15 +174,23 @@ $$
 \begin{bmatrix}3&1\\0&2\end{bmatrix}
 $$
 
-要判断 $\lambda$ 是否特征值，从对角线减去它，算行列式。
+![原站插图](assets/eigenvalues/read-021.svg)
 
-得到关于 $\lambda$ 的二次多项式：
+要判断 $\lambda$ 是否是特征值，从对角线减去它，算行列式：
 
 $$
-(3-\lambda)(2-\lambda)=0
+\det\begin{bmatrix}3-\lambda&1\\0&2-\lambda\end{bmatrix}
+=(3-\lambda)(2-\lambda)
 $$
 
-只有 $\lambda=2,3$ 时行列式为 0。要看特征向量，比如 $\lambda=2$，把它代入矩阵，解哪些向量被送到零。
+这是关于 $\lambda$ 的二次多项式。只有当这个行列式为 0 时，$\lambda$ 才可能是特征值，所以特征值只有 $\lambda=2$ 和 $\lambda=3$。要看特征向量，比如 $\lambda=2$，把它代入矩阵，解哪些向量被送到零：
+
+$$
+\begin{bmatrix}3-2&1\\0&2-2\end{bmatrix}
+\begin{bmatrix}x\\y\end{bmatrix}
+=
+\begin{bmatrix}0\\0\end{bmatrix}
+$$
 
 解出来是：
 
@@ -192,11 +198,11 @@ $$
 \begin{bmatrix}-1\\1\end{bmatrix}
 $$
 
-张成的对角线上所有向量；这对应原矩阵把这些向量拉伸 2 倍。
+它张成的对角线上所有向量；这对应原矩阵把这些向量拉伸 2 倍。
 
 ![原站插图](assets/eigenvalues/read-022.svg)
 
-## 旋转
+### 旋转
 
 二维变换不一定有特征向量。例如 90 度旋转：每个向量都被转离自己的张成，所以没有特征向量。
 
@@ -218,8 +224,7 @@ $$
 
 根只有虚数 $i,-i$。没有实数解，说明没有特征向量。
 
-
-## 剪切
+### 剪切
 
 另一个有趣例子：剪切。它固定 $\hat{\imath}$，把 $\hat{\jmath}$ 移一格，矩阵：
 
@@ -229,7 +234,7 @@ $$
 
 ![原站插图](assets/eigenvalues/read-024.svg)
 
-$x$ 轴上所有向量都是特征值 1 的特征向量，因为固定不动。事实上只有这些特征向量。对角线减 $\lambda$ 算行列式，得到：
+$x$ 轴上所有向量都是特征值为 1 的特征向量，因为固定不动。事实上只有这些特征向量。对角线减 $\lambda$ 算行列式，得到：
 
 $$
 (1-\lambda)^2
@@ -239,7 +244,7 @@ $$
 
 ![原站插图](assets/eigenvalues/read-025.svg)
 
-## 缩放
+### 缩放
 
 也可能只有一个特征值，但有一整平面的特征向量。简单例子：把所有东西放大 2 倍的矩阵。唯一特征值是 2，但平面上每个向量都是特征向量。
 
@@ -249,7 +254,28 @@ $$
 
 现在又适合停下来想一想。
 
-## 问题
+### 问题
+
+矩阵 $\begin{bmatrix}3&2\\2&3\end{bmatrix}$ 的特征值是什么？
+
+- $3$
+- $5$
+- $5$ 和 $1$
+- $2$
+
+矩阵 $\begin{bmatrix}2&1\\-1&2\end{bmatrix}$ 的特征值是什么？
+
+- 没有实特征值。
+- $2$
+- $3$ 和 $1$
+- $1$
+
+矩阵 $\begin{bmatrix}-2&1\\0&-2\end{bmatrix}$ 的特征值是什么？
+
+- 没有。
+- $2$
+- $3$
+- $-2$
 
 ## 在特征基中工作
 
@@ -267,7 +293,7 @@ $$
 
 对比非对角矩阵的 100 次方：真要想想，和简单地对元素取幂相比，那简直是噩梦！
 
-## 基变换
+### 基变换
 
 当然，基向量恰好都是特征向量很少见。但如果变换有很多特征向量，足以选出一组张成整个空间，就可以换坐标系，让这些特征向量成为基。
 
@@ -275,13 +301,13 @@ $$
 
 上一章讲过基变换；快速回顾如何在不同坐标系表达变换。
 
-![原站插图](assets/eigenvalues/read-029.svg)
-
 取想作为基的向量坐标（这里是两个特征向量），把它们作为矩阵的列，得到基变换矩阵。把原变换夹在中间：右边基变换矩阵，左边逆基变换矩阵；结果就是同一变换在新基坐标系中的矩阵：
 
 $$
 D=S^{-1}AS
 $$
+
+![原站插图](assets/eigenvalues/read-029.svg)
 
 用特征向量做这件事的全部意义是：新矩阵保证是对角矩阵，对角线是对应特征值，因为在这个坐标系中，基向量变换时只被缩放。
 
@@ -294,7 +320,7 @@ $$
 取矩阵：
 
 $$
-A=\begin{bmatrix}1&1\\1&0\end{bmatrix}
+A=\begin{bmatrix}0&1\\1&1\end{bmatrix}
 $$
 
 先手算前几次幂 $A^2,A^3$，看有什么模式？能解释为什么吗？这也许会让你好奇：有没有高效方法算任意 $A^n$？
@@ -302,29 +328,31 @@ $$
 已知这个矩阵的两个特征向量是：
 
 $$
-\mathbf v_1=\begin{bmatrix}\varphi\\1\end{bmatrix},
+\mathbf v_1=\begin{bmatrix}1/\varphi\\1\end{bmatrix},
 \quad
-\mathbf v_2=\begin{bmatrix}-1/\varphi\\1\end{bmatrix}
+\mathbf v_2=\begin{bmatrix}-\varphi\\1\end{bmatrix}
 $$
 
 试着先换到特征基，算 $A^n$ 的新表示，再换回标准基。这个公式告诉你什么？
 
-## 特征向量谜题解答
+### 特征向量谜题解答
 
 谜题给出矩阵：
 
 $$
-A=\begin{bmatrix}1&1\\1&0\end{bmatrix}
+A=\begin{bmatrix}0&1\\1&1\end{bmatrix}
 $$
 
 要求算若干次幂。手算前几次：
 
 $$
-A^2=\begin{bmatrix}2&1\\1&1\end{bmatrix},
-\quad
-A^3=\begin{bmatrix}3&2\\2&1\end{bmatrix},
-\quad
-A^4=\begin{bmatrix}5&3\\3&2\end{bmatrix}
+\begin{aligned}
+A^2&=\begin{bmatrix}1&1\\1&2\end{bmatrix},\\
+A^3&=\begin{bmatrix}1&2\\2&3\end{bmatrix},\\
+A^4&=\begin{bmatrix}2&3\\3&5\end{bmatrix},\\
+A^5&=\begin{bmatrix}3&5\\5&8\end{bmatrix},\\
+A^6&=\begin{bmatrix}5&8\\8&13\end{bmatrix}.
+\end{aligned}
 $$
 
 两件事突出。第一，这过程很繁琐！算矩阵幂不好玩，算 $A^{100}$ 简直可怕。即使电脑代劳，重复矩阵乘法也很低效，尤其大矩阵。换到特征基能大大加速，无论手算还是机器。
@@ -332,20 +360,32 @@ $$
 第二，矩阵里的项似乎在跟斐波那契数列：$1,1,2,3,5,8,13,\dots$。有很好的理由。看矩阵作用在任意向量：
 
 $$
-\begin{bmatrix}1&1\\1&0\end{bmatrix}
+\begin{bmatrix}0&1\\1&1\end{bmatrix}
 \begin{bmatrix}a\\b\end{bmatrix}
 =
-\begin{bmatrix}a+b\\a\end{bmatrix}
+\begin{bmatrix}b\\a+b\end{bmatrix}
 $$
 
-输入的第二个分量 $b$ 变成输出的第一个分量；输出的第二个分量是 $a+b$。反复应用：
+输入的第二个分量 $b$ 变成输出的第一个分量；输出的第二个分量是 $a$ 与 $b$ 的和。反复应用：
 
 $$
 \begin{bmatrix}a\\b\end{bmatrix}
 \to
-\begin{bmatrix}a+b\\a\end{bmatrix}
+\begin{bmatrix}b\\a+b\end{bmatrix}
+$$
+
+$$
+\begin{bmatrix}1\\1\end{bmatrix}
 \to
-\begin{bmatrix}2a+b\\a+b\end{bmatrix}
+\begin{bmatrix}1\\2\end{bmatrix}
+\to
+\begin{bmatrix}2\\3\end{bmatrix}
+\to
+\begin{bmatrix}3\\5\end{bmatrix}
+\to
+\begin{bmatrix}5\\8\end{bmatrix}
+\to
+\begin{bmatrix}8\\13\end{bmatrix}
 \to\cdots
 $$
 
@@ -356,7 +396,7 @@ $A^n$ 乘向量对应重复这个过程 $n$ 次，所以表示 $A^n$ 可以给�
 求特征值：对角线减 $\lambda$，令行列式为 0：
 
 $$
-\det\begin{bmatrix}1-\lambda&1\\1&-\lambda\end{bmatrix}
+\det\begin{bmatrix}-\lambda&1\\1&1-\lambda\end{bmatrix}
 =\lambda^2-\lambda-1=0
 $$
 
@@ -368,7 +408,7 @@ $$
 \lambda_2=\frac{1-\sqrt5}{2}=-\frac1\varphi
 $$
 
-有人会认出第一个是黄金比例 $\varphi=1.618\dots$，第二个是 $-0.618\dots$。
+有人会认出第一个是黄金比例 $\varphi=1.618\dots$，第二个是 $-\frac1\varphi=-0.618\dots$。
 
 求特征向量：解非零方程：
 
@@ -379,9 +419,9 @@ $$
 得到：
 
 $$
-\mathbf v_1=\begin{bmatrix}\varphi\\1\end{bmatrix},
+\mathbf v_1=\begin{bmatrix}1/\varphi\\1\end{bmatrix},
 \quad
-\mathbf v_2=\begin{bmatrix}-1/\varphi\\1\end{bmatrix}
+\mathbf v_2=\begin{bmatrix}-\varphi\\1\end{bmatrix}
 $$
 
 为什么？$\mathbf v_1$ 是 $A$ 的特征向量，意味着 $A\mathbf v_1$ 只是把它缩放 $\lambda_1$ 倍。重复乘 $A$ 100 次，就是把该向量缩放 $\lambda_1^{100}$ 倍。所以换到以两个特征向量为基的坐标系，$A^n$ 的作用非常简单：对基向量分别乘 $\lambda_1^n,\lambda_2^n$。
@@ -389,7 +429,7 @@ $$
 怎么换基？上一课：列是 $\mathbf v_1,\mathbf v_2$ 的矩阵，把特征基语言中的坐标翻译成我们的标准坐标。定义：
 
 $$
-S=\begin{bmatrix}\varphi&-1/\varphi\\1&1\end{bmatrix}
+S=\begin{bmatrix}1/\varphi&-\varphi\\1&1\end{bmatrix}
 $$
 
 $S$ 是基变换矩阵：输入特征基坐标，输出同一向量的标准坐标。要在特征基语言中表达 $A$ 的作用：
@@ -404,7 +444,7 @@ $S$ 的逆：
 
 $$
 S^{-1}=\frac{1}{\sqrt5}
-\begin{bmatrix}1&1/\varphi\\-1&\varphi\end{bmatrix}
+\begin{bmatrix}1&\varphi\\-1&1/\varphi\end{bmatrix}
 $$
 
 算出来：
@@ -446,8 +486,8 @@ $$
 A^n=
 \frac{1}{\sqrt5}
 \begin{bmatrix}
-\lambda_1^{n+1}-\lambda_2^{n+1}&\lambda_1^n-\lambda_2^n\\
-\lambda_1^n-\lambda_2^n&\lambda_1^{n-1}-\lambda_2^{n-1}
+\lambda_1^{n-1}-\lambda_2^{n-1}&\lambda_1^n-\lambda_2^n\\
+\lambda_1^n-\lambda_2^n&\lambda_1^{n+1}-\lambda_2^{n+1}
 \end{bmatrix}
 $$
 
@@ -458,7 +498,7 @@ F_n=\frac{\varphi^n-(-\varphi)^{-n}}{\sqrt5}
 =\frac{1}{\sqrt5}\left[\left(\frac{1+\sqrt5}{2}\right)^n-\left(\frac{1-\sqrt5}{2}\right)^n\right]
 $$
 
-这个表达式应该给出有理数都不明显，更别说斐波那契数！
+这个表达式会给出有理数，这一点都不明显，更别说斐波那契数了！
 
 下一章讲快速计算特征值的技巧，然后是系列最后一章抽象向量空间。
 

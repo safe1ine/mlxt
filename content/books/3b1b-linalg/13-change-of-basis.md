@@ -34,6 +34,8 @@ $$
 \begin{bmatrix}3\\2\end{bmatrix}
 $$
 
+![原站插图](assets/change-of-basis/read-004.svg)
+
 Jennifer 会用坐标：
 
 $$
@@ -41,8 +43,6 @@ $$
 $$
 
 意思是：用她的基得到这个向量的方式是，把 $\mathbf b_1$ 缩放 $5/3$，把 $\mathbf b_2$ 缩放 $1/3$，再相加。
-
-![原站插图](assets/change-of-basis/read-004.svg)
 
 ![原站插图](assets/change-of-basis/read-005.svg)
 
@@ -66,6 +66,8 @@ $$
 \begin{bmatrix}-1\\1\end{bmatrix}
 $$
 
+![原站插图](assets/change-of-basis/read-008.svg)
+
 重要的是，从她的视角，在她的系统里，这两个向量坐标是：
 
 $$
@@ -75,8 +77,6 @@ $$
 $$
 
 它们定义了在她世界里 $\begin{bmatrix}1\\0\end{bmatrix}$ 和 $\begin{bmatrix}0\\1\end{bmatrix}$ 的含义。
-
-![原站插图](assets/change-of-basis/read-008.svg)
 
 ![原站插图](assets/change-of-basis/read-009.svg)
 
@@ -104,7 +104,7 @@ $$
 
 她坐标轴的方向、网格线间距会不同，取决于基向量选择。
 
-### 基变换矩阵
+## 基变换矩阵
 
 自然的问题：怎样在坐标系之间翻译？例如 Jennifer 把向量描述为：
 
@@ -115,8 +115,6 @@ $$
 它在我们系统中坐标是什么？怎样从她的语言翻译成我们的？
 
 ![原站插图](assets/change-of-basis/read-013.svg)
-
-![原站插图](assets/change-of-basis/read-014.svg)
 
 她的坐标说的是：这个向量是 $-1\mathbf b_1+2\mathbf b_2$。从我们视角，$\mathbf b_1$ 坐标：
 
@@ -150,6 +148,8 @@ $$
 \begin{bmatrix}-4\\1\end{bmatrix}
 $$
 
+![原站插图](assets/change-of-basis/read-014.svg)
+
 这个过程——用坐标分别缩放她的基向量再相加——可能很熟悉：就是矩阵—向量乘法，矩阵的列是 Jennifer 的基向量。
 
 ![原站插图](assets/change-of-basis/read-015.svg)
@@ -162,8 +162,6 @@ $$
 
 ![原站插图](assets/change-of-basis/read-016.svg)
 
-![原站插图](assets/change-of-basis/read-017.svg)
-
 例如，走一遍“取我们坐标中的：
 
 $$
@@ -172,15 +170,17 @@ $$
 
 并施加这个变换”。变换前，我们把它看成基向量的线性组合 $-1\hat{\imath}+2\hat{\jmath}$。
 
+![原站插图](assets/change-of-basis/read-017.svg)
+
 线性变换的关键性质：结果向量是同样的线性组合，只是用新基向量：$-1$ 乘 $\hat{\imath}$ 的落点，加 2 乘 $\hat{\jmath}$ 的落点。
 
 ![原站插图](assets/change-of-basis/read-018.svg)
 
 这个矩阵把我们“对 Jennifer 意思的误解”变成她真正指的向量。
 
-这可能感觉反了：几何上，矩阵把我们的网格变成 Jennifer 的网格；数值上，却把她语言描述的向量翻译成我们的语言。
-
 ![原站插图](assets/change-of-basis/read-019.svg)
+
+这可能感觉反了：几何上，矩阵把我们的网格变成 Jennifer 的网格；数值上，却把她语言描述的向量翻译成我们的语言。
 
 ![原站插图](assets/change-of-basis/read-020.svg)
 
@@ -194,17 +194,17 @@ $$
 \begin{bmatrix}3\\2\end{bmatrix}
 $$
 
+![原站插图](assets/change-of-basis/read-021.svg)
+
 怎么知道它在 Jennifer 系统中是：
 
 $$
 \begin{bmatrix}5/3\\1/3\end{bmatrix}
 $$
 
-先取把她语言翻译成我们语言的基变换矩阵，再取逆。逆变换就是把第一个变换倒放。
-
-![原站插图](assets/change-of-basis/read-021.svg)
-
 ![原站插图](assets/change-of-basis/read-022.svg)
+
+先取把她语言翻译成我们语言的基变换矩阵，再取逆。逆变换就是把第一个变换倒放。
 
 ![原站插图](assets/change-of-basis/read-023.svg)
 
@@ -214,6 +214,12 @@ $$
 \begin{bmatrix}1/3\\-1/3\end{bmatrix},
 \quad
 \begin{bmatrix}1/3\\2/3\end{bmatrix}
+$$
+
+$$
+\begin{bmatrix}2&-1\\1&1\end{bmatrix}^{-1}
+=
+\begin{bmatrix}1/3&1/3\\-1/3&2/3\end{bmatrix}
 $$
 
 所以要看：
@@ -228,6 +234,8 @@ $$
 \begin{bmatrix}5/3\\1/3\end{bmatrix}
 $$
 
+![原站插图](assets/change-of-basis/read-024.svg)
+
 实际中，尤其超过二维，用电脑算逆矩阵。小矩阵：
 
 $$
@@ -236,7 +244,9 @@ $$
 
 的逆可以通过交换一条对角线、给另一条取负、再除以行列式得到。
 
-![原站插图](assets/change-of-basis/read-024.svg)
+$$
+M^{-1}=\frac{1}{\det(M)}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}
+$$
 
 ## 翻译变换
 
@@ -270,9 +280,9 @@ $$
 \begin{bmatrix}-1\\0\end{bmatrix}
 $$
 
-这个表示与基选择高度绑定：我们跟踪的是 $\hat{\imath},\hat{\jmath}$，而且用我们自己的坐标系记录落点。Jennifer 会怎样描述“空间逆时针旋转 90 度”？
-
 ![原站插图](assets/change-of-basis/read-027.svg)
+
+这个表示与基选择高度绑定：我们跟踪的是 $\hat{\imath},\hat{\jmath}$，而且用我们自己的坐标系记录落点。Jennifer 会怎样描述“空间逆时针旋转 90 度”？
 
 ![原站插图](assets/change-of-basis/read-028.svg)
 
@@ -302,7 +312,7 @@ $$
 \begin{bmatrix}-1\\1\end{bmatrix}
 $$
 
-翻译 90 度旋转；三个矩阵乘积的列是：
+并把 90 度旋转翻译过去时，三个矩阵乘积的列是：
 
 $$
 \begin{bmatrix}1/3\\5/3\end{bmatrix},

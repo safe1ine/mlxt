@@ -38,6 +38,10 @@ Transformer 的目标是逐步调整嵌入，使其不只编码单个词，而�
 
 看三个短语：
 
+- American shrew mole.
+- One mole of carbon dioxide.
+- Take a biopsy of the mole.
+
 mole 在每个句子里含义不同，取决于上下文。
 
 但 Transformer 第一步——把 token 关联向量的嵌入步骤——中，与 mole 关联的向量在三种情况下相同，因为初始 token 嵌入本质是查表，不参考上下文。
@@ -178,21 +182,21 @@ fluffy 产生的键与 creature 产生的查询高度对齐。
 
 此时可以安全地把每列看成权重：左边词对顶部对应值的相关程度。
 
-原始 Transformer 论文给出非常紧凑的写法：
+原始 Transformer 论文给出非常紧凑的写法；下面按本课约定（键在左、查询在上）写出：
 
 $$
-\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{K^TQ}{\sqrt{d_k}}\right)V
 $$
-
-这里 $Q,K$ 分别表示查询、键向量的完整数组——嵌入乘查询/键矩阵得到的小向量。
 
 ![原站插图](assets/attention/read-025.jpg)
 
+这里 $Q,K$ 分别表示查询、键向量的完整数组——嵌入乘查询/键矩阵得到的小向量。
+
 右边 softmax 分子 $K^TQ$，紧凑表示所有键—查询点积网格。
 
-原论文约定与本课不同。他们把键、查询放在矩阵 $K,Q$ 的行，我们放在列。
-
 ![原站插图](assets/attention/read-026.jpg)
+
+原论文约定与本课不同。他们把键、查询放在矩阵 $K,Q$ 的行，我们放在列。
 
 注意力模式他们写 $QK^T$；我们是键在左、查询在上，他们是查询在左、键在上，整张图沿对角线翻转。
 
@@ -200,9 +204,9 @@ $$
 
 外层 softmax 理解为逐列应用。
 
-至于 $V$，马上讲。
-
 ![原站插图](assets/attention/read-027.jpg)
+
+至于 $V$，马上讲。
 
 前面说训练时模型在给定文本上运行，再根据给真实下一个词的概率奖励/惩罚并调权重。
 
@@ -268,7 +272,7 @@ $$
 
 ![原站插图](assets/attention/read-035.jpg)
 
-放大看，整个过程叫单个注意力头。
+拉远看，整个过程叫单个注意力头。
 
 总结：单个注意力头由三个不同矩阵参数化：键矩阵、查询矩阵、值矩阵，都装满可调参数。
 
@@ -296,29 +300,31 @@ GPT-3 中，键、查询矩阵各有 12,288 列（匹配嵌入维度）和 128 �
 
 ![原站插图](assets/attention/read-039.jpg)
 
+更正：$d_{\text{output}}=128$
+
 第二个矩阵从小空间映射回嵌入空间，产生用于更新的向量。叫 $Value_\uparrow$（也不是常规名称）。
 
-线性代数上，这是把整体值映射约束成低秩变换。
-
 ![原站插图](assets/attention/read-040.jpg)
+
+线性代数上，这是把整体值映射约束成低秩变换。
 
 多数论文写法略有不同，概念上更绕；后面解释。
 
 回到参数：四个矩阵大小相同，加起来一个注意力头约 630 万参数。
 
-小注：更准确说，以上叫自注意力头（self-attention head），不同于其他模型中的交叉注意力头（cross-attention head）。
-
 ![原站插图](assets/attention/read-041.jpg)
+
+小注：更准确说，以上叫自注意力头（self-attention head），不同于其他模型中的交叉注意力头（cross-attention head）。
 
 这与 GPT 例子无关；好奇的话，交叉注意力用于处理两类不同数据的模型，比如一种语言文本与另一种语言文本的翻译生成。
 
-交叉注意力头与自注意力头几乎一样，区别是键、查询映射作用于不同数据集。
-
 ![原站插图](assets/attention/read-042.jpg)
 
-翻译模型中，键可能来自一种语言，查询来自另一种；注意力模式描述两种语言中哪些词对应。此时通常不掩码，因为没有“后面的 token 影响前面”的概念。
+交叉注意力头与自注意力头几乎一样，区别是键、查询映射作用于不同数据集。
 
 ![原站插图](assets/attention/read-043.jpg)
+
+翻译模型中，键可能来自一种语言，查询来自另一种；注意力模式描述两种语言中哪些词对应。此时通常不掩码，因为没有“后面的 token 影响前面”的概念。
 
 如果理解到这里就停下，你已掌握注意力本质。剩下的是：这个过程在 Transformer 内许多注意力块（和 MLP）中重复许多次。
 
@@ -326,13 +332,13 @@ GPT-3 中，键、查询矩阵各有 12,288 列（匹配嵌入维度）和 128 �
 
 例如“they crashed the”出现在 car 前，会影响那辆车的形状和结构。
 
-有些关联不那么语法化。如果 wizard 与 Harry 在同一段，可能指 Harry Potter；如果 Queen、Sussex、William 也在，Harry 的嵌入也许应更新为指王子。
-
 ![原站插图](assets/attention/read-044.jpg)
 
-要点：每种上下文更新类型，都需要不同的键/查询矩阵参数来捕捉不同注意力模式，值映射参数也不同，取决于应给嵌入加什么。
+有些关联不那么语法化。如果 wizard 与 Harry 在同一段，可能指 Harry Potter；如果 Queen、Sussex、William 也在，Harry 的嵌入也许应更新为指王子。
 
 ![原站插图](assets/attention/read-045.jpg)
+
+要点：每种上下文更新类型，都需要不同的键/查询矩阵参数来捕捉不同注意力模式，值映射参数也不同，取决于应给嵌入加什么。
 
 ![原站插图](assets/attention/read-046.jpg)
 
@@ -362,47 +368,54 @@ GPT-3 中，键、查询矩阵各有 12,288 列（匹配嵌入维度）和 128 �
 
 结束前提一个烦人细节，给继续读 Transformer 的人。
 
-![原站插图](assets/attention/read-052.jpg)
-
 回到值映射分解成 $Value_\downarrow$、$Value_\uparrow$：我们的框架暗示这对矩阵出现在每个注意力头内。
+
+![原站插图](assets/attention/read-052.jpg)
 
 这是有效设计，但论文写法和实际实现略有不同。每个头的 $Value_\uparrow$ 被拼进一个巨大矩阵，叫输出矩阵（output matrix），关联整个多头注意力块。
 
 人们说某个注意力头的“值矩阵”时，通常只指第一步，即我称为 $Value_\downarrow$ 的降维投影。
 
-![原站插图](assets/attention/read-053.jpg)
-
 好奇的话，这里有些补充细节。
 
-![原站插图](assets/attention/read-054.jpg)
+![原站插图](assets/attention/read-053.jpg)
 
 上一章预览中，数据不只流经一个注意力块，还流经多层感知机；下一章讲。
 
-数据流经许多份这两种操作，过程重复许多次。
+![原站插图](assets/attention/read-054.jpg)
 
-![原站插图](assets/attention/read-055.jpg)
+数据流经许多份这两种操作，过程重复许多次。
 
 这意味着一个词吸收部分上下文后，还有更多机会让更精炼的嵌入受更精炼环境的影响。
 
+![原站插图](assets/attention/read-055.jpg)
+
 越往网络深处，每个嵌入从其他越来越精炼的嵌入中吸收越多含义；希望它能编码比描述词和语法结构更高层、更抽象的东西——情感、语气、是否是一首诗等。
 
-![原站插图](assets/attention/read-056.jpg)
-
 再次回到参数：GPT-3 有 96 个不同层，键、查询、值参数总计略低于 580 亿，全用于注意力头。很多，但只占网络总参数约三分之一。所以注意力虽抢眼，多数参数来自夹在注意力之间的块。
+
+![原站插图](assets/attention/read-056.jpg)
 
 下一章讲这些块——多层感知机——以及训练过程。
 
 注意力成功的一大原因，不是它实现了某种具体行为，而是它极度可并行：能用 GPU 在短时间内做大量计算。过去一二十年深度学习的重大教训之一是：单靠规模就能带来巨大定性提升；可并行、可扩展的架构因此有巨大优势。
 
-## 更多资源
+### 更多资源
 
 想了解更多，这里有些链接。
+
+- [Let's build GPT: from scratch, in code, spelled out.](https://www.youtube.com/watch?v=kCc8FmEb1nY&t=0s)
+- [What does it mean for computers to understand language?](https://www.youtube.com/watch?v=1il-s4mgNdI&t=0s)
 
 Andrej Karpathy 或 Chris Olah 的东西往往是纯金。
 
 本课只讲注意力当前形式；想了解历史、如何自己重新发明，这个视频提供更多动机：
 
+- [Introduction to Language Modeling](https://www.youtube.com/watch?v=1il-s4mgNdI)
+
 The Art of the Problem 频道的 Britt Cruz 也有很好的大语言模型历史视频。
+
+- [30 Year History of ChatGPT](https://www.youtube.com/watch?v=OFS90-FX6pg&t=0s)
 
 ## 致谢
 
@@ -411,12 +424,13 @@ The Art of the Problem 频道的 Britt Cruz 也有很好的大语言模型历史
 ## 图注
 
 - 这只是高维空间方向对应词义众多例子之一。
+- 查询向量维度比嵌入向量小得多。
 - fluffy 产生的键与 creature 产生的查询高度对齐。
 - 点积越大，键与查询对齐越高；越小，对齐越弱。
-- 在 creature 嵌入下，会加大比例地加入 fluffy、blue 的值向量，其他值向量几乎归零。
 - 训练短语时，模型也可能预测 creature 后面是什么、the 后面是什么，以及沿途一切。
 - 每个 token 一行一列。
-- 96 个头、每个头四个矩阵，每个注意力块约 6 亿参数。
+- 在 creature 嵌入下，会加大比例地加入 fluffy、blue 的值向量，其他值向量几乎归零。
+- 更正：$d_{\text{output}}=128$
 - 数据流经许多份注意力与 MLP 操作。
 - 注意力参数约占 GPT-3 总参数三分之一。
 

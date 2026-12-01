@@ -1,6 +1,6 @@
 # 欧拉公式的动态视角
 
-用运动和微分方程快速解释欧拉恒等式 e^{iπ} = -1。
+用运动和微分方程快速解释欧拉恒等式 $e^{i\pi}=-1$。
 
 ## 实数情形
 
@@ -32,6 +32,13 @@
 
 假设 $e^{it}$ 有意义，并假设推广到复数时导数仍按预期工作，那么位置 $e^{it}$ 的导数永远是 $i$ 乘自身。乘以 $i$ 的效果是把数旋转 90 度；正如你所料，只有离开数轴、进入复平面，事情才说得通。
 
+> **在复平面上，下面哪一项描述了点 $i\cdot(a+bi)$？**
+>
+> 1. 点 $a+bi$ 绕原点顺时针旋转 90 度。
+> 2. 点 $a+bi$ 绕原点逆时针旋转 90 度。
+> 3. 点 $a+bi$ 关于实轴的反射。
+> 4. 点 $a+bi$ 关于虚轴的反射。
+
 ![原站插图](assets/eulers-formula-dynamically/read-005.jpg)
 
 ## 那么 $e^{it}$ 是什么意思？
@@ -42,13 +49,11 @@
 
 上图中每个从原点向外的蓝色箭头，都是 $e^{it}$ 的一个示例值，把它看成位置向量；箭头末端的绿色箭头，表示该位置对应的速度——位置逆时针旋转 90 度。
 
-![原站插图](assets/eulers-formula-dynamically/read-007.jpg)
-
 对所有可能位置画出速度，就得到向量场；通常为了不杂乱，会把向量缩短。
 
-在 $t=0$ 时，$e^{it}=1$。从该位置出发，只有一条轨迹能让速度始终等于它所经过的向量（位置旋转 90 度）：以每秒 1 个单位的速度沿单位圆运动。
+![原站插图](assets/eulers-formula-dynamically/read-007.jpg)
 
-![原站插图](assets/eulers-formula-dynamically/read-008.jpg)
+在 $t=0$ 时，$e^{it}=1$。从该位置出发，只有一条轨迹能让速度始终等于它所经过的向量（位置旋转 90 度）：以每秒 1 个单位的速度沿单位圆运动。
 
 所以经过 $\pi$ 秒，你沿圆走过距离 $\pi$；于是：
 
@@ -56,23 +61,23 @@ $$
 e^{i\pi}=-1
 $$
 
+![原站插图](assets/eulers-formula-dynamically/read-008.jpg)
+
 经过 $\tau=2\pi$ 秒，你走完整圈：
 
 $$
 e^{i\tau}=1
 $$
 
-更一般地，$e^{it}$ 等于单位圆上、从 1 出发沿圆走过 $t$ 弧度得到的数。
-
 ![原站插图](assets/eulers-formula-dynamically/read-009.jpg)
+
+更一般地，$e^{it}$ 等于单位圆上、从 1 出发沿圆走过 $t$ 弧度[^1]得到的数。
 
 不过，把虚数放在指数上，仍可能让人觉得“不道德”。你有理由质疑！对于非实数的 $x$，我们写的 $e^x$ 和“重复相乘”几乎没什么关系，它和数 $e$ 的关系更像偶然，而不是定义。想深入的话，下一课会讲更一般的指数，重点讲矩阵。
 
-## 图注
-
-- 上图中每个从原点向外的蓝色箭头，都是 $e^{it}$ 的一个示例值，把它看成位置向量；箭头末端的绿色箭头，表示该位置对应的速度——位置逆时针旋转 90 度。
+[^1]: 弧度（radian）是角度的国际单位制（SI）单位：当圆心角所对的弧长等于半径时，该圆心角为 1 弧度。
 
 ---
 
-来源：[Euler's formula with introductory group theory](https://www.3blue1brown.com/lessons/eulers-formula-dynamically) · 3Blue1Brown · 中文翻译。
+来源：[e^(iπ) in 3.14 minutes, using dynamics](https://www.3blue1brown.com/lessons/eulers-formula-dynamically) · 3Blue1Brown · 中文翻译。
 

@@ -4,6 +4,8 @@
 
 “对许多人来说，数学是一堆定理。对我来说，数学是一堆例子；定理是关于一堆例子的陈述，证明定理的目的是分类和解释这些例子。”
 
+— John B. Conway
+
 ## 引言
 
 初学泰勒级数时，我完全没意识到它有多重要。但它一次又一次出现在数学、物理和许多工程领域，因为它是数学中近似函数最强大的工具之一。
@@ -22,6 +24,8 @@
 
 ## 近似 $\cos x$
 
+![原站插图](assets/taylor-series/read-003.svg)
+
 看 $\cos x$，想如何在 $x=0$ 附近找二次近似。也就是在所有形如：
 
 $$
@@ -29,8 +33,6 @@ c_0+c_1x+c_2x^2
 $$
 
 的多项式中，选一个在 0 附近最像 $\cos x$ 的。
-
-![原站插图](assets/taylor-series/read-003.svg)
 
 首先，$\cos0=1$。如果近似要在 0 处有用，代入 0 也应等于 1。
 
@@ -44,33 +46,33 @@ $$
 
 $c_0$ 锁定后，不同 $c_1$ 的选择。
 
-![原站插图](assets/taylor-series/read-006.svg)
-
 还希望近似在 $x=0$ 处与 $\cos x$ 有相同切线斜率；否则随着 $x$ 离开 0，近似会比必要的更快偏离余弦图像。$\cos x$ 的导数是 $-\sin x$，在 0 处为 0，所以切线水平。
+
+![原站插图](assets/taylor-series/read-006.svg)
 
 这等价于让近似函数的导数尽可能接近原函数导数。
 
-![原站插图](assets/taylor-series/read-007.svg)
-
 令 $c_1=0$，近似就匹配了 $\cos x$ 在 0 处的切线斜率。
 
-![原站插图](assets/taylor-series/read-008.svg)
+![原站插图](assets/taylor-series/read-007.svg)
 
 这仍是刚才的近似！但应该相信过程有效：现在近似在 0 处的值和斜率都匹配 $\cos x$，只剩 $c_2$ 可调。
 
+![原站插图](assets/taylor-series/read-008.svg)
+
 $c_0,c_1$ 锁定后，不同 $c_2$ 的选择。
 
-![原站插图](assets/taylor-series/read-009.svg)
-
 可以利用余弦图像在 0 上方向下弯，即二阶导数为负。换句话说，虽然 0 处变化率为 0，但变化率本身在 0 附近正在减小。
+
+![原站插图](assets/taylor-series/read-009.svg)
 
 具体地，$\cos$ 的导数是 $-\sin$，二阶导数是 $-\cos$，所以 0 处二阶导数为 $-1$。
 
 正如希望一阶导数匹配，也要让二阶导数匹配，使两者以相同速率弯曲；多项式的斜率不应比必要的更快偏离余弦斜率。
 
-![原站插图](assets/taylor-series/read-010.svg)
-
 多项式在 0 处的二阶导数是 $2c_2$（事实上处处都是这个常数）。要匹配 $-1$，令 $2c_2=-1$，即 $c_2=-\frac12$。于是近似锁定为：
+
+![原站插图](assets/taylor-series/read-010.svg)
 
 $$
 \cos x\approx 1-\frac12x^2
@@ -134,11 +136,20 @@ $$
 
 $c_0$ 控制 $P(0)$，$c_1$ 控制 $\frac{d}{dx}P(0)$，$c_2$ 控制 $\frac{d^2}{dx^2}P(0)$，依此类推。
 
-## 理解题
+### 理解题
 
 和 $\cos x$ 一样，$\sin x$ 在 0 处的值和导数也已知。用同样过程，求 $\sin x$ 的三次泰勒多项式。
 
 ![原站插图](assets/taylor-series/read-016.svg)
+
+利用已知的 $\sin x$ 的导数，在 $x=0$ 附近把它近似成三次多项式时，系数 $c_0,c_1,c_2,c_3$ 的最佳选择是什么？
+
+- $x-\frac13x^3$
+- $1-\frac12x^2$
+- $x-\frac16x^3$
+- $1-\frac16x^3$
+
+答案：$x-\frac16x^3$。
 
 ## 在其他点附近近似
 
@@ -148,37 +159,45 @@ $c_0$ 控制 $P(0)$，$c_1$ 控制 $\frac{d}{dx}P(0)$，$c_2$ 控制 $\frac{d^2}
 
 这会显得复杂，但目的是让代入 $x=\pi$ 时大量项消掉，使每个高阶导数值只由一个系数控制。
 
-![原站插图](assets/taylor-series/read-018.svg)
-
 先令近似等于函数在 $a=\pi$ 处的输出，解出 $c_0$。
 
-![原站插图](assets/taylor-series/read-019.svg)
+![原站插图](assets/taylor-series/read-018.svg)
 
 在新形式中，高阶项仍会消掉。得到在 $a=\pi$ 处的近似 $\cos x\approx-1$。
 
-![原站插图](assets/taylor-series/read-020.svg)
-
-![原站插图](assets/taylor-series/read-021.svg)
+![原站插图](assets/taylor-series/read-019.svg)
 
 解 $c_1$。注意对 $c_2(x-\pi)^2$ 用链式法则时，内层导数总是 1。
 
-![原站插图](assets/taylor-series/read-022.svg)
+![原站插图](assets/taylor-series/read-020.svg)
 
 这仍给出 $\cos x\approx-1$，不奇怪，因为 $x=\pi$ 处切线斜率为 0。
 
-![原站插图](assets/taylor-series/read-023.svg)
-
-![原站插图](assets/taylor-series/read-024.svg)
+![原站插图](assets/taylor-series/read-021.svg)
 
 解 $c_2$。多次用链式法则，每次都是乘 1。
 
-![原站插图](assets/taylor-series/read-025.svg)
+![原站插图](assets/taylor-series/read-022.svg)
 
 得到 $\cos x$ 在 $a=\pi$ 附近的近似。当然，可以继续求更好的近似。
 
-![原站插图](assets/taylor-series/read-026.svg)
+![原站插图](assets/taylor-series/read-023.svg)
 
 最后，从哲学层面看：我们取函数在单点的高阶导数信息，把它翻译成该点附近函数值的信息（至少是近似信息）。这是泰勒级数的核心：函数在一个点的微分信息，告诉你它整个邻域的情况。
+
+![原站插图](assets/taylor-series/read-024.svg)
+
+我们可以对 $\cos x$ 求任意多阶导数，它会呈现漂亮的循环：$\cos x,-\sin x,-\cos x,\sin x$，然后重复。
+
+![原站插图](assets/taylor-series/read-025.svg)
+
+所以这些导数在 $x=0$ 处的值按 $1,0,-1,0$ 循环。知道所有这些高阶导数的值，就等于掌握了关于 $\cos x$ 的大量信息，尽管只代入了 $x=0$ 这一个输入。
+
+我们利用这些信息，在这个输入附近构造近似：让多项式的高阶导数与 $\cos x$ 的高阶导数相匹配，遵循同样的 $1,0,-1,0$ 循环。
+
+![原站插图](assets/taylor-series/read-026.svg)
+
+具体做法是：让多项式的每个系数遵循同样的模式，但每个系数都要除以相应的阶乘，以抵消反复使用幂法则带来的级联效应。这个过程中停在任意一步得到的多项式，就叫 $\cos x$ 的“泰勒多项式”。
 
 ## 其他函数
 
@@ -189,12 +208,16 @@ $c_0$ 控制 $P(0)$，$c_1$ 控制 $\frac{d}{dx}P(0)$，$c_2$ 控制 $\frac{d^2}
 那么多项式近似中每个 $x^n$ 项的系数，应等于函数在 0 处的 $n$ 阶导数值除以 $n!$：
 
 $$
-\frac{f^{(n)}(0)}{n!}
+P(x)=f(0)+\frac{df}{dx}(0)\frac{x^1}{1!}+\frac{d^2f}{dx^2}(0)\frac{x^2}{2!}+\frac{d^3f}{dx^3}(0)\frac{x^3}{3!}+\cdots
 $$
 
 看到这个式子时，可以这样想：常数项保证多项式在 $x=0$ 的值与 $f(x)$ 相同；下一项保证斜率相同；再下一项保证斜率的变化率相同；依此类推，取决于取多少项。
 
 取的项越多，近似越近，但多项式也越复杂。如果要在 0 以外的某个 $a$ 附近近似，就把多项式写成 $(x-a)$ 的幂，并在 $a$ 处求 $f$ 的所有导数。
+
+$$
+P(x)=f(a)+\frac{df}{dx}(a)\frac{(x-a)^1}{1!}+\frac{d^2f}{dx^2}(a)\frac{(x-a)^2}{2!}+\cdots
+$$
 
 这就是泰勒级数最一般的形式。改变 $a$ 会改变近似在何处贴合原函数，以及高阶导数在何处与原函数相等。
 

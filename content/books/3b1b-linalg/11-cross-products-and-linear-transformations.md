@@ -8,11 +8,23 @@
 
 上一章讲如何计算两个三维向量的叉积 $\mathbf v\times\mathbf w$。做法很怪：写一个矩阵，第二列是 $\mathbf v$ 坐标，第三列是 $\mathbf w$ 坐标，第一列却放基向量 $\hat{\imath},\hat{\jmath},\hat{k}$，计算时把它们当数。
 
+$$
+\begin{bmatrix}v_1\\v_2\\v_3\end{bmatrix}\times\begin{bmatrix}w_1\\w_2\\w_3\end{bmatrix}=\det\left(\begin{bmatrix}\hat{\imath}&v_1&w_1\\\hat{\jmath}&v_2&w_2\\\hat{k}&v_3&w_3\end{bmatrix}\right)
+$$
+
 如果不管怪异，一路算下去，会得到某个常数乘 $\hat{\imath}$，加某个常数乘 $\hat{\jmath}$，加某个常数乘 $\hat{k}$，定义一个新三维向量。
+
+$$
+\mathbf p=\hat{\imath}\underbrace{(v_2w_3-v_3w_2)}_{\text{某个数}}+\hat{\jmath}\underbrace{(v_3w_1-v_1w_3)}_{\text{某个数}}+\hat{k}\underbrace{(v_1w_2-v_2w_1)}_{\text{某个数}}
+$$
 
 ![原站插图](assets/cross-products-extended/read-001.svg)
 
-然后学生通常被告知：相信这个结果向量具有以下几何性质。
+然后学生通常被告知：直接相信这个结果向量具有以下几何性质。
+
+- 它的长度等于 $\mathbf v$ 与 $\mathbf w$ 张成的平行四边形面积；
+- 它的方向垂直于 $\mathbf v$ 和 $\mathbf w$；
+- 这个方向遵循右手定则：食指指向 $\mathbf v$，中指指向 $\mathbf w$，伸出的拇指就指向这个新向量的方向。
 
 ![原站插图](assets/cross-products-extended/read-002.svg)
 
@@ -64,19 +76,23 @@
 
 用对偶性，把矩阵横过来，就是找特殊三维向量 $\mathbf p$，使 $\mathbf p\cdot\mathbf u$ 等于“把 $\mathbf u$ 放第一列算行列式”。
 
-稍后讲几何，先看计算。$\mathbf p\cdot\mathbf u$ 给出：
+稍后讲几何，先看计算。$\mathbf p$ 与 $\mathbf u$ 的点积给出：
 
 $$
-p_1u_1+p_2u_2+p_3u_3
+(\text{某个东西})\cdot x+(\text{某个东西})\cdot y+(\text{某个东西})\cdot z
 $$
 
-这些“某个东西”就是 $\mathbf p$ 的坐标。计算右边行列式，可以整理成同样形式。
+其中 $x,y,z$ 是 $\mathbf u$ 的三个分量。那些“某个东西”就是 $\mathbf p$ 的坐标。把右边的行列式展开，可以整理成
 
-这显示那些“某个东西”是什么，从而得到 $\mathbf p$ 的坐标。
+$$
+(v_2w_3-v_3w_2)\cdot x+(v_3w_1-v_1w_3)\cdot y+(v_1w_2-v_2w_1)\cdot z
+$$
+
+这就显示了那些“某个东西”究竟是什么。
 
 ![原站插图](assets/cross-products-extended/read-012.svg)
 
-所以这些系数就是我们要找的 $\mathbf p$ 的坐标。
+所以，那些“某个东西”的答案，就给出了我们要找的向量 $\mathbf p$ 的坐标。
 
 ![原站插图](assets/cross-products-extended/read-013.svg)
 
@@ -150,7 +166,23 @@ $$
 
 ![原站插图](assets/cross-products-extended/read-027.svg)
 
+**第 1 题：** 右手定则是否确认，图中画出的叉积 $\mathbf v\times\mathbf w$ 是正确的？
+
+- 是
+- 否
+
+**答案：** 否。把食指指向 $\mathbf v$、中指指向 $\mathbf w$，伸出的拇指所指的方向与图中画出的向量相反，所以图中的叉积方向画错了。
+
 ![原站插图](assets/cross-products-extended/read-028.svg)
+
+**第 2 题：** 如上图所示，$\begin{bmatrix}0\\2\\-1\end{bmatrix}\times\begin{bmatrix}-2\\-1\\1\end{bmatrix}$ 等于多少？
+
+- $\begin{bmatrix}1\\2\\4\end{bmatrix}$
+- $\begin{bmatrix}1\\-2\\4\end{bmatrix}$
+- $\begin{bmatrix}-1\\-2\\-4\end{bmatrix}$
+- $\begin{bmatrix}-1\\-2\\4\end{bmatrix}$
+
+**答案：** $\begin{bmatrix}1\\2\\4\end{bmatrix}$（第一项）。按分量计算：$2\cdot1-(-1)\cdot(-1)=1$，$(-1)\cdot(-2)-0\cdot1=2$，$0\cdot(-1)-2\cdot(-2)=4$。
 
 ## 致谢
 

@@ -14,6 +14,16 @@
 
 变换完全由基向量落点决定，这些落点构成矩阵的列。任意向量变换后的落点，用“矩阵—向量乘法”计算。二维矩阵和向量的计算如下。
 
+$$
+\begin{bmatrix}a&b\\c&d\end{bmatrix}
+\begin{bmatrix}x\\y\end{bmatrix}
+=
+x\begin{bmatrix}a\\c\end{bmatrix}
++y\begin{bmatrix}b\\d\end{bmatrix}
+=
+\begin{bmatrix}ax+by\\cx+dy\end{bmatrix}
+$$
+
 ## 变换的复合
 
 常常想描述“先施加一个线性变换，再施加另一个”的效果。例如先逆时针旋转 90 度，再剪切。整个效果仍是线性变换，且不同于旋转和剪切本身。这个新变换叫两个变换的“复合”。
@@ -46,11 +56,18 @@ $$
 
 从写法看，把这个新矩阵叫两个原矩阵的“乘积”很合理，对吧？
 
+$$
+\underbrace{\begin{bmatrix}1&1\\0&1\end{bmatrix}}_{\text{剪切}}
+\underbrace{\begin{bmatrix}0&-1\\1&0\end{bmatrix}}_{\text{旋转}}
+=
+\underbrace{\begin{bmatrix}1&-1\\1&0\end{bmatrix}}_{\text{复合}}
+$$
+
 稍后讲一般计算，但别迷失在数字森林里。始终记住：两个矩阵相乘的几何意义，是依次施加两个变换。
 
 有点怪的是，这让我们从右往左读：先施加右边矩阵表示的变换，再施加左边矩阵表示的变换。这来自函数记号——函数写在变量左边，所以复合总要从右往左读。对希伯来语读者是好消息，对其余人不是。
 
-## 计算新矩阵
+### 计算新矩阵
 
 另一个例子。两个矩阵 $M_1,M_2$ 做不同变换。
 
@@ -68,15 +85,39 @@ $$
 \begin{bmatrix}2\\1\end{bmatrix}
 $$
 
-同样，可以求 $\hat j$ 经过两次变换后的落点。
+同样，可以求 $\hat j$ 经过两次变换后的落点：
 
-## 一般形式
+$$
+\begin{bmatrix}0&2\\1&0\end{bmatrix}
+\begin{bmatrix}1&-2\\1&0\end{bmatrix}
+\begin{bmatrix}0\\1\end{bmatrix}
+=
+\begin{bmatrix}0\\-2\end{bmatrix}
+$$
+
+所以两矩阵的乘积是：
+
+$$
+\begin{bmatrix}0&2\\1&0\end{bmatrix}
+\begin{bmatrix}1&-2\\1&0\end{bmatrix}
+=
+\begin{bmatrix}2&0\\1&-2\end{bmatrix}
+$$
+
+### 一般形式
 
 再用变量走一遍同样过程，说明推理对任意矩阵都成立。符号更多、占空间更大，但对以前按传统方式学矩阵乘法的人应该很满足。
 
 跟踪 $\hat i$：先看右边矩阵的第一列，这是 $\hat i$ 最初落点。把这个列左乘左边矩阵，就是 $\hat i$ 的中间版本经过第二个变换后的落点。所以乘积矩阵的第一列，总等于左矩阵乘右矩阵的第一列。
 
 同样，$\hat j$ 最初落在右矩阵第二列；左矩阵乘这个第二列，得到 $\hat j$ 的最终位置，也就是乘积矩阵第二列。
+
+$$
+\underbrace{\begin{bmatrix}a&b\\c&d\end{bmatrix}}_{M_2}
+\underbrace{\begin{bmatrix}e&f\\g&h\end{bmatrix}}_{M_1}
+=
+\underbrace{\begin{bmatrix}ae+bg&af+bh\\ce+dg&cf+dh\end{bmatrix}}_{M_2M_1}
+$$
 
 传统教学常把这个公式当作要背的东西，再配一套算法。
 
@@ -103,18 +144,26 @@ $$
 从缩放矩阵中“提出”标量，得到：
 
 $$
-a\begin{bmatrix}1&0\\0&1\end{bmatrix}
-=
 \begin{bmatrix}a&0\\0&a\end{bmatrix}
+=
+a\begin{bmatrix}1&0\\0&1\end{bmatrix}
 $$
 
 这个矩阵有特殊名字：“单位矩阵”，记作 $I$。它表示“什么都不做”；基向量本来就是矩阵的列。什么都不做与所有矩阵可交换，不奇怪——每次变换前后本来都在“什么都不做”。
 
 因为单位矩阵总可交换，标量乘法也总可交换，所以缩放矩阵总可交换。
 
+$$
+(aI)M=aMI=M(aI)
+$$
+
 ## 结合律
 
 记得初学线代时，作业要求证明矩阵乘法结合律：三个矩阵 $A,B,C$ 相乘，先算 $A$ 乘 $B$ 再乘 $C$，还是先算 $B$ 乘 $C$ 再左乘 $A$，结果一样。换句话说，括号放哪里重要吗？
+
+$$
+(AB)C\stackrel{?}{=}A(BC)
+$$
 
 如果数值硬算，像我当年那样，非常可怕，也毫无启发。但把矩阵乘法看成依次施加变换，这个性质就显然了。你能看出为什么吗？
 

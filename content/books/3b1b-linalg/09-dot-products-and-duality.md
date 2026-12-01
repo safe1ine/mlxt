@@ -14,16 +14,25 @@ Calvin：对。所有这些方程都像奇迹。你拿两个数相加，它们�
 
 数值上，有两个同维向量——两个等长数列——点积就是把对应坐标配对相乘，再把结果相加。
 
+例如，两个长度为 2 的向量点积如下：
+
+$$
+\begin{bmatrix}1\\2\end{bmatrix}\cdot
+\begin{bmatrix}3\\4\end{bmatrix}
+=1\cdot3+2\cdot4=11
+$$
+
+两个长度为 4 的向量点积如下：
+
+$$
+\begin{bmatrix}6\\2\\8\\3\end{bmatrix}\cdot
+\begin{bmatrix}1\\8\\5\\3\end{bmatrix}
+=6\cdot1+2\cdot8+8\cdot5+3\cdot3=71
+$$
+
 ![原站插图](assets/dot-products/read-001.svg)
 
-例如两个二维向量：
-
-$$
-\begin{bmatrix}a\\b\end{bmatrix}\cdot
-\begin{bmatrix}c\\d\end{bmatrix}=ac+bd
-$$
-
-两个四维向量同理，对应分量相乘再求和。
+$\begin{bmatrix}4\\6\end{bmatrix}$ 与 $\begin{bmatrix}-3\\2\end{bmatrix}$ 的点积是多少？
 
 ## 几何解释
 
@@ -49,11 +58,13 @@ $$
 
 ![原站插图](assets/dot-products/read-006.svg)
 
+$\begin{bmatrix}4\\1\end{bmatrix}$ 与 $\begin{bmatrix}-2\\-3\end{bmatrix}$ 的点积是多少？
+
 ### 顺序无关
 
-几何解释回顾。
-
 ![原站插图](assets/dot-products/read-007.svg)
+
+几何解释回顾。
 
 这个几何解释非常不对称，对两个向量区别对待。我初学时很惊讶：顺序居然无关；也可以把 $\mathbf v$ 投影到 $\mathbf w$，用投影长度乘 $\mathbf w$ 长度，得到同样结果。
 
@@ -95,6 +106,8 @@ $$
 
 ![原站插图](assets/dot-products/read-014.svg)
 
+第 3 章的线性变换例子与性质。
+
 这里故意忽略形式性质，避免分散目标，转而关注等价的视觉性质：取任意一条等距排列的点，施加线性变换后，这些点落在输出数轴上仍等距。
 
 所以如果某条线的点间距不均，变换就不是线性。
@@ -123,6 +136,8 @@ L\left(3\hat{\imath}+2\hat{\jmath}\right)
 =3(2)+2(-1)=4
 $$
 
+![原站插图](assets/dot-products/read-017.svg)
+
 纯数值地算，这就是矩阵—向量乘法：
 
 $$
@@ -132,15 +147,13 @@ $$
 
 这个“$1\times2$ 矩阵乘向量”的数值操作，感觉就像两个向量点积。
 
-![原站插图](assets/dot-products/read-017.svg)
+![原站插图](assets/dot-products/read-018.svg)
 
 事实上，现在可以说：$1\times2$ 矩阵和二维向量之间有漂亮对应——把向量的数值表示横过来，就是关联矩阵；把矩阵竖起来，就是关联向量。
 
-![原站插图](assets/dot-products/read-018.svg)
+![原站插图](assets/dot-products/read-019.svg)
 
 既然看的是数值表达式，在向量和 $1\times2$ 矩阵之间来回切换可能显得傻。但这暗示几何上一个真正了不起的事：把向量送到数的线性变换，和向量本身之间有某种联系。
-
-![原站插图](assets/dot-products/read-019.svg)
 
 ![原站插图](assets/dot-products/read-020.svg)
 
@@ -154,7 +167,7 @@ $$
 
 ![原站插图](assets/dot-products/read-022.svg)
 
-## 单位向量
+### 单位向量
 
 假设你还不知道点积与投影有关。现在复制一条数轴，斜放在空间中，数字 0 放在原点。有个二维单位向量，尖端落在数轴数字 1 的位置；叫它 $\hat u$。
 
@@ -223,6 +236,8 @@ $$
 ![原站插图](assets/dot-products/read-038.svg)
 
 所以与非单位向量点积，可以解释为：先投影到该向量，再乘该向量长度。
+
+参考上一张图：向量 $\begin{bmatrix}-2\\1\end{bmatrix}$ 与上面放大 3 倍的单位向量的点积是多少？
 
 ## 对偶性
 
