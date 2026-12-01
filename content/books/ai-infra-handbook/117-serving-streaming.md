@@ -57,11 +57,7 @@ data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1700000000,"
 **第二种情况是客户端主动断开。** 用户点下“停止生成”后，浏览器关闭 TCP 连接（发送 FIN 包）。很多团队刚上线大模型服务时都会踩一个坑：**网关（如 Nginx）默认不会在客户端断开时立刻掐断上游连接，或者 FastAPI 路由函数里没有监听 `request.is_disconnected()`**。结果就是：客户端早就在第 80 个 token 时关掉了网页，但推理引擎毫不知情，继续把剩下 320 个 token 算完。按 30 ms/token 算，这一条幽灵请求不仅白占了 **9.6 秒**的槽位，还锁住了几百 MB 的 KV Cache 显存，让后面排队的新请求白白等超时。
 
 > **要点**
-> 生产环境必须打通全链路取消：API 网关开启客户端断连检测（例如 Envoy 的 stream_idle_timeout 与下游 RST 透传），异步 HTTP 层在每次写 SSE 帧或定时检查连接状态时捕获断开异常，并在
->
->  块里向引擎发出
->
-> ，让调度器在下一个 step 立刻回收该请求的 KV 块。
+> 生产环境必须打通全链路取消：API 网关开启客户端断连检测（例如 Envoy 的 stream_idle_timeout 与下游 RST 透传），异步 HTTP 层在每次写 SSE 帧或定时检查连接状态时捕获断开异常，并在 `finally` 块里向引擎发出 `abort(request_id)`，让调度器在下一个 step 立刻回收该请求的 KV 块。
 
 ## 超时与两级限流
 

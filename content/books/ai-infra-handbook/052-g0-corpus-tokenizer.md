@@ -11,11 +11,7 @@
 这一讲是 g0：先准备语料，再写一个分词器，把 50 万字的讲义变成一串编号。
 
 > **参考了哪本书**
-> 这一篇的路线参考了 Sebastian Raschka 的《Build a Large Language Model (From Scratch)》（中文译本见
->
-> ）：同样从数据加载器写起，经过注意力、GPT 模型、预训练，最后装进 GPT-2 的权重、做指令微调。不同的地方有三处：语料换成了这门课的中文讲义，分词器我们自己写、自己训练，代码按版本分目录，读者用
->
->  就能看出一讲改了什么。
+> 这一篇的路线参考了 Sebastian Raschka 的《Build a Large Language Model (From Scratch)》（中文译本见 [skindhu.github.io/Build-A-Large-Language-Model-CN](https://skindhu.github.io/Build-A-Large-Language-Model-CN/)）：同样从数据加载器写起，经过注意力、GPT 模型、预训练，最后装进 GPT-2 的权重、做指令微调。不同的地方有三处：语料换成了这门课的中文讲义，分词器我们自己写、自己训练，代码按版本分目录，读者用 `diff -r g2 g3` 就能看出一讲改了什么。
 
 ## 要写出什么
 

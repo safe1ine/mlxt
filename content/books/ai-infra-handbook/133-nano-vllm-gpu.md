@@ -16,9 +16,7 @@
 ![nano-vllm 的架构](assets/figures/133-0.png)
 
 > **注意**
-> 和上一讲一样，本站没有 GPU，这一讲只读源码、没有运行 nano-vllm（提交
->
-> ）。下面的交互演示按源码里的公式计算，不是运行结果。
+> 和上一讲一样，本站没有 GPU，这一讲只读源码、没有运行 nano-vllm（提交 `bb823b3`）。下面的交互演示按源码里的公式计算，不是运行结果。
 
 ## 启动：ModelRunner 的构造函数
 
@@ -836,6 +834,8 @@ class ParallelLMHead(VocabParallelEmbedding):
    对应的，模型的每层不再写 `x = x + h`，而是把残差一路传下去（`models/qwen3.py` 第 146–159 行）。
 
 **在 GPU 上采样。**`Sampler` 只有一行核心代码：概率除以一个服从指数分布的随机数，取最大值。
+
+> **公式**：argmaxᵢ pᵢ ⁄ Eᵢ，　Eᵢ ~ Exp(1) 相互独立　⟺　按概率 pᵢ 抽出 i
 
 原因是：Eᵢ ⁄ pᵢ 服从参数为 pᵢ 的指数分布，几个相互独立的指数分布里，第 i 个最小的概率恰好是 pᵢ ⁄ Σpⱼ = pᵢ。所以“除以 Eᵢ 取最大”就是“按概率抽样”，而且整个 batch 在 GPU 上一次完成，不用把 15 万维的概率拷回 CPU，也不用 `torch.multinomial`。
 

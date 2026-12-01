@@ -44,11 +44,11 @@
 
 因此，哈希必须是**链式**（Chained）的：
 
-`hash_0 = H(None, tokens[0:16], extra)`
+> **公式**：`hash_0 = H(None, tokens[0:16], extra)`
 
-`hash_1 = H(hash_0, tokens[16:32], extra)`
+> **公式**：`hash_1 = H(hash_0, tokens[16:32], extra)`
 
-`hash_2 = H(hash_1, tokens[32:48], extra)`
+> **公式**：`hash_2 = H(hash_1, tokens[32:48], extra)`
 
 每一块的哈希输入，严格包含了**前一块的哈希输出**加上**当前块的 16 个 token**。
 

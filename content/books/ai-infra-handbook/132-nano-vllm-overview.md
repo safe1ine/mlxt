@@ -11,11 +11,7 @@
 这一讲读调度一侧：请求怎么进来、调度器每一步挑谁、块管理器怎么分块和做前缀缓存。这些全是普通的 Python 代码，和 miniinfer 的 v2、v3 一一对应。下一讲读执行一侧：模型怎么在 GPU 上跑、FlashAttention 和 CUDA Graph 怎么接进来、张量并行怎么切。
 
 > **注意**
-> nano-vllm 依赖 NVIDIA GPU（flash-attn、Triton、NCCL）。本站的机器没有 GPU，这一篇
->
-> ；文中的行数统计只读源码文本。读的是 2026 年 4 月 26 日的提交
->
-> ，之后的版本行号可能不同。
+> nano-vllm 依赖 NVIDIA GPU（flash-attn、Triton、NCCL）。本站的机器没有 GPU，这一篇**只读源码，没有运行它**；文中的行数统计只读源码文本。读的是 2026 年 4 月 26 日的提交 `bb823b3`，之后的版本行号可能不同。
 
 拿到同一份代码：
 
