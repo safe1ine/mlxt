@@ -81,12 +81,12 @@ __device__ __forceinline__ void hcu_mmac_bf16(
     const hcu_half4_t& reg_a, const hcu_half4_t& reg_b, hcu_float4_t& reg_c) {
 #if defined(__gfx936__) || defined(__gfx928__)
   reg_c = __builtin_amdgcn_mmac_f32_16x16x16bf16(
-      *reinterpret_cast<const hcu_bf16_mfma_t*>(®_a),
-      *reinterpret_cast<const hcu_bf16_mfma_t*>(®_b), reg_c);
+      *reinterpret_cast<const hcu_bf16_mfma_t*>(&reg_a),
+      *reinterpret_cast<const hcu_bf16_mfma_t*>(&reg_b), reg_c);
 #elif defined(__gfx938__)
   reg_c = __builtin_hcu_mmac_f32_16x16x16_bf16_lit_lts(
-      *reinterpret_cast<const hcu_bf16_mfma_t*>(®_a),
-      *reinterpret_cast<const hcu_bf16_mfma_t*>(®_b), reg_c, false, false);
+      *reinterpret_cast<const hcu_bf16_mfma_t*>(&reg_a),
+      *reinterpret_cast<const hcu_bf16_mfma_t*>(&reg_b), reg_c, false, false);
 #elif defined(__HIP_DEVICE_COMPILE__)
   // Torch builds every arch in PYTORCH_ROCM_ARCH; supported() never routes
   // devices without MMAC here.

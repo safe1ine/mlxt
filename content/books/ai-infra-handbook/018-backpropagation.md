@@ -48,7 +48,7 @@ $$z_1=w_1x+b_1,\quad h=\mathrm{ReLU}(z_1),\quad \hat{y}=w_2h+b_2,\quad e=\hat{y}
 
 $$\frac{\partial L}{\partial w_2}=\frac{\partial L}{\partial e}\times\frac{\partial e}{\partial \hat{y}}\times\frac{\partial \hat{y}}{\partial w_2}=(-0.4)\times 1 \times 1.0=-0.4$$
 
-再求离得更远的 ∂*L*/∂*w*1。它的路径更长：*w*1 → *w*1x → *z*1 → *h* → *w*2*h* → *ŷ* → *e* → *L*，每一段的局部导数依次是：x = 1.5、1、ReLU 的斜率 1（因为前向时 *z*1 = 1.0 > 0，第 14 讲）、*w*2 = 1.5、1、1、2*e* = −0.4。全部乘起来：
+再求离得更远的 ∂*L*/∂*w*1。它的路径更长：*w*1 → *w*1x → *z*1 → *h* → *w*2*h* → *ŷ* → *e* → *L*，每一段的局部导数依次是：x = 1.5、1、ReLU 的斜率 1（因为前向时 *z*1 = 1.0 &gt; 0，第 14 讲）、*w*2 = 1.5、1、1、2*e* = −0.4。全部乘起来：
 
 $$\frac{\partial L}{\partial w_1}=(-0.4)\times 1\times 1\times 1.5\times 1\times 1\times 1.5=-0.9$$
 
@@ -73,7 +73,7 @@ $$\frac{\partial L}{\partial v}=\frac{\partial L}{\partial u}\times\frac{\partia
 | --- | --- | --- |
 | 加 *u* = *a* + *b* | 相加 | 上游梯度原样复制分给 *a* 和 *b*（因为 ∂*u*/∂*a* = 1，∂*u*/∂*b* = 1） |
 | 乘 *u* = *a* × *b* | 相乘 | 给 *a* 的是“上游 × *b*”，给 *b* 的是“上游 × *a*”（互换乘上对方！） |
-| ReLU | max(0, *z*) | 前向时 *z* > 0 就原样传过去，否则传 0 |
+| ReLU | max(0, *z*) | 前向时 *z* &gt; 0 就原样传过去，否则传 0 |
 | 平方 *u* = *e*² | 平方 | 上游 × 2*e* |
 
 特别留意乘法和 ReLU 这两行：**算乘法反向时，给 *a* 的梯度要乘以前向时 *b* 的值；算 ReLU 反向时，要知道前向时 *z* 是正是负**。这就是为什么前向传播时，中间结果不能算完就扔掉，必须暂存在显存里留着给反向用。

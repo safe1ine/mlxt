@@ -160,7 +160,7 @@ def generate(model, idx, max_new: int, temperature=1.0, top_k=None, top_p=None, 
 
 1. **温度**（第 16–18 行）
 
-   打分除以温度 T，再做 softmax。T < 1 把打分之间的差距放大，分布变尖，高分的 token 更容易被选中；T > 1 把差距缩小，分布变平，低分的 token 也有机会。T → 0 就是贪心。
+   打分除以温度 T，再做 softmax。T &lt; 1 把打分之间的差距放大，分布变尖，高分的 token 更容易被选中；T &gt; 1 把差距缩小，分布变平，低分的 token 也有机会。T → 0 就是贪心。
 
 2. **Top-k**（第 19–21 行）
 
