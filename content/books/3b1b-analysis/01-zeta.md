@@ -73,7 +73,7 @@ $$
 
 ## Read 原文（完整）
 
-> 以下为原站 Read 页的完整英文正文，保留全部公式和插图；未删节、未做机器翻译。
+> 以下为原站 Read 页的完整英文正文，保留全部公式、图注和插图；未删节、未做机器翻译。
 
 What is the Riemann zeta function? What is analytic continuation? This video lays out the complex analysis needed to answer these questions.
 
@@ -88,7 +88,6 @@ Some of you may have heard of it in the context of the following divergent sum:
 $$
 1+2+3+4+\cdots = -\frac{1}{12}
 $$
-
 This expression might seem nonsensical, if not obviously wrong.
 Indeed, the symbol "$=$" is being used a bit loosely in this expression, but there is a true fact which it is trying to express which has everything to do with the zeta function.
 
@@ -103,19 +102,16 @@ First, let's define what this zeta function is. For a given input s, the zeta fu
 $$
 \zeta (s) = \sum_{n=1}^{\infty} \frac{1}{n^s} = 1 + \frac{1}{2^s} + \frac{1}{3^s} + \frac{1}{4^s} + ...
 $$
-
 For example, when you plug in s=2, you get
 
 $$
 \zeta (2) = \sum_{n=1}^{\infty} \frac{1}{n^2} = 1 + \frac{1}{2^2} + \frac{1}{3^2} + \frac{1}{4^2} + ...
 $$
-
 Delightfully, this particular sum converges to $\pi^2 / 6$.
 
 $$
 1 + \frac{1}{4} + \frac{1}{9} + \frac{1}{16} + ... = \frac{\pi^2}{6} \approx 1.645
 $$
-
 There's a nice reason for $\pi$ showing up here, covered in , but that's just the tip of the iceberg for why this function is beautiful. You can plug in other values, like 3 or 4 and get some interesting values, and so far it feels pretty reasonable: You're adding up smaller and smaller amounts, and these sums approach some number.
 
 Yet, if you read about it, you might see people say $\zeta(-1) = -1/12$. But looking at this infinite sum, that makes no sense.
@@ -123,7 +119,6 @@ Yet, if you read about it, you might see people say $\zeta(-1) = -1/12$. But loo
 $$
 \zeta (-1) = \sum_{n=1}^{\infty} \frac{1}{n^{-1}} = 1 + 2 + 3 + 4 ...
 $$
-
 By raising each term to $-1$, you get $1+2+3+4..$ which obviously doesn't approach anything, certainly not $-\frac{1}{12}$, right?
 
 And as any mercenary looking into the Riemann hypothesis knows, this function is said to have "trivial" zeros at negative even numbers. For example, this would mean $\zeta(-2) = 0$. But plugging in $-2$ gives you $1+4+9+16+...$, which also doesn't approach anything, much less 0. Right?
@@ -139,7 +134,6 @@ So rather than just thinking about how this sum takes a number $s$ on the real n
 $$
 \zeta (2 + i) = \sum_{n=1}^{\infty} \frac{1}{n^{2+i}} = 1 + \frac{1}{2^{2+i}} + \frac{1}{3^{2+i}} + \frac{1}{4^{2+i}} + ...
 $$
-
 If you've never seen the idea of raising a number to the power of a complex value, it can feel kind of strange at first, because it no longer has anything to do with repeated multiplication. But there's a very natural way to extend the definition of exponents beyond their familiar territory of real numbers, into the realm of complex values.
 
 The basic idea is that when you write something like $\left( \frac{1}{2} \right)$ to the power of a complex number, you can split it up as $\left( \frac{1}{2} \right)$ to the real part, times $\left( \frac{1}{2} \right)$ to the pure imaginary part.
@@ -147,7 +141,6 @@ The basic idea is that when you write something like $\left( \frac{1}{2} \right)
 $$
 \left( \frac{1}{2} \right)^{2+i} = \left( \frac{1}{2} \right)^{2} \left( \frac{1}{2} \right)^{i}
 $$
-
 The term $\left(\frac{1}{2}\right)^2$ is familiar real number exponentiation, no issues there. But what about raising something to a pure imaginary number? If you want to really understand this, I've made on this very question.
 The upshot is that when you raise to the power of a purely imaginary number, which is to say $t \cdot i$ for a real value $t$, the result sits on the unit circle in the complex plane.
 
@@ -155,16 +148,13 @@ The upshot is that when you raise to the power of a purely imaginary number, whi
 
 As you let that pure imaginary input walk up and the imaginary line, the resulting output walks around the unit circle. For a base like $\frac{1}{2}$, this output walks around the unit circle somewhat slowly. For a base farther away from $1$, like $\frac{1}{9}$, then as you let the input walk up and down the imaginary axis, the corresponding output would walk around the unit circle more quickly.
 
-$\left( \frac{1}
-  {2} \right)^{2 + i}$ is not repeated multiplication
+$\left( \frac{1} {2} \right)^{2 + i}$ is not repeated multiplication
 
 What does this mean for our purposes? I you take an expression like
 
 $$
-\left(\frac{1}{2}\right)^{2 + i} =
-\left( \frac{1}{2} \right)^{2} \left( \frac{1}{2} \right)^{i},
+\left(\frac{1}{2}\right)^{2 + i} = \left( \frac{1}{2} \right)^{2} \left( \frac{1}{2} \right)^{i},
 $$
-
 that $\left( \frac{1}{2} \right)^{i}$ part has an absolute value of 1, sitting on the unit circle. Therefore multiplying by it doesn't change the size of the number; the final result will still have a length of $\frac{1}{4}$, it's just rotated in the complex plane.
 
 This offers a very beautiful way to think about plugging in $2+i$ into the zeta function. Start by thinking of each term $\frac{1}{1^2}$, $\frac{1}{2^2}$, $\frac{1}{3^2}$, etc., perhaps visualized as little lines whose lengths are the reciprocals of square numbers.
@@ -174,16 +164,8 @@ This offers a very beautiful way to think about plugging in $2+i$ into the zeta 
 Once you change the input from 2 to 2+i, each of these lines will get rotated by some amount. The amount that each term $\frac{1}{n^2}$ is rotated depends on $\frac{1}{n}$, and the larger the value of $n$, the more the rotation, which results in a kind of spiral for our new sum.
 
 $$
-\zeta (2+i) =
-1 +
-\left( \frac{1}{2^{2}} \right)
-\underbrace{\left( \frac{1}{2^{i}} \right)}_{\substack{\text{Rotate} \\ \text{a bit}}} +
-\left( \frac{1}{3^{2}} \right)
-\underbrace{\left( \frac{1}{3^{i}} \right)}_{\substack{\text{Rotate} \\ \text{a more}}} +
-\left( \frac{1}{4^{2}} \right)
-\underbrace{\left( \frac{1}{4^{i}} \right)}_{\substack{\text{Rotate} \\ \text{even more}}} + \cdots
+\zeta (2+i) = 1 + \left( \frac{1}{2^{2}} \right) \underbrace{\left( \frac{1}{2^{i}} \right)}_{\substack{\text{Rotate} \\ \text{a bit}}} + \left( \frac{1}{3^{2}} \right) \underbrace{\left( \frac{1}{3^{i}} \right)}_{\substack{\text{Rotate} \\ \text{a more}}} + \left( \frac{1}{4^{2}} \right) \underbrace{\left( \frac{1}{4^{i}} \right)}_{\substack{\text{Rotate} \\ \text{even more}}} + \cdots
 $$
-
 ![原站插图](assets/zeta/read-003.jpg)
 
 Importantly, the lengths of those lines won't change, so this sum still converges, it just does so in a spiral to some specific point on the complex plane which is no longer a real number.
@@ -330,10 +312,12 @@ The places where this function equals zero are quite important. That is, which p
 One thing we know about this extension is that negative even numbers get mapped to zero, and these are called the "trivial zeros" .
 
 ![原站插图](assets/zeta/read-021.jpg)
+*Here, we have -2, -4 and -6 on the number line prior to the transformation.*
 
 Here, we have -2, -4 and -6 on the number line prior to the transformation.
 
 ![原站插图](assets/zeta/read-022.jpg)
+*Notice how they all map onto 0*
 
 Notice how they all map onto 0
 
@@ -356,7 +340,6 @@ Riemann showed that:
 $$
 {\displaystyle \pi(x)=\operatorname {li} (x)-\sum _{\rho }\operatorname {li} (x^{\rho })-\log(2)+\int _{x}^{\infty }{\frac {dt}{t(t^{2}-1)\log(t)}}}
 $$
-
 Where $\rho$ refers to the non-trivial zeros of the zeta function. Let's visualize this:
 
 As you can see, adding more non-trivial zeros of the zeta function gives us a better approximation of the prime counting function.
@@ -370,22 +353,23 @@ If that's true, it gives us a remarkably tight grasp on the pattern of prime num
 So far, when animating what the zeta function looks like, I've only shown what it does to the portion of the grid on the screen, which undersells some of its complexity. If I highlight this critical line and apply the transformation, it might not seem to cross the origin at all.
 
 ![原站插图](assets/zeta/read-026.jpg)
+*Here's the critical line, $\mathrm{Re} (s)=\frac{1} {2}$, before the transformation*
 
-Here's the critical line, $\mathrm{Re} (s)=\frac{1}
-  {2}$, before the transformation
+Here's the critical line, $\mathrm{Re} (s)=\frac{1} {2}$, before the transformation
 
 ![原站插图](assets/zeta/read-027.jpg)
+*Here's the critical line, $\mathrm{Re} (s)=\frac{1} {2}$, after the transformation*
 
-Here's the critical line, $\mathrm{Re} (s)=\frac{1}
-  {2}$, after the transformation
+Here's the critical line, $\mathrm{Re} (s)=\frac{1} {2}$, after the transformation
 
 However, here's what the transformed version of more of that line looks like... Notice how it passes through 0 multiple times.
 
 ![原站插图](assets/zeta/read-028.jpg)
+*A longer sample of the critical line after the transformation*
 
 A longer sample of the critical line after the transformation
 
-If you can prove all non-trivial zeros lie on this line, the Clay Mathematics Institute gives you $1,000,000, and you'd also be proving hundreds if not thousands of modern math results that have been shown contingent on this hypothesis being true.
+If you can prove all non-trivial zeros lie on this line, the Clay Mathematics Institute gives you \$1,000,000, and you'd also be proving hundreds if not thousands of modern math results that have been shown contingent on this hypothesis being true.
 
 Here's another way to visualize the zeros of the zeta function. I've graphed the real component and the imaginary component of the zeta function on the $y$-axis, and the $x$-axis is the imaginary component of the input, $s$. I've also highlighted the imaginary components of the first three zeros on the x axis in red.
 
@@ -408,7 +392,6 @@ The next time you see the following sum floating around the internet, you now ha
 $$
 1+2+3+4+\cdots=-\frac{1}{12}
 $$
-
 Specifically, one thing we know about the extended zeta function is that $\zeta(-1) = -\frac{1}{12}$. This is a statement about the continuation of $\zeta(s)$, not a direct fact about the sum $\sum \frac{1}{n^s}$. Remember, the definition of the zeta function on the left half of the plane is not defined directly from this sum! Instead it comes from analytically continuing this sum beyond the domain where it converges. That is, solving the jigsaw puzzle that began on the right-half of the plane where it more readily makes sense.
 
 So is it okay to write that infinite divergent sum above? Perhaps not, since it runs the risk of misrepresenting very real math as producing nonsense. But then again, considering the uniqueness of this analytic continuation, the fact that the jigsaw puzzle has only one solution, it's very suggestive of some intrinsic connection between these extended values and the original sum.

@@ -93,7 +93,7 @@ $$
 
 ## Read 原文（完整）
 
-> 以下为原站 Read 页的完整英文正文，保留全部公式和插图；未删节、未做机器翻译。
+> 以下为原站 Read 页的完整英文正文，保留全部公式、图注和插图；未删节、未做机器翻译。
 
 How Fourier series arose from studying heat flow, and how they can be thought of as decomposing any drawing in 2d into a sum of rotations.
 
@@ -114,7 +114,6 @@ Considering the chaotic frenzy you're looking at, and the clockwork rigidity of 
 $$
 c_n = \int_0^1 e^{-2 \pi i n \cdot t} f(t) dt
 $$
-
 We'll explain what this expression means and how to read it in just a bit.
 
 Often, Fourier series are described in terms of functions of real numbers being broken down as a sum of sine waves. That turns out to be a special case of this more general rotating vector phenomenon that we'll build up to, but it's where Fourier himself started, and there's good reason for us to start the story there as well.
@@ -191,7 +190,6 @@ Fourier could never have imagined how significant and far-reaching this idea wou
 $$
 2 \cdot H(x - 0.5) - 1 = \frac{4}{\pi} \left( \frac{\cos(1 \pi x)}{1} - \frac{\cos(3 \pi x)}{3} + \frac{\cos(5 \pi x)}{5} - \frac{\cos(7 \pi x)}{7} + \cdots \right)
 $$
-
 I'll explain where these numbers come from in a moment.
 
 Before that, it's worth being clear about what we mean with a phrase like "infinite sum", which runs the risk of being vague. Consider the simpler context of adding numbers, say this alternating sum of fractions with odd denominators:
@@ -199,7 +197,6 @@ Before that, it's worth being clear about what we mean with a phrase like "infin
 $$
 \frac{1}{1} - \frac{1}{3} + \frac{1}{5} - \frac{1}{7} + \frac{1}{9} - \frac{1}{11} \cdots = \frac{\pi}{4}
 $$
-
 If you add these terms successively, one-by-one, at all times what you have will be rational. At no point will your partial sum of $N$ terms equal the irrational $\frac{\pi}{4}$. But this sequence of partial sums approaches $\frac{\pi}{4}$. The numbers you see get arbitrarily close to that value, and stay arbitrarily close to that value.
 
 Referencing partial sums, and what that sequence of values approaches, is all a bit of mouthful, so instead we abbreviate and say the infinite sum "equals" $\frac{\pi}{4}$.
@@ -292,7 +289,7 @@ Similarly, the one going 2 rotations per second is $e^{2 \cdot 2 \pi i t}$, wher
 
 ![原站插图](assets/fourier-series/read-014.jpg)
 
-Notice, this makes it more consistent to write the constant vector is written as $e^{0 \cdot 2 \pi  i  t}$, which feels like an awfully complicated to write the number 1, but at least then it fits the pattern.
+Notice, this makes it more consistent to write the constant vector is written as $e^{0 \cdot 2 \pi i t}$, which feels like an awfully complicated to write the number 1, but at least then it fits the pattern.
 
 The control we have, the set of knobs and dials we get to turn, is the initial size and direction of each of these numbers. The way we control that is by multiplying each one by some complex number, which I'll call $c_n$.
 
@@ -317,25 +314,21 @@ What I'm describing, finer and finer sums of f(t) for a sample of t from the inp
 $$
 c_0 = \int_{0}^{1} f(t) dt
 $$
-
 Normally, since the aim is to compute an average, you'd divide this integral by the length of the interval. But that length is 1, so it amounts to the same thing.
 
 $$
 c_0 = \frac{1}{1-0} \int_{0}^{1} f(t) dt
 $$
-
 There's a very nice way to think about why this integral would pull out $c_0$. Since we want to think of the function as a sum of these rotating vectors, consider this integral (this continuous average) as being applied to that sum.
 
 $$
 \int_{0}^{1} f(t) dt =\int_{0}^{1}\left(\cdots+c_{-1} e^{-1 \cdot 2 \pi i t}+c_{0} e^{0 \cdot 2 \pi i t}+c_{1} e^{1 \cdot 2 \pi i t}+c_{2} e^{2 \cdot 2 \pi i t}+\cdots\right) d t
 $$
-
 This average of a sum is the same as a sum over the averages of each part.
 
 $$
 =\cdots+\int_{0}^{1} c_{-1} e^{-1 \cdot 2 \pi i t} d t+\int_{0}^{1} c_{0} e^{0 \cdot 2 \pi i t} d t+\int_{0}^{1} c_{1} e^{1 \cdot 2 \pi i t} d t+\int_{0}^{1} c_{2} e^{2 \cdot 2 \pi i t} d t+\cdots
 $$
-
 You can read this move as a shift in perspective. Rather than looking at the sum of all the vectors at each point in time, and taking the average value of the points they trace out, look at the average value for each individual vector as t goes from 0 to 1, and add up all these averages.
 
 It's a subtle shift, but think about what each of those inner integrals being added now means. Each of these rotating vectors makes a whole number of rotations around 0 as $t$ ranges from $0$ to $1$, so its average value will be 0. The only exception is that constant term; since it stays static and doesn't rotate, its average value is simply whatever number it started on, which is $c_0$. So doing this average over the whole function kills all the terms except $c_0$.
@@ -349,15 +342,8 @@ But now let's say you wanted to compute a different term, like $c_2$ in front of
 Remember, we're assuming you can write $f(t)$ as a sum which looks like this:
 
 $$
-f(t) = \left(\cdots
-c_{-2}e^{-2 \cdot 2\pi i t} +
-c_{-1}e^{-1 \cdot 2\pi i t} +
-c_{0}e^{0 \cdot 2\pi i t} +
-c_{1}e^{1 \cdot 2\pi i t} +
-c_{2}e^{2 \cdot 2\pi i t} +
-\cdots\right)
+f(t) = \left(\cdots c_{-2}e^{-2 \cdot 2\pi i t} + c_{-1}e^{-1 \cdot 2\pi i t} + c_{0}e^{0 \cdot 2\pi i t} + c_{1}e^{1 \cdot 2\pi i t} + c_{2}e^{2 \cdot 2\pi i t} + \cdots\right)
 $$
-
 In short, multiplying by $e^{-2 \cdot 2\pi i t}$ is a way to make the rotating vectors associated with $c_2 e^{2 \cdot 2\pi i t}$ hold still while all the others move around.
 
 Of course, there's nothing special about 2 here. If we replace it with any other $n$, you have a formula for any other term $c_n$.
@@ -365,7 +351,6 @@ Of course, there's nothing special about 2 here. If we replace it with any other
 $$
 c_n = \int_{0}^{1} f(t) e^{-n \cdot 2 \pi i t} d t
 $$
-
 Again, you can read this expression as modifying our function, our 2d drawing, so as to make the $n^{\text{th}}$ little vector hold still, and then performing an average so that all other vectors get canceled out. Isn't that crazy? All the complexity of this decomposition as a sum of many rotations is entirely captured in this expression.
 
 ### Doing this in practice

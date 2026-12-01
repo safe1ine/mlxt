@@ -59,7 +59,7 @@ $$
 
 ## Read 原文（完整）
 
-> 以下为原站 Read 页的完整英文正文，保留全部公式和插图；未删节、未做机器翻译。
+> 以下为原站 Read 页的完整英文正文，保留全部公式、图注和插图；未删节、未做机器翻译。
 
 An animated introduction to the Fourier Transform, winding graphs around circles.
 
@@ -70,7 +70,6 @@ Once our mind is wrapped around what this diagram represents, we can use it to u
 $$
 \hat g(f) = \int_{-\infty}^{\infty} g(t)e^{-2 \pi i f t}dt
 $$
-
 While this post is aimed at being a friendly introduction, building up to a visual understanding that motivates the potentially-complicated-looking formula, my hope is that even those of you who are already somewhat familiar with Fourier transforms will find it enriching to unpack and visualize what it's really doing.
 
 ### Adding Sounds Waves
@@ -85,12 +84,14 @@ This means that if you were to measure the air pressure next to your ear over ti
 If you were to take a lower tone, like a D, it might oscillate slower at (for example) 294 beats per second. Playing both sounds at the same time without any external stimuli, the resulting pressure vs time graph would also oscillate around the ambient air pressure with time, but it would look more complicated than a simple sine wave. Its deviation from the ambient air pressure at any point in time would be the sum of what it would be with a pure A and what it would be with a pure D, like so:
 
 ![原站插图](assets/fourier-transforms/read-002.jpeg)
+*Here, we have drawn small white lines on the notes for A (bottom, yellow) and D (middle, pink) and shown that they create the final pressure vs time graph (top, green) when added together. When the two waves are increasing at the same time, the resulting waveform is high. Similarly, when the two waveforms are decreasing at the same time, we see that the resulting waveform is low. Still at other points, the two waves cancel each other out. All-in-all, the resulting waveform is not a pure sine wave, but instead something more complicated.*
 
 Here, we have drawn small white lines on the notes for A (bottom, yellow) and D (middle, pink) and shown that they create the final pressure vs time graph (top, green) when added together. When the two waves are increasing at the same time, the resulting waveform is high. Similarly, when the two waveforms are decreasing at the same time, we see that the resulting waveform is low. Still at other points, the two waves cancel each other out. All-in-all, the resulting waveform is not a pure sine wave, but instead something more complicated.
 
 Similarly, if we were to play more pure frequencies at the same time, the resulting waveform would be a sum of these sine waves, but even more complicated.
 
 ![原站插图](assets/fourier-transforms/read-003.jpeg)
+*Similar to the previous figure, we have drawn a white line at a particular point in time to show that the final pressure vs time graph (top, blue) is a sum of 4 different frequencies: D (pink), A (yellow), F (teal), and C (red). If you were to record yourself with a microphone, you might find a waveform that is similar to this final pressure vs time graph which could similarly be composed from a set of different frequencies.*
 
 Similar to the previous figure, we have drawn a white line at a particular point in time to show that the final pressure vs time graph (top, blue) is a sum of 4 different frequencies: D (pink), A (yellow), F (teal), and C (red). If you were to record yourself with a microphone, you might find a waveform that is similar to this final pressure vs time graph which could similarly be composed from a set of different frequencies.
 
@@ -190,7 +191,6 @@ Armed with Euler's formula, how might we describe rotating at a rate of $f$ cycl
 $$
 e^{2\pi i f t}
 $$
-
 That $2\pi$ term represents the full length of the circumference of the circle, $f$ is the desired frequency, and $t$ is a variable for time. This means that at any given time $t$, we have progressed some amount along the circle. Ultimately, this gives us nice notation for describing how we might wind ourselves around a circle, but the convention for Fourier transforms is that we move in the clockwise (not counter-clockwise) direction, so it we'll use $e^{-2\pi i f t}$ with a negative sign.
 
 If we were to take any signal and describe it as a function, like $g(t)$, then
@@ -198,7 +198,6 @@ If we were to take any signal and describe it as a function, like $g(t)$, then
 $$
 g(t)e^{-2\pi i f t}
 $$
-
 will provide the function of $g$ at time $t$ and also the point along the circle $e^{-2\pi i f t}$. This is almost precisely the same as the winding machine we created before!
 
 Now we just need some sort of formula to capture the motion of the center of mass. To approximate this, one might sample a large set of different times along the provided waveform, see where they end up on the wound-up graph, and take an average:
@@ -206,7 +205,6 @@ Now we just need some sort of formula to capture the motion of the center of mas
 $$
 \frac{1}{N}\sum_{k=1}^N g(t_k)e^{-2\pi i f t_k}
 $$
-
 Pictorially, it would look like this:
 
 ![原站插图](assets/fourier-transforms/read-012.jpeg)
@@ -216,7 +214,6 @@ As we add more points, it becomes more accurate, and in the continuous limit, th
 $$
 \frac{1}{t_2-t_1}\int_{t_1}^{t_2} g(t)e^{-2 \pi i f t}dt
 $$
-
 Here, we still need to divide the equation based on the size of the time interval $(t_2-t_1)$. Though this might seem intimidating, the whole expression is really just finding the center of mass of the wound-up graph .
 
 Great! Step-by-step, we have built up this kind of complicated, but, let's face it, surprisingly small expression for the winding machine.
@@ -224,11 +221,8 @@ Great! Step-by-step, we have built up this kind of complicated, but, let's face 
 There is only one final distinction to point out between this and the actual, honest-to-goodness Fourier transform. Namely, the true Fourier transform doesn't divide out by the time interval, it's just the integral part.
 
 $$
-\underbrace{\frac{1}{t_2-t_1}\int_{t_1}^{t_2} g(t)e^{-2 \pi i f t}dt}_{\text{Center of mass}}
-\qquad\rightarrow\qquad
-\underbrace{\int_{t_1}^{t_2} g(t)e^{-2 \pi i f t}dt}_{\text{Scaled center of mass}}
+\underbrace{\frac{1}{t_2-t_1}\int_{t_1}^{t_2} g(t)e^{-2 \pi i f t}dt}_{\text{Center of mass}} \qquad\rightarrow\qquad \underbrace{\int_{t_1}^{t_2} g(t)e^{-2 \pi i f t}dt}_{\text{Scaled center of mass}}
 $$
-
 What that means is that instead of looking at the center of mass, you would scale it up by some amount. If the portion of the original graph you were using spanned three seconds, you would multiply the center of mass by three. If it was spanning six seconds, you would multiply the center of mass by six.
 
 ![原站插图](assets/fourier-transforms/read-013.jpeg)
@@ -260,7 +254,6 @@ All of this is being encapsulated inside the rather dense formula that we built 
 $$
 \hat g(f) = \int_{t_1}^{t_2} g(t)e^{-2 \pi i f t}dt
 $$
-
 Out of context, you can imagine how seeing this formula would seem sort of daunting. However, this expression carries with it a very rich, intuitive meaning once you know how to read each of its parts.
 
 - The value $e^{-2 \pi i f t}$ describes a value with length 1, rotating at a constant rate so that it makes $f$ full cycles per unit time.
@@ -272,7 +265,6 @@ Even still, I'm lying to you a little. But only a little. Even though in practic
 $$
 \hat g(f) = \int_{-\infty}^{\infty} g(t)e^{-2 \pi i f t}dt
 $$
-
 Concretely, what that means is that you consider this expression for all possible finite time intervals, and you just ask, "What is its limit as that time interval grows to $\infty$?"
 
 ![原站插图](assets/fourier-transforms/read-016.jpeg)
