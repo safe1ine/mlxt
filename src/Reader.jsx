@@ -9,6 +9,9 @@ import 'highlight.js/styles/github-dark.css';
 import {ArrowLeft,ArrowRight,ArrowUp,BookOpen,NotebookPen,GraduationCap,MessageCircleQuestion,PenLine,Quote,X,Feather} from 'lucide-react';
 import {asset} from './api';
 import {useChat} from './chat';
+import {useQuiz} from './quiz';
+import QuizPanel from './QuizPanel';
+import {ClipboardCheck} from 'lucide-react';
 import {Modal,NoteCard,Empty,Excerpt} from './shared';
 
 function ChapterOutline({article,chapter,onJump}) {
@@ -94,10 +97,11 @@ function Render({text,book,lineNumbers=false}) {
 }
 
 const TONES=8;
+const toolTabs=[['ai','助教',GraduationCap],['notes','笔记',NotebookPen],['quiz','测试',ClipboardCheck]];
 const ChapterBody=React.memo(Render);
 const toneOf=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.codePointAt(0))>>>0;return h%TONES};
 function noteRanges(root,note,version){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node,all='',nodes=[];while(node=walker.nextNode()){nodes.push([all.length,node]);all+=node.textContent}let start=note.offset;if(note.version!==version||start==null||all.slice(start,start+note.quote.length)!==note.quote){const hits=[];for(let pos=all.indexOf(note.quote);pos>=0;pos=all.indexOf(note.quote,pos+1)){if((!note.prefix||all.slice(0,pos).endsWith(note.prefix))&&(!note.suffix||all.slice(pos+note.quote.length).startsWith(note.suffix)))hits.push(pos)}if(hits.length!==1)return [];start=hits[0]}const end=start+note.quote.length;const a=nodes.find(([off,t])=>off+t.length>start),b=nodes.find(([off,t])=>off+t.length>=end);if(!a||!b)return [];const r=new Range();r.setStart(a[1],start-a[0]);r.setEnd(b[1],end-b[0]);return [r]}
-export default function Reader({b,ch,user,notes,add,remove,notify,aiReady,path}){const [tab,setTab]=useState('ai');const [sel,setSel]=useState(null);const [draft,setDraft]=useState(null);const [text,setText]=useState('');const [prompt,setPrompt]=useState('');const [quoted,setQuoted]=useState('');const {messages,busy,send:ask,clear:clearChat,warning:chatWarning}=useChat(path,user);const [confirmClear,setConfirmClear]=useState(false);const [saving,setSaving]=useState(false);const content=useRef(null),input=useRef(null),thread=useRef(null),side=useRef(null);const noteHits=useRef([]),noteList=useRef(null),targetCard=useRef(null),[jump,setJump]=useState(null);const index=b.chapters.findIndex(c=>c.id===ch.id);const noteKey=notes.map(n=>n.id).join(',');useEffect(()=>{if(!globalThis.CSS?.highlights||!globalThis.Highlight)return;const groups=new Map(),entries=[];for(const n of notes){const rs=noteRanges(content.current,n,ch.version);if(!rs.length)continue;entries.push({note:n,range:rs[0]});const t=toneOf(n.id);groups.set(t,[...(groups.get(t)||[]),...rs])}noteHits.current=entries;for(const [t,rs] of groups)CSS.highlights.set('note-'+t,new Highlight(...rs));return()=>{for(const t of groups.keys())CSS.highlights.delete('note-'+t)}},[noteKey]);
+export default function Reader({b,ch,user,notes,add,remove,notify,aiReady,path,markRead}){const [tab,setTab]=useState('ai');const [sel,setSel]=useState(null);const [draft,setDraft]=useState(null);const [text,setText]=useState('');const [prompt,setPrompt]=useState('');const [quoted,setQuoted]=useState('');const {messages,busy,send:ask,clear:clearChat,warning:chatWarning}=useChat(path,user);const [confirmClear,setConfirmClear]=useState(false);const [saving,setSaving]=useState(false);const content=useRef(null),input=useRef(null),thread=useRef(null),side=useRef(null);const noteHits=useRef([]),noteList=useRef(null),targetCard=useRef(null),[jump,setJump]=useState(null);const index=b.chapters.findIndex(c=>c.id===ch.id);const noteKey=notes.map(n=>n.id).join(',');useEffect(()=>{if(!globalThis.CSS?.highlights||!globalThis.Highlight)return;const groups=new Map(),entries=[];for(const n of notes){const rs=noteRanges(content.current,n,ch.version);if(!rs.length)continue;entries.push({note:n,range:rs[0]});const t=toneOf(n.id);groups.set(t,[...(groups.get(t)||[]),...rs])}noteHits.current=entries;for(const [t,rs] of groups)CSS.highlights.set('note-'+t,new Highlight(...rs));return()=>{for(const t of groups.keys())CSS.highlights.delete('note-'+t)}},[noteKey]);
 useEffect(()=>{
   const el=content.current,registry=globalThis.CSS?.highlights;
   if(!el||!registry||!globalThis.Highlight)return;
@@ -154,6 +158,11 @@ useEffect(()=>{if(thread.current)thread.current.scrollTop=thread.current.scrollH
   document.addEventListener('selectionchange',changed);window.addEventListener('blur',cancel);window.addEventListener('scroll',clear,true);
   return()=>{document.removeEventListener('mousedown',down);window.removeEventListener('mouseup',up);document.removeEventListener('selectionchange',changed);window.removeEventListener('blur',cancel);window.removeEventListener('scroll',clear,true)}},[]);
 const article=useRef(null),sheetRef=useRef(null);
+const isRead=b.readIds.includes(ch.id),quiz=useQuiz(path,user,isRead);
+const [readIntro,setReadIntro]=useState(false),[marking,setMarking]=useState(false),[readError,setReadError]=useState('');
+const qualified=!isRead&&quiz.state.streak?.length===5;
+function dismissRead(){if(marking)return;setReadIntro(false);setReadError('');if(qualified)quiz.resetStreak()}
+async function confirmRead(){if(marking)return;setMarking(true);setReadError('');try{await markRead();setReadIntro(false);notify('本章已标为已读')}catch(e){setReadError(e.message)}finally{setMarking(false)}}
 const [mobile,setMobile]=useState(()=>matchMedia('(max-width: 1023px)').matches),[sheet,setSheet]=useState(null);
 useEffect(()=>{const mq=matchMedia('(max-width: 1023px)');const change=()=>{setMobile(mq.matches);setSheet(null)};mq.addEventListener('change',change);return()=>mq.removeEventListener('change',change)},[]);
 useEffect(()=>{const el=sheetRef.current;if(!sheet||!el)return;el.showModal();return()=>el.close()},[sheet]);
@@ -181,14 +190,14 @@ useEffect(()=>{
 },[jump]);
 function resetSel(){window.getSelection()?.removeAllRanges();setSel(null)}function send(q=prompt){if(!aiReady||busy||!q.trim())return;ask(q.trim(),quoted);setPrompt('');setQuoted('')}
 const toolsPanel=(      <section ref={side} className="card flex-1 min-h-0 min-w-0 bg-base-100 lg:shadow-sm">
-      <div className="flex shrink-0 items-center justify-between gap-1 px-3 pt-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 px-3 pt-2">
       <div role="tablist" aria-label="章节工具" className="tabs tabs-border">
-        {[['ai','AI 助教',GraduationCap],['notes','笔记',NotebookPen]].map(([v,label,Icon])=><button key={v} id={'tab-'+v} role="tab" aria-selected={v===tab} aria-controls="reading-panel" tabIndex={v===tab?0:-1} className={'tab gap-2 '+(v===tab?'tab-active':'')} onClick={()=>setTab(v)} onKeyDown={e=>{if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'ai':e.key==='End'?'notes':v==='ai'?'notes':'ai';setTab(next);document.getElementById('tab-'+next)?.focus()}}}><Icon size={16}/>{label}</button>)}
+        {toolTabs.map(([v,label,Icon],i)=><button key={v} id={'tab-'+v} role="tab" aria-selected={v===tab} aria-controls="reading-panel" tabIndex={v===tab?0:-1} className={'tab gap-1 px-2 '+(v===tab?'tab-active':'')} onClick={()=>setTab(v)} onKeyDown={e=>{const n=toolTabs.length;const j={Home:0,End:n-1,ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n}[e.key];if(j!==undefined){e.preventDefault();const next=toolTabs[j][0];setTab(next);document.getElementById('tab-'+next)?.focus()}}}><Icon size={16}/>{label}</button>)}
       </div>
       {tab==='ai'&&(messages.length>0||chatWarning)&&<button type="button" className="btn btn-ghost btn-xs" onClick={()=>setConfirmClear(true)}>清除记录</button>}</div>
       {tab==='ai'&&chatWarning&&<p role="alert" className="px-4 py-1 text-xs text-error">{chatWarning}</p>}
       <div role="tabpanel" id="reading-panel" aria-labelledby={'tab-'+tab} className="flex min-h-0 flex-1 flex-col">
-      {tab==='notes'?<div ref={noteList} className="space-y-4 overflow-y-auto p-4">
+      {tab==='quiz'?<QuizPanel quiz={quiz} ready={aiReady} render={value=><Render text={value} book={b.id}/>}/>:tab==='notes'?<div ref={noteList} className="space-y-4 overflow-y-auto p-4">
         {notes.map(n=><NoteCard key={n.id} note={n} {...{user,remove}} onLocate={locateQuote} tone={toneOf(n.id)} targetRef={jump?.id===n.id?targetCard:undefined}><Render text={n.text} book={b.id}/></NoteCard>)}{!notes.length&&<Empty icon={Feather} title="等你落下第一笔">阅读时遇到有感触的文字，就把它留下。</Empty>}
       </div>:<><div className="chat-transcript min-h-0 flex-1 space-y-4 overflow-auto p-4" ref={thread}>
         {messages.map((m,i)=>m.role==='user'?(
@@ -206,7 +215,7 @@ const toolsPanel=(      <section ref={side} className="card flex-1 min-h-0 min-w
       </div><form className="space-y-2 border-t border-base-300 p-3" onSubmit={e=>{e.preventDefault();send()}}>
         {quoted&&<div className="alert alert-soft py-2"><Quote size={14}/><span className="line-clamp-3 min-w-0 whitespace-pre-wrap break-words text-xs">{quoted}</span><button type="button" className="btn btn-circle btn-ghost btn-xs" aria-label="移除引用" onClick={()=>setQuoted('')}><X size={13}/></button></div>}
         <div className="relative">
-          <textarea disabled={!aiReady} maxLength={4000} className="textarea w-full resize-none pb-12 pe-11 text-base lg:text-sm" rows="2" ref={input} aria-label="关于本章提问" placeholder={aiReady?'关于这一章，聊点什么…':'AI 助教尚未配置'} value={prompt} onChange={e=>setPrompt(e.target.value)} onKeyDown={e=>{if(e.key!=='Enter'||e.nativeEvent.isComposing)return;if(e.shiftKey||e.ctrlKey||e.metaKey){e.preventDefault();const el=e.currentTarget,s=el.selectionStart,t=el.selectionEnd;setPrompt(p=>p.slice(0,s)+'\n'+p.slice(t));requestAnimationFrame(()=>{el.selectionStart=el.selectionEnd=s+1})}else{e.preventDefault();send()}}}/>
+          <textarea disabled={!aiReady} maxLength={4000} className="textarea w-full resize-none pb-12 pe-11 text-base lg:text-sm" rows="2" ref={input} aria-label="关于本章提问" placeholder={aiReady?'关于这一章，聊点什么…':'助教尚未配置'} value={prompt} onChange={e=>setPrompt(e.target.value)} onKeyDown={e=>{if(e.key!=='Enter'||e.nativeEvent.isComposing)return;if(e.shiftKey||e.ctrlKey||e.metaKey){e.preventDefault();const el=e.currentTarget,s=el.selectionStart,t=el.selectionEnd;setPrompt(p=>p.slice(0,s)+'\n'+p.slice(t));requestAnimationFrame(()=>{el.selectionStart=el.selectionEnd=s+1})}else{e.preventDefault();send()}}}/>
           <button className="btn btn-sm btn-primary btn-square absolute bottom-2 right-2" disabled={!aiReady||busy||!prompt.trim()} aria-label="发送提问">{busy?<span className="loading loading-spinner loading-xs" aria-hidden="true"/>:<ArrowUp size={16}/>}</button>
         </div>
       </form></>}
@@ -214,7 +223,9 @@ const toolsPanel=(      <section ref={side} className="card flex-1 min-h-0 min-w
 return <div>
   <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(16rem,1fr)]">
     <section ref={article} className="card min-w-0 bg-base-100 shadow-sm [&_:is(h1,h2,h3)]:scroll-mt-4"><div className="card-body gap-4 sm:p-8">
-      <h1 className="card-title break-words text-2xl sm:text-3xl">{ch.title}</h1>
+      <div className="flex items-center justify-between gap-3"><h1 className="card-title min-w-0 break-words text-2xl sm:text-3xl">{ch.title}</h1>
+        <div className="flex shrink-0 items-center gap-1">{isRead&&<span className="badge badge-success badge-soft">已读</span>}<button aria-label="章节操作" className="btn btn-ghost btn-circle" popoverTarget="chapter-actions" style={{anchorName:'--chapter-actions'}}>⋯</button>
+          <ul id="chapter-actions" popover="auto" className="dropdown dropdown-end menu w-36 rounded-box bg-base-100 shadow-md" style={{positionAnchor:'--chapter-actions'}}><li><button disabled={isRead} onClick={()=>{document.getElementById('chapter-actions').hidePopover();setReadIntro(true)}}>{isRead?'已标为已读':'标为已读'}</button></li></ul></div></div>
       <div ref={content} className="min-w-0 max-w-[44em] text-base [&_p]:leading-[1.8]"><ChapterBody text={ch.body} book={b.id} lineNumbers/></div>
       <div className="divider my-1"/><footer className="card-actions justify-between">{index>0?<a className="btn btn-sm" href={'#/book/'+b.id+'/'+b.chapters[index-1].id}><ArrowLeft size={14}/>上一章</a>:<span/>}
         {index+1<b.chapters.length&&<a className="btn btn-sm btn-primary" href={'#/book/'+b.id+'/'+b.chapters[index+1].id}>下一章<ArrowRight size={14}/></a>}
@@ -222,7 +233,7 @@ return <div>
     {!mobile&&<aside className="sticky top-20 flex h-[calc(100dvh-6rem)] min-w-0 flex-col gap-4"><ChapterOutline article={article} chapter={ch}/>{toolsPanel}</aside>}
   </div>
   {mobile&&<div className="sticky bottom-0 z-20 flex justify-center bg-base-100 p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] shadow-sm"><div className="join">
-    <button className="btn join-item" onClick={()=>setSheet('outline')}>内容目录</button><button className="btn join-item" onClick={()=>focusPanel('ai')}>AI 助教</button><button className="btn join-item" onClick={()=>focusPanel('notes')}>本章笔记</button>
+    <button className="btn btn-sm join-item" onClick={()=>setSheet('outline')}>内容目录</button>{toolTabs.map(([v,label])=><button key={v} className="btn btn-sm join-item" onClick={()=>focusPanel(v)}>{v==='notes'?'本章笔记':label}</button>)}
   </div></div>}
   {mobile&&sheet&&<dialog ref={sheetRef} className="modal modal-bottom" aria-label={sheet==='outline'?'内容目录':'章节工具'} onCancel={()=>setSheet(null)}>
     <div className={'modal-box flex flex-col overflow-hidden px-2 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] '+(sheet==='tools'?'h-[min(88dvh,44rem)]':'')}><button autoFocus className="btn btn-sm btn-ghost self-end" onClick={()=>setSheet(null)}>关闭</button>
@@ -236,6 +247,12 @@ return <div>
     <fieldset className="fieldset"><label className="fieldset-legend" htmlFor="note">我的想法</label><textarea id="note" className="textarea w-full" rows="4" autoFocus value={text} onChange={e=>setText(e.target.value)} placeholder="记下想法，支持 Markdown 和 LaTeX 公式…"/>
       </fieldset>
     <div className="modal-action"><button className="btn" onClick={()=>setDraft(null)}>取消</button><button disabled={saving||!text.trim()} className="btn btn-primary" onClick={async()=>{setSaving(true);try{await add({quote:draft.quote,offset:draft.offset,prefix:draft.prefix,suffix:draft.suffix,version:ch.version,text:text.trim()});setDraft(null);focusPanel('notes');notify('笔记已保存')}catch(e){notify(e.message)}finally{setSaving(false)}}}>保存笔记</button></div></Modal>}
+  {(readIntro||qualified)&&<Modal title={qualified?'要将本章标为已读吗？':'标为已读'} close={dismissRead}>
+    <p>{qualified?'你已连续答对本章 5 道题。':'连续答对本章 5 道题即可标为已读，也可以跳过测试，直接标记。'}</p>
+    {readError&&<p role="alert" className="text-error">{readError}</p>}
+    <div className="modal-action flex-wrap"><button disabled={marking} className="btn" onClick={dismissRead}>{qualified?'暂不标记':'取消'}</button>
+      <button disabled={marking} className={qualified?'btn btn-primary':'btn'} onClick={confirmRead}>{marking?'保存中…':qualified?'标为已读':'强制标为已读'}</button>
+      {!qualified&&<button className="btn btn-primary" disabled={marking||!aiReady} onClick={()=>{setReadIntro(false);setReadError('');focusPanel('quiz');quiz.next()}}>开始测试</button>}</div></Modal>}
   {confirmClear&&<Modal title="清除本章聊天记录？" close={()=>setConfirmClear(false)}>
     <p>只清除当前账号在此浏览器中与《{ch.title}》有关的对话，无法恢复。其他章节和笔记不受影响。</p>
     <div className="modal-action"><button className="btn" onClick={()=>setConfirmClear(false)}>取消</button>

@@ -7,6 +7,7 @@
     "dev": "npm run build && node server/start.js",
     "build": "vite build",
     "preview": "node server/start.js",
+    "prestart": "npm run build",
     "start": "node server/start.js",
     "account": "node server/cli.js",
     "test": "node --test tests/*.test.js"

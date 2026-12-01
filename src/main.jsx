@@ -67,10 +67,11 @@ function HeaderPicker({book,chapter,items,groups}) {
     </nav>
   </>;
 }
+function Progress({b}){return b.readIds?.length ? <span className="badge badge-soft badge-success badge-sm">读过 {b.readIds.length} / {b.chapterCount??b.chapters.length}</span> : null}
 function BookCard({b}) {
   return <a className="card card-sm bg-base-100 shadow-sm hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary" href={href(b)} aria-label={'打开'+b.title}><figure><img className="aspect-video w-full object-cover" src={b.cover} alt=""/></figure>
     <div className="card-body gap-1.5 p-3.5">
-      <h2 className="card-title text-sm leading-snug sm:text-base">{b.title}</h2><p className="line-clamp-3 text-xs leading-relaxed text-base-content/70">{b.desc}</p>
+      <h2 className="card-title text-sm leading-snug sm:text-base">{b.title}</h2><p className="line-clamp-3 text-xs leading-relaxed text-base-content/70">{b.desc}</p><Progress b={b}/>
     </div></a>;
 }
 function Shelf({books}) {
@@ -78,19 +79,19 @@ function Shelf({books}) {
 }
 function ChapterRow({b,item}) {
   return <li><a className="list-row items-center hover:bg-base-200" href={href(b,item)}>
-    <span className="text-2xl font-light opacity-50">{item.id}</span><div><h3 className="font-semibold">{item.title}</h3><p className="mt-1 line-clamp-2 text-base-content/70">{item.preview}</p></div><ChevronRight size={16}/>
+    <span className="text-2xl font-light opacity-50">{item.id}</span><div><h3 className="font-semibold">{item.title}{b.readIds?.includes(item.id)&&<span className="badge badge-soft badge-success badge-xs ms-2">已读</span>}</h3><p className="mt-1 line-clamp-2 text-base-content/70">{item.preview}</p></div><ChevronRight size={16}/>
   </a></li>;
 }
 function CatalogGroup({b,group,depth=0}) {
   const heading=depth?'text-base font-semibold':'text-lg font-bold';
-  return <section className="space-y-2">
-    <div className={'flex items-center gap-2 '+(depth?'ps-3':'')}>
-      <h3 className={heading}>{group.title}</h3><span className="badge badge-neutral badge-sm">{group.count}</span>
-    </div>
+  return <details open className="[&[open]>summary>svg]:rotate-90 rounded-box border border-base-300 bg-base-100 shadow-sm">
+    <summary className="flex cursor-pointer items-center justify-between gap-3 rounded-box p-4 hover:bg-base-200 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+      <span className={heading}>{group.title}</span><ChevronRight aria-hidden="true" size={16} className="shrink-0"/>
+    </summary>
     {group.groups?.length
-      ? <div className="space-y-4 border-s border-base-300 ps-3">{group.groups.map(g=><CatalogGroup key={g.id} b={b} group={g} depth={depth+1}/>)}</div>
-      : <ul className="list rounded-box bg-base-100 shadow-sm">{group.chapters.map(c=><ChapterRow key={c.id} b={b} item={c}/>)}</ul>}
-  </section>;
+      ? <div className="space-y-2 border-t border-base-300 p-2 sm:p-3">{group.groups.map(g=><CatalogGroup key={g.id} b={b} group={g} depth={depth+1}/>)}</div>
+      : <ul className="list border-t border-base-300">{group.chapters.map(c=><ChapterRow key={c.id} b={b} item={c}/>)}</ul>}
+  </details>;
 }
 function Catalog({b}) {
   if(!b.groups?.length) return <ul className="list rounded-box bg-base-100 shadow-sm">{b.chapters.map(c=><ChapterRow key={c.id} b={b} item={c}/>)}</ul>;
@@ -98,9 +99,9 @@ function Catalog({b}) {
 }
 function Series({b}) { return <div className="space-y-5">
   <section className="card bg-base-100 shadow-sm md:card-side"><figure className="md:w-2/5"><img className="h-44 w-full object-cover md:h-full" src={b.cover} alt={b.title+'图版'}/></figure>
-    <div className="card-body"><h1 className="card-title text-3xl">{b.title}</h1><p>{b.desc}</p>
+    <div className="card-body"><h1 className="card-title text-3xl">{b.title}</h1><p>{b.desc}</p><Progress b={b}/>
       <div className="card-actions mt-2"><a className="btn btn-primary" href={href(b,b.chapters[0])}><BookOpen size={16}/>开始阅读</a></div>
-    </div></section><h2 className="text-xl font-bold">章节目录 <span className="badge badge-neutral badge-sm">{b.chapters.length}</span></h2>
+    </div></section>
     <Catalog b={b}/>
   </div>; }
 function App() {
@@ -113,18 +114,22 @@ function App() {
 }
 function Workspace({user,logout}){
   const [route,setRoute]=useState(location.hash.slice(1)||'/shelf');
-  const shelf=useResource('/books'),books=shelf.data||[];
+  const shelf=useResource('/books'),progress=useResource('/read-progress');
+  const [marked,setMarked]=useState([]);
+  const ids=id=>[...new Set([...(progress.data||[]),...marked].filter(r=>r.book===id).map(r=>r.ch))];
+  const books=(shelf.data||[]).map(b=>({...b,readIds:ids(b.id)}));
   const [toast,setToast]=useState(''),[deleting,setDeleting]=useState(null);
   useEffect(()=>{const change=()=>{setRoute(location.hash.slice(1)||'/shelf');document.getElementById('profile-actions')?.hidePopover();window.scrollTo(0,0)};window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change)},[]);
   useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(''),2200);return()=>clearTimeout(t)},[toast]);
   const [page,id,cid]=route.split('/').filter(Boolean),path=page==='book'?'/books/'+encodeURIComponent(id):null;
-  const detail=useResource(path),b=detail.data,chapterPath=path&&cid?path+'/chapters/'+encodeURIComponent(cid):null,chapter=useResource(chapterPath),ch=chapter.data;
+  const detail=useResource(path),b=detail.data&&{...detail.data,readIds:ids(detail.data.id)},chapterPath=path&&cid?path+'/chapters/'+encodeURIComponent(cid):null,chapter=useResource(chapterPath),ch=chapter.data;
   const notePath=chapterPath?chapterPath+'/notes':null,record=useResource(notePath);const [changed,setChanged]=useState(null);
   const notes=changed?.source===record.data&&changed?.path===notePath?changed.list:record.data||[];
   function editNotes(fn){setChanged(prev=>({path:notePath,source:record.data,list:fn(prev?.source===record.data&&prev?.path===notePath?prev.list:record.data||[])}))}
   const add=async n=>{const result=await api(notePath,'POST',n);editNotes(list=>[result,...list])};
   // 笔记一律公开，不再需要切换可见性
-  const loadError=shelf.error||detail.error||chapter.error||record.error;
+  async function markRead(){await api(chapterPath+'/read','PUT');setMarked(prev=>prev.some(r=>r.book===id&&r.ch===cid)?prev:[...prev,{book:id,ch:cid}])}
+  const loadError=progress.error||shelf.error||detail.error||chapter.error||record.error;
   return <div className="min-h-dvh bg-base-200/50">
     <header className="sticky top-0 z-30 bg-base-100 shadow-xs"><div className="navbar mx-auto h-16 max-w-[1440px] gap-2 px-4 sm:px-6 xl:px-8">
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-5">
@@ -140,7 +145,7 @@ function Workspace({user,logout}){
         </ul>
       </div>
     </div></header>
-    <main className={'mx-auto w-full max-w-[1440px] px-4 sm:px-6 xl:px-8 '+(ch?'py-4':'py-4 sm:py-6 xl:py-8')}>{loadError?<div role="alert" className="alert">{loadError}<button className="btn" onClick={()=>location.reload()}>重试</button></div>:!shelf.data||(path&&!b)||(chapterPath&&(!ch||!record.data))?<p>正在加载…</p>:b?(ch?<Reader key={chapterPath} {...{b,ch,notes,add}} user={user.id} aiReady={user.aiReady} path={chapterPath} remove={setDeleting} notify={setToast}/>:<Series b={b}/>):<Shelf books={books}/>}</main>
+    <main className={'mx-auto w-full max-w-[1440px] px-4 sm:px-6 xl:px-8 '+(ch?'py-4':'py-4 sm:py-6 xl:py-8')}>{loadError?<div role="alert" className="alert">{loadError}<button className="btn" onClick={()=>location.reload()}>重试</button></div>:!progress.data||!shelf.data||(path&&!b)||(chapterPath&&(!ch||!record.data))?<p>正在加载…</p>:b?(ch?<Reader key={chapterPath} {...{b,ch,notes,add,markRead}} user={user.id} aiReady={user.aiReady} path={chapterPath} remove={setDeleting} notify={setToast}/>:<Series b={b}/>):<Shelf books={books}/>}</main>
     {deleting&&<Modal title="删除这条笔记？" close={()=>setDeleting(null)}><p>删除后无法恢复，章节原文不会改变。</p><div className="modal-action"><button className="btn" onClick={()=>setDeleting(null)}>保留笔记</button><button className="btn btn-error" onClick={async()=>{try{await api('/notes/'+deleting,'DELETE');editNotes(list=>list.filter(n=>n.id!==deleting));setDeleting(null);setToast('笔记已删除')}catch(e){setToast(e.message)}}}>确认删除</button></div></Modal>}
     {toast&&<div className="toast toast-center z-40"><div className="alert alert-success" role="status"><Check size={15}/>{toast}</div></div>}
   </div>;
