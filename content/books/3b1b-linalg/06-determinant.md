@@ -1,215 +1,152 @@
 # 行列式
 
-行列式有非常自然的视觉直觉；虽然它的公式看起来比实际复杂得多。
+行列式有非常自然的视觉直觉，尽管公式让它看起来比实际复杂。
 
-*2016 年 8 月 10 日 · 讲解 Grant Sanderson · 文字改编 River Way · [观看视频](https://www.youtube.com/watch?v=Ip3X9LOh2dk)*
+“计算的目的是洞见，不是数字。”
 
-> 计算的目的在于洞察，而不在于数字。
->
-> \- Richard Hamming
+—— Richard Hamming
 
-## 面积缩放
+## 缩放面积
 
-有一件事对理解一个给定变换出奇地有用：精确测量这个变换把东西拉伸或压缩了多少。更具体地说，测量某个区域的面积增大或缩小了多少倍。
+理解一个变换时，一个出乎意料有用的做法，是精确测量它把东西拉伸、压缩多少。更具体地说，测量给定区域的面积增加或减少的倍数。
 
-![面积缩放](assets/determinant/scale_areas.svg)
-
-例如，矩阵 $\begin{bmatrix}3&0\\0&2\end{bmatrix}$ 把 $\hat{\imath}$ 放大 $3$ 倍，把 $\hat{\jmath}$ 放大 $2$ 倍。怎么看出空间被拉伸了多少倍？把注意力集中在这样一个 $1\times1$ 正方形上：底边落在 $\hat{\imath}$ 上，左边落在 $\hat{\jmath}$ 上。经过变换，它变成一个 $2\times3$ 的矩形。
-
-![缩放矩形](assets/determinant/scale_rectangle.svg)
-
-这个区域一开始面积是 $1$，最后面积是 $2\times3=6$，所以可以说这个线性变换把面积放大了 $6$ 倍。
-
-![剪切矩形](assets/determinant/shear_rectangle.svg)
-
-所以，尽管这个变换把东西推来推去，它似乎没有改变面积。不过，如果你知道那一个单位正方形的面积如何变化，也就知道了空间中任何区域的面积如何变化。首先注意：网格中一个正方形发生了什么，网格中任何其他正方形也会发生同样的事，不管那个正方形多大。这是因为网格线保持平行且等距。
-
-![任意正方形](assets/determinant/any_square.svg)
-
-其次，任何不是网格正方形的形状，都可以用网格正方形来近似；网格正方形取得足够小，近似就可以任意好。既然所有小网格正方形的面积都按同一个倍数缩放，整个不规则形状的面积也会按这个倍数缩放。
-
-![任意形状](assets/determinant/arbitrary_shape.svg)
-
-这个特殊的缩放倍数——线性变换改变面积的倍数——叫做这个变换的「行列式」。
-
-![行列式为 6](assets/determinant/determinant_6.svg)
-
-稍后我会展示如何用矩阵计算变换的行列式；但理解它代表什么，比会计算重要得多。
-
-例如，如果一个变换把区域面积放大 $3$ 倍，它的行列式就是 $3$。
-
-![行列式为 3](assets/determinant/determinant_3.svg)
-
-如果一个变换把所有面积压缩到原来的 $\frac12$，它的行列式就是 $\frac12$。
-
-![行列式为 0.5](assets/determinant/determinant_0.5.svg)
-
-**下面这个变换的行列式是多少？**
-
-![行列式选择题](assets/determinant/determinant_scale_question.svg)
-
-- $1$
-- $2$
-- $4$
-- $8$
-
-如果一个二维变换把整个空间压到一条直线上，甚至压到一个点上，那么它的行列式就是 $0$，因为每个区域的面积都变成了 $0$。
-
-![行列式为 0](assets/determinant/determinant_0.svg)
-
-最后这一点尤其重要：检查一个矩阵的行列式是否为 $0$，就能判断它对应的变换是否把一切压进了更低的维度。后面几章你会看到，为什么值得思考这件事。现在我只想先建立视觉直觉——这件事本身就很美。
-
-## 负的行列式
-
-其实，我目前说的还不完全对。完整的行列式概念允许负值；但「把面积缩放一个负数倍」是什么意思？
+例如矩阵：
 
 $$
-\det\left(
-\begin{bmatrix}1 & 2 \\3 & 4\end{bmatrix}
-\right)
-=
--2
+\begin{bmatrix}3&0\\0&2\end{bmatrix}
 $$
 
-这和「定向」这个概念有关。例如，正常情况下 $\hat{\jmath}$ 在 $\hat{\imath}$ 的左边。
+把 $\hat i$ 放大 3 倍，把 $\hat j$ 放大 2 倍。怎么知道空间被拉伸的倍数？关注底边在 $\hat i$ 上、左边在 $\hat j$ 上的 $1\times1$ 正方形；变换后变成 $2\times3$ 矩形。
 
-![j 在 i 左边](assets/determinant/j_left_of_i.svg)
+这个区域开始面积 1，结束面积 $2\times3=6$，所以线性变换把面积放大了 6 倍。
 
-但经过这个变换后，$L(\hat{\jmath})$ 跑到了 $L(\hat{\imath})$ 的右边。
+即使变换把东西挤来挤去，似乎也保持面积不变。其实，只要知道那一个单位正方形面积如何变化，就知道空间中任何区域的面积如何变化。首先，网格中一个正方形发生什么，任何其他正方形也发生什么，无论大小；因为网格线保持平行等距。
 
-![j 在 i 右边](assets/determinant/j_right_of_i.svg)
+然后，任何不是网格正方形的形状，都可以用网格正方形近似；网格足够小时近似任意好。既然所有小正方形面积都按某倍数缩放，整个形状面积也按该倍数缩放。
 
-如果把二维空间想成一张纸，这样的变换就像把纸翻到了另一面。做这种事的变换，叫做「反转了空间的定向」。只要发生这种事，行列式就是负的。行列式的绝对值，仍然告诉你面积被缩放的倍数。
+这个特殊缩放因子——线性变换改变面积的倍数——叫变换的“行列式”。
 
-$$
-\det\left(
-\begin{bmatrix}1.5 & 1 \\2 & -2\end{bmatrix}
-\right)
-=
--5
-$$
+后面会讲如何用矩阵计算行列式；但理解它代表什么，比计算重要得多。
 
-**矩阵 $\begin{bmatrix}1&2\\3&4\end{bmatrix}$ 的行列式告诉了我们关于空间的什么？**
+例如，变换把区域面积放大 3 倍，行列式就是 3。
 
-为什么「负面积」会是描述定向翻转的一种自然方式？想一想：让 $\hat{\imath}$ 慢慢靠近 $\hat{\jmath}$，会得到一系列变换。$\hat{\imath}$ 越靠近，空间中所有面积就被压得越扁，行列式越接近 $0$。当 $\hat{\imath}$ 与 $\hat{\jmath}$ 重合时，行列式是 $0$。如果 $\hat{\imath}$ 继续沿着原来的方向越过 $\hat{\jmath}$，行列式继续减小、变成负数，是不是很自然？
+变换把所有面积压缩到 1/2，行列式就是 $\frac12$。
 
-## 三维情形
+下面变换的行列式是多少？
 
-好了，这就是二维行列式的理解。那么三维中它应该意味着什么？它同样告诉你变换把东西缩放了多少倍，只不过这次是**体积**被缩放的倍数。
+二维变换把所有空间压缩到一条直线，甚至一个点，行列式就是 0，因为每个区域面积都变成 0。
 
-就像二维中最容易的办法是盯住一个面积为 $1$ 的特定正方形、只看它发生了什么；三维中，可以盯住一个特定的 $1\times1\times1$ 立方体，它的三条棱分别落在基向量 $\hat{\imath}$、$\hat{\jmath}$、$\hat{k}$ 上。
+最后一点尤其重要：检查矩阵行列式是否为 0，可以判断变换是否把一切压缩到更低维度。后面会讲为什么有用；现在先建立视觉直觉，这本身就很美。
 
-![单位立方体](assets/determinant/unit_cube.svg)
+## 负行列式
 
-经过变换，这个立方体可能被扭曲成一个斜的立方体。这个形状有一个绝妙的名字：**平行六面体**。如果教授带着浓重的俄语口音念出这个词，会更令人愉快。
+其实，前面说的不完全对。行列式允许负值，但“把面积缩放负数倍”是什么意思？
 
-![平行六面体](assets/determinant/parallelepiped.svg)
+这和“定向”有关。注意通常 $\hat j$ 在 $\hat i$ 左边。
 
-这个立方体一开始体积是 $1$，而行列式给出任何体积被缩放的倍数，所以你可以直接把行列式理解成：这个立方体变成的平行六面体的体积。
+但经过这个变换后，$L(\hat j)$ 在 $L(\hat i)$ 右边。
+
+如果把二维空间想成一张纸，这种变换像把纸翻到另一面。做这种事的变换叫“反转空间定向”。此时行列式为负；行列式绝对值仍告诉你面积缩放倍数。
+
+矩阵：
 
 $$
-\det\left(
-\begin{bmatrix}-1.0 & 0.0 & 0.05 \\0.15 & 1.0 & 0.05 \\0.0 & 0.25 & 1.0\end{bmatrix}
-\right)
-=
-\begin{matrix}\text{这个平行六面体的}\\\text{体积}\end{matrix}
+\begin{bmatrix}1&2\\3&4\end{bmatrix}
 $$
 
-行列式为 $0$ 意味着整个空间被压到体积为零的东西上：一个平面、一条直线，或者最极端的情况下，压成原点处的一个点。
+的行列式告诉我们空间的什么？
 
-![扁平的平行六面体](assets/determinant/flat_parallelepiped.svg)
+为什么“负面积”能自然描述定向翻转？想一系列变换：让 $\hat i$ 慢慢靠近 $\hat j$。$\hat i$ 越近，空间中所有面积被压得越小，行列式趋近 0；$\hat i$ 与 $\hat j$ 重合时，行列式为 0。然后 $\hat i$ 继续沿原方向走，行列式继续减小到负数，感觉是不是很自然？
 
-上面的单位立方体变成了一个扁平的平行六面体，也就是平行四边形。
+## 三维
 
-$$
-\det\left(
-\begin{bmatrix}1.0 & 0.0 & 1.0 \\0.5 & 1.0 & 1.5 \\1.0 & 0.0 & 1.0\end{bmatrix}
-\right)
-=
-0
-$$
+二维理解了，三维呢？它仍告诉你变换缩放多少，但这次是体积。
 
-### 三维中的负行列式
+二维里关注一个面积 1 的正方形；三维里关注边落在 $\hat i,\hat j,\hat k$ 上的 $1\times1\times1$ 立方体。
 
-三维中的负行列式又意味着什么？
+变换后，立方体可能变成斜的立方体。这种形状有个最好的名字：平行六面体。如果教授有浓重俄语口音，这个名字更可爱。
 
-描述三维定向的一种方式，是右手定则：右手食指指向 $\hat{\imath}$，中指指向 $\hat{\jmath}$，这时竖起大拇指，它指向 $\hat{k}$。
+立方体开始体积 1；行列式给出任何体积的缩放倍数，所以行列式就是立方体变成的平行六面体体积。
 
-![右手基](assets/determinant/hand_basis.svg)
+行列式为 0，意味着所有空间被压缩到体积为零的东西：平面、直线，或最极端的一个原点。
 
-如果变换后你仍然能用右手做出这个动作，定向没有改变，行列式为正。否则，如果变换后只有用左手才说得通，定向就翻转了，行列式为负。
+上面的单位立方体变成扁平平行六面体，也就是平行四边形。
 
-![左手与右手](assets/determinant/hands.svg)
+## 三维负行列式
 
-**下面这个变换的行列式是什么符号？**
+三维负行列式是什么意思？
 
-![判断行列式的符号](assets/determinant/question_parallelepiped.svg)
+描述三维定向的一种方式是用右手定则：右手食指指向 $\hat i$，中指指向 $\hat j$，竖起拇指，拇指指向 $\hat k$。
 
-- 正
-- 负
+如果变换后仍能用右手这样做，定向没变，行列式为正；如果只能用左手，定向翻转，行列式为负。
+
+下面变换的行列式符号是什么？
 
 ## 计算
 
-那么，行列式到底怎么算？
+行列式怎么算？
 
 ### 二维
 
-这是 $2\times2$ 矩阵的公式：
+$2\times2$ 矩阵公式：
 
 $$
-\det\left(
-\begin{bmatrix}a&b \\c&d\end{bmatrix}
-\right)
-=
-ad-bc
+\det\begin{bmatrix}a&b\\c&d\end{bmatrix}=ad-bc
 $$
 
-这个公式有一部分直觉。假设 $b$ 和 $c$ 都是 $0$。那么 $a$ 告诉你 $\hat{\imath}$ 在 $x$ 方向被拉伸了多少，$d$ 告诉你 $\hat{\jmath}$ 在 $y$ 方向被拉伸了多少。所以如果其他项都是 $0$，$a\cdot d$ 给出我们那个单位正方形变成的矩形面积，这就说得通了——就像前面的 $\begin{bmatrix}3&0\\0&2\end{bmatrix}$ 例子。
+部分直觉：假设 $b,c$ 为 0。那么 $a$ 告诉 $\hat i$ 在 $x$ 方向被拉伸多少，$d$ 告诉 $\hat j$ 在 $y$ 方向被拉伸多少。若其他项为 0，$a\cdot d$ 就是单位正方形变成的矩形面积，比如前面的 $\begin{bmatrix}3&0\\0&2\end{bmatrix}$。
 
-![缩放矩阵的行列式](assets/determinant/scale_determinant.svg)
+即使 $b,c$ 只有一个为 0，也会得到底为 $a$、高为 $d$ 的平行四边形，面积仍是 $a\cdot d$。
 
-即使 $b$、$c$ 中只有一个为 $0$，你也会得到一个底为 $a$、高为 $d$ 的平行四边形，面积仍然是 $a\cdot d$。
+粗略说，如果 $b,c$ 都非零，$b\cdot c$ 项告诉你矩形在斜方向被拉伸/压缩多少；它反映 $\hat i$ 在 $y$ 方向变化多少、$\hat j$ 在 $x$ 方向变化多少。更精确的图示可说明 $bc$ 项。
 
-![剪切矩阵的行列式](assets/determinant/shear_determinant.svg)
-
-粗略地说，如果 $b$ 和 $c$ 都不为 $0$，$b\cdot c$ 这一项告诉你这个矩形在对角线方向上被拉伸或压缩了多少。它反映了 $\hat{\imath}$ 在 $y$ 方向改变了多少，以及 $\hat{\jmath}$ 在 $x$ 方向改变了多少。下面这张图给出了 $b\cdot c$ 这一项更精确的说明。
-
-![行列式公式示意图](assets/determinant/determinant_diagram.svg)
-
-如果你觉得自己必须会手算行列式，那唯一的办法就是拿几个矩阵练一练；关于计算本身，我没有什么更多可讲或可展示的。
+如果觉得手算行列式是必须掌握的，只能拿几个矩阵练习；我讲不出太多能替代练习的东西。
 
 ### 三维
 
-对三维行列式来说，这些话要再乘以三。确实有一个公式；如果你觉得自己必须会算，就练几个矩阵，或者去看 Sal Khan 演示几个例子。
+三维行列式同样如此。有公式；如果觉得必须会算，就练几个矩阵，或者去看 Sal Khan 演算几个。
 
-$$
-\det\left(
-\begin{bmatrix}a & b & c \\d & e & f \\g & h & i\end{bmatrix}
-\right)
-=
-a\det\left(\begin{bmatrix}e&f \\h&i\end{bmatrix}\right)
--
-b\det\left(\begin{bmatrix}d&f \\g&i\end{bmatrix}\right)
-+
-c\det\left(\begin{bmatrix}d&e \\g&h\end{bmatrix}\right)
-$$
-
-说实话，我不认为这些计算属于线性代数的本质；但我**绝对**认为，理解行列式代表什么，属于线性代数的本质。
+坦白说，我不认为这些计算属于线性代数的本质；但理解行列式代表什么，绝对属于本质。
 
 ## 矩阵乘法
 
-有一个有趣的问题值得思考：两个矩阵相乘后，乘积矩阵的行列式，等于原来两个矩阵行列式的乘积。
+一个有趣问题：两个矩阵相乘，结果矩阵的行列式，等于两个原矩阵行列式的乘积。
 
 $$
 \det(M_1M_2)=\det(M_1)\det(M_2)
 $$
 
-如果你想用数字证明它，那会是一团可怕的乱麻。**但你能用一句话解释为什么吗？**
+如果数值证明，会一团糟。但你能用一句话解释为什么吗？
+
+## 致谢
+
+感谢支持本课制作的赞助者。
+
+## 原站插图
+
+以下 21 张图按原站 Read 页顺序保留。
+![原站插图](assets/determinant/read-001.svg)
+![原站插图](assets/determinant/read-002.svg)
+![原站插图](assets/determinant/read-003.svg)
+![原站插图](assets/determinant/read-004.svg)
+![原站插图](assets/determinant/read-005.svg)
+![原站插图](assets/determinant/read-006.svg)
+![原站插图](assets/determinant/read-007.svg)
+![原站插图](assets/determinant/read-008.svg)
+![原站插图](assets/determinant/read-009.svg)
+![原站插图](assets/determinant/read-010.svg)
+![原站插图](assets/determinant/read-011.svg)
+![原站插图](assets/determinant/read-012.svg)
+![原站插图](assets/determinant/read-013.svg)
+![原站插图](assets/determinant/read-014.svg)
+![原站插图](assets/determinant/read-015.svg)
+![原站插图](assets/determinant/read-016.svg)
+![原站插图](assets/determinant/read-017.svg)
+![原站插图](assets/determinant/read-018.svg)
+![原站插图](assets/determinant/read-019.svg)
+![原站插图](assets/determinant/read-020.svg)
+![原站插图](assets/determinant/read-021.svg)
 
 ---
 
-**下一课：** [逆矩阵、列空间与零空间](https://www.3blue1brown.com/lessons/inverse-matrices)
-
----
-
-来源：[The determinant | Chapter 6](https://www.3blue1brown.com/lessons/determinant) · 2016 年 8 月 10 日 · 讲解 Grant Sanderson · 文字改编 River Way
+来源：[The determinant](https://www.3blue1brown.com/lessons/determinant) · 3Blue1Brown · 中文翻译。
