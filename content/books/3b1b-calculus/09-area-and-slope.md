@@ -4,6 +4,8 @@
 
 “我们常听人说，数学主要是‘证明定理’。那作家的主要工作就是‘写句子’吗？”
 
+![原站插图](assets/area-and-slope/read-001.svg)
+
 这里讨论一种常见的积分问题：求连续变量的平均值。
 
 $$
@@ -16,6 +18,8 @@ $$
 
 在进入主线前，先说方法：取曲线下面积，除以该区域宽度。可以把面积想成一堆沙子；把沙子摇平，形成一个与曲线下面积相等的矩形，矩形高度就是函数平均高度。计算高度，就是面积除以宽度。
 
+![原站插图](assets/area-and-slope/read-002.svg)
+
 把面积想成沙堆，摇平后在两点之间形成矩形。
 
 这很直观，但值得想想它和有限个数求平均的关系：把所有数相加，除以个数。常见感觉是“离散语境用求和，连续语境用积分”。但为了避免转换中的微妙错误，最好能准确理解“和到积分”的类比如何工作。求函数平均值正是一个好练习。
@@ -24,31 +28,49 @@ $$
 
 看 $\sin x$ 在 0 到 $\pi$（半个周期）之间的图像。
 
+![原站插图](assets/area-and-slope/read-003.svg)
+
 这段区间的平均高度是多少？这不是无用的问题。世界上各种周期现象都用正弦波建模；例如，一年中某天白昼小时数就呈正弦模式。
+
+![原站插图](assets/area-and-slope/read-004.svg)
 
 白昼小时数。
 
 如果想预测太阳能板夏季与冬季的平均效率，就需要回答：正弦函数在半个周期上的平均值是多少。
 
+![原站插图](assets/area-and-slope/read-005.svg)
+
 白昼小时数：夏冬。
 
 实际应用会有各种常数干扰函数；这里只看未加修饰的 $\sin x$，但方法本质相同。
 
+![原站插图](assets/area-and-slope/read-006.svg)
+
 连续变量的平均值有点怪，对吧？通常平均是有限个值：全加起来，除以个数。但 0 到 $\pi$ 之间有无限多个 $\sin x$ 值，不能把它们全加起来除以无穷。
+
+![原站插图](assets/area-and-slope/read-007.svg)
 
 这种感觉在数学中常出现，值得记住：你想把连续统中的无限多个值加起来，但这其实说不通。几乎每次有这种感觉，关键都是积分。要弄清怎么用，好的第一步通常是用某种有限和来近似。
 
 这里，想象在区间内均匀采样有限个点。
 
+![原站插图](assets/area-and-slope/read-008.svg)
+
 因为是有限样本，可以求平均：把每个点的 $\sin x$ 高度加起来，除以采样点数。
+
+![原站插图](assets/area-and-slope/read-009.svg)
 
 求和记号把正在做的事写清楚了。
 
 如果“无限多个点的平均高度”要有意义，那么采样点越多、加的高度越多，样本平均应该越接近连续变量的真实平均。
 
+![原站插图](assets/area-and-slope/read-010.svg)
+
 这应该和 $\sin x$ 在 0 到 $\pi$ 的积分有些关系，即使一开始不清楚两者如何对应。
 
 对积分，你也考虑连续统上的输入样本；但不是把每个高度 $\sin x$ 相加再除以个数，而是把 $\sin x\cdot dx$ 相加，其中 $dx$ 是样本间距；也就是加小面积，而不是高度。
+
+![原站插图](assets/area-and-slope/read-011.svg)
 
 严格说，积分不是这个和，而是 $dx\to0$ 时这个和趋近的值。但用某个有限迭代——加一定数量矩形面积——来推理很有帮助。所以要把“高度和除以采样点数”改写成用 $dx$（样本间距）表达。
 
@@ -56,15 +78,25 @@ $$
 
 把样本间距写成 $dx$，样本数约为 $\frac{\pi}{dx}$。把分母替换成 $\frac{\pi}{dx}$，整理，把 $dx$ 放到上面并分配。
 
+![原站插图](assets/area-and-slope/read-012.svg)
+
 想想把 $dx$ 分配到上面意味着什么：被加项都变成 $\sin x\cdot dx$，对应采样的各个 $x$；分子看起来正是一个积分表达式。采样越多，这个平均越接近 $\sin x$ 在 0 到 $\pi$ 的积分，再除以区间长度 $\pi$。
 
+![原站插图](assets/area-and-slope/read-013.svg)
+
 换句话说，图像平均高度等于面积除以宽度。从直觉和单位看都很合理：面积除以宽度得到平均高度。
+
+![原站插图](assets/area-and-slope/read-014.svg)
 
 ## 计算一个结果
 
 实际算这个积分。上一课说过，算积分要找被积函数的原函数：哪个函数的导数是 $\sin x$？熟悉三角导数就知道，$\cos x$ 的导数是 $-\sin x$。
 
+![原站插图](assets/area-and-slope/read-015.svg)
+
 加负号，$-\cos x$ 就是 $\sin x$ 的原函数。
+
+![原站插图](assets/area-and-slope/read-016.svg)
 
 检验：看 $-\cos x$ 的图像。在 0 处斜率为 0；到 $\pi/2$ 斜率最大；到 $\pi$ 又回到 0；一般斜率确实对应 $\sin$ 图的高度。
 
@@ -76,7 +108,11 @@ $$
 
 更直观地，这是 $-\cos x$ 在 $\pi$ 处与 0 处的高度差；可以看到，高度变化正好是 2。
 
+![原站插图](assets/area-and-slope/read-017.svg)
+
 有趣吧？正弦图像下面积正好是 2。
+
+![原站插图](assets/area-and-slope/read-018.svg)
 
 平均高度问题是这个积分除以区域宽度：
 
@@ -94,11 +130,15 @@ $$
 
 在 1 到 3 之间的平均值是多少？
 
+![原站插图](assets/area-and-slope/read-019.svg)
+
 ## 另一种视角
 
 开头承诺过：求函数平均值能提供“积分与导数为什么互逆”的另一种视角；为什么一个图像下面积与另一个图像的斜率有关。
 
 注意，平均值 $\frac{2}{\pi}$ 来自原函数 $-\cos x$ 在输入区间上的变化，除以区间长度。这个分数也可以看成原函数图像上“0 下方一点”和“$\pi$ 上方一点”之间的斜率。
+
+![原站插图](assets/area-and-slope/read-020.svg)
 
 想想为什么这个斜率能表示 $\sin x$ 在区间上的平均值。按定义，$\sin x$ 是原函数图像的导数；它给出 $-\cos x$ 在每个输入处的斜率。所以 $\sin x$ 的平均值，也可以看成 0 到 $\pi$ 之间所有切线斜率的平均。这样看，图像在某区间的平均斜率等于起点到终点的总斜率，就很合理了。
 
@@ -112,9 +152,15 @@ $$
 
 可以看成曲线下面积除以宽度。更准确地说，是有符号面积，因为横轴下方算负。
 
+![原站插图](assets/area-and-slope/read-021.svg)
+
 也回想连续平均与有限平均的联系。取间距 $dx$ 的样本，样本数约为区间长度除以 $dx$。
 
+![原站插图](assets/area-and-slope/read-022.svg)
+
 把每个样本的 $f(x)$ 相加，除以样本总数，等价于把 $f(x)\cdot dx$ 相加，再除以整个区间宽度。
+
+![原站插图](assets/area-and-slope/read-023.svg)
 
 与积分表达式的唯一区别是：积分问 $dx\to0$ 时发生什么，这对应越来越多采样点，越来越接近真实平均。像任何积分一样，计算归结为找 $f(x)$ 的原函数 $F(x)$。
 
@@ -126,9 +172,15 @@ $$
 
 可以看成新图像在两个边界之间的高度变化。
 
+![原站插图](assets/area-and-slope/read-024.svg)
+
+![原站插图](assets/area-and-slope/read-025.svg)
+
 我特意选了在下限处过 0 的原函数；但记住，可以自由上下平移，加任意常数，仍是有效原函数。所以平均问题的答案，是新图像高度变化除以 $x$ 值在 $a,b$ 之间的变化。
 
 换句话说，是原函数图像在这两个端点之间的斜率。
+
+![原站插图](assets/area-and-slope/read-026.svg)
 
 这应该很合理：小 $f(x)$ 给出该图像在每个点的切线斜率，因为它按定义就是 $F$ 的导数。
 
@@ -142,44 +194,15 @@ $$
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 26 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - $f(x)=0.1x^3-0.9x^2+1.8x+4$
 - 把面积想成沙堆，摇平后在两点之间形成矩形。
 - 白昼小时数。
 - 白昼小时数：夏冬。
 - 求和记号把正在做的事写清楚了。
-![原站插图](assets/area-and-slope/read-001.svg)
-![原站插图](assets/area-and-slope/read-002.svg)
-![原站插图](assets/area-and-slope/read-003.svg)
-![原站插图](assets/area-and-slope/read-004.svg)
-![原站插图](assets/area-and-slope/read-005.svg)
-![原站插图](assets/area-and-slope/read-006.svg)
-![原站插图](assets/area-and-slope/read-007.svg)
-![原站插图](assets/area-and-slope/read-008.svg)
-![原站插图](assets/area-and-slope/read-009.svg)
-![原站插图](assets/area-and-slope/read-010.svg)
-![原站插图](assets/area-and-slope/read-011.svg)
-![原站插图](assets/area-and-slope/read-012.svg)
-![原站插图](assets/area-and-slope/read-013.svg)
-![原站插图](assets/area-and-slope/read-014.svg)
-![原站插图](assets/area-and-slope/read-015.svg)
-![原站插图](assets/area-and-slope/read-016.svg)
-![原站插图](assets/area-and-slope/read-017.svg)
-![原站插图](assets/area-and-slope/read-018.svg)
-![原站插图](assets/area-and-slope/read-019.svg)
-![原站插图](assets/area-and-slope/read-020.svg)
-![原站插图](assets/area-and-slope/read-021.svg)
-![原站插图](assets/area-and-slope/read-022.svg)
-![原站插图](assets/area-and-slope/read-023.svg)
-![原站插图](assets/area-and-slope/read-024.svg)
-![原站插图](assets/area-and-slope/read-025.svg)
-![原站插图](assets/area-and-slope/read-026.svg)
 
 ---
 
 来源：[Area and slope](https://www.3blue1brown.com/lessons/area-and-slope) · 3Blue1Brown · 中文翻译。
+

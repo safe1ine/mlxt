@@ -16,11 +16,19 @@
 
 平面中的向量是二维的，我们所在更广阔空间中的向量是三维的。
 
+![原站插图](assets/vectors/read-001.svg)
+
+![原站插图](assets/vectors/read-002.svg)
+
 ## 计算机科学视角
 
 计算机科学把向量看成有序数列表。例如分析房价，只关心面积和价格，可以把每栋房子建模成一对数：第一个表示面积，第二个表示价格。
 
+![原站插图](assets/vectors/read-003.svg)
+
 注意顺序重要。术语上，把房子建模成二维向量；“向量”基本就是列表的花哨说法，二维是因为长度为 2。
+
+![原站插图](assets/vectors/read-004.jpg)
 
 ## 数学家视角
 
@@ -35,6 +43,8 @@
 交点是原点，应把它想成空间的中心和所有向量的根。
 
 选一个任意距离表示长度 1，在两条轴上按此距离打刻度。
+
+![原站插图](assets/vectors/read-005.svg)
 
 想表达整个二维空间时，会延伸刻度形成网格线：
 
@@ -57,6 +67,20 @@ $$
 ## 向量运算
 
 向量加法和数乘呢？线性代数每个主题都围绕这两个运算。幸运的是，两者都比较直接。
+
+![原站插图](assets/vectors/read-006.svg)
+
+![原站插图](assets/vectors/read-007.svg)
+
+![原站插图](assets/vectors/read-008.svg)
+
+![原站插图](assets/vectors/read-009.svg)
+
+![原站插图](assets/vectors/read-010.svg)
+
+![原站插图](assets/vectors/read-011.svg)
+
+![原站插图](assets/vectors/read-012.svg)
 
 ### 加法
 
@@ -94,11 +118,21 @@ $$
 
 另一个基本运算是数乘。看几个例子。用 2 乘一个向量，把它拉长到原来的 2 倍。
 
+![原站插图](assets/vectors/read-013.svg)
+
 用 $\frac13$ 乘，把它压缩到原来的三分之一。
+
+![原站插图](assets/vectors/read-014.svg)
 
 用负数乘，比如 $-1.5$，先翻转方向，再拉长 1.5 倍。
 
+![原站插图](assets/vectors/read-015.svg)
+
 这种拉伸、压缩、有时反向的过程叫“缩放”。像 2、$\frac13$、$-1.5$ 这样缩放向量的数，叫“标量”。整个线性代数中，数的主要作用之一就是缩放向量，所以常把“标量”和“数”混用。
+
+![原站插图](assets/vectors/read-016.svg)
+
+![原站插图](assets/vectors/read-017.svg)
 
 数值上，把向量拉长 2 倍，就是把每个坐标乘以 2。所以在“数列”视角下，数乘就是把每个分量乘以该标量。
 
@@ -106,11 +140,17 @@ $$
 
 后面会看到，为什么几乎每个线性代数主题都围绕向量加法和数乘这两个基本运算。最后一章还会讲，数学家为什么只关心这两个运算，并把它们从具体表示中抽象出来。
 
+![原站插图](assets/vectors/read-018.svg)
+
 其实，无论把向量看成空间中的箭头（恰好有漂亮数值表示），还是看成一列数（恰好有漂亮几何解释），都不重要。线性代数的用处，不在于选哪一种观点，而在于能在两者之间来回翻译。
+
+![原站插图](assets/vectors/read-019.svg)
 
 它给数据分析师一种把许多数列可视化概念化的方式，能澄清数据模式，并从全局看某些运算做什么。
 
 反过来，它给物理学家、计算机图形程序员一种语言，用可计算、可送进电脑的数描述空间及其操作。做数学动画时，人们先想空间中发生什么，再让电脑数值化表示、决定像素位置；这通常依赖线性代数。
+
+![原站插图](assets/vectors/read-020.svg)
 
 下一课开始讲向量周围的漂亮概念：张成、基与线性相关。
 
@@ -118,30 +158,7 @@ $$
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 20 张图按原站 Read 页顺序保留。
-![原站插图](assets/vectors/read-001.svg)
-![原站插图](assets/vectors/read-002.svg)
-![原站插图](assets/vectors/read-003.svg)
-![原站插图](assets/vectors/read-004.jpg)
-![原站插图](assets/vectors/read-005.svg)
-![原站插图](assets/vectors/read-006.svg)
-![原站插图](assets/vectors/read-007.svg)
-![原站插图](assets/vectors/read-008.svg)
-![原站插图](assets/vectors/read-009.svg)
-![原站插图](assets/vectors/read-010.svg)
-![原站插图](assets/vectors/read-011.svg)
-![原站插图](assets/vectors/read-012.svg)
-![原站插图](assets/vectors/read-013.svg)
-![原站插图](assets/vectors/read-014.svg)
-![原站插图](assets/vectors/read-015.svg)
-![原站插图](assets/vectors/read-016.svg)
-![原站插图](assets/vectors/read-017.svg)
-![原站插图](assets/vectors/read-018.svg)
-![原站插图](assets/vectors/read-019.svg)
-![原站插图](assets/vectors/read-020.svg)
-
 ---
 
 来源：[Vectors, what even are they?](https://www.3blue1brown.com/lessons/vectors) · 3Blue1Brown · 中文翻译。
+

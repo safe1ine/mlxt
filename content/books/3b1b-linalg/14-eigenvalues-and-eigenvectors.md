@@ -14,6 +14,8 @@
 
 先看二维中的线性变换。
 
+![原站插图](assets/eigenvalues/read-001.svg)
+
 它把 $\hat{\imath}$ 送到：
 
 $$
@@ -34,9 +36,15 @@ $$
 
 关注它对单个向量的作用，以及该向量的张成——过原点和尖端的直线。
 
+![原站插图](assets/eigenvalues/read-002.svg)
+
 大多数向量变换后会离开这条线。向量落点恰好还在这条线上，似乎很巧合。但有些特殊向量确实留在自己的张成上，矩阵对它们的作用只是像标量一样拉伸或压缩。
 
+![原站插图](assets/eigenvalues/read-003.svg)
+
 本例中，基向量 $\hat{\imath}$ 就有这个特殊性质。$\hat{\imath}$ 的张成是 $x$ 轴；矩阵第一列说明 $\hat{\imath}$ 移到自身的 3 倍，仍在 $x$ 轴上。而且由于线性变换，$x$ 轴上任何其他向量也被拉伸 3 倍，留在自己的张成上。
+
+![原站插图](assets/eigenvalues/read-004.svg)
 
 一个稍隐蔽的向量：
 
@@ -46,11 +54,19 @@ $$
 
 也留在自己的张成上，被拉伸 2 倍。线性性意味着它张成的对角线上所有向量都被拉伸 2 倍。
 
+![原站插图](assets/eigenvalues/read-005.svg)
+
 对这个变换，具有“留在自己张成上”性质的向量只有这些：$x$ 轴上被拉伸 3 倍的向量，以及这条对角线上被拉伸 2 倍的向量。其他向量都会被旋转，离开自己的张成。
+
+![原站插图](assets/eigenvalues/read-006.svg)
 
 这些特殊向量叫变换的“特征向量”；每个特征向量对应一个“特征值”，即变换中拉伸/压缩的倍数。本例中，$x$ 轴上的特征向量特征值为 3，对角线上的为 2。
 
+![原站插图](assets/eigenvalues/read-007.svg)
+
 拉伸还是压缩、特征值正负都不重要。另一个例子可能有特征值 $-\frac12$，表示向量翻转并压缩一半；关键仍是它留在自己的张成上，没有被转出去。
+
+![原站插图](assets/eigenvalues/read-008.svg)
 
 特征值为 $-\frac12$ 的特征向量。
 
@@ -59,6 +75,8 @@ $$
 为什么这有用？看三维旋转。如果能找到旋转的特征向量——留在自己张成上的向量——就找到了旋转轴。
 
 用旋转轴和旋转角度理解三维旋转，比用完整 $3\times3$ 矩阵容易得多。
+
+![原站插图](assets/eigenvalues/read-009.svg)
 
 三维旋转轴。
 
@@ -69,6 +87,10 @@ $$
 ## 计算注记
 
 这里不展开特征向量/特征值的全部计算方法，只概述对概念理解最重要的计算思想。
+
+![原站插图](assets/eigenvalues/read-010.svg)
+
+![原站插图](assets/eigenvalues/read-011.svg)
 
 符号上，特征值问题写成：
 
@@ -102,9 +124,17 @@ $$
 
 从每个对角元素减去变量 $\lambda$。
 
+![原站插图](assets/eigenvalues/read-012.svg)
+
 转动 $\lambda$ 旋钮，矩阵变化，行列式也变化。
 
+![原站插图](assets/eigenvalues/read-013.svg)
+
+![原站插图](assets/eigenvalues/read-014.svg)
+
 目标是找使行列式为 0 的 $\lambda$：此时被调整的变换压缩空间。本例最佳点是 $\lambda=1$。
+
+![原站插图](assets/eigenvalues/read-015.svg)
 
 $\lambda$ 与矩阵绑定；换矩阵，$\lambda$ 可能不是 1。$\lambda=1$ 时，$A-\lambda I$ 把空间压到一条线，所以存在非零 $\vec v$ 使：
 
@@ -120,11 +150,17 @@ $$
 
 即 $\vec v$ 是 $A$ 的特征向量，在变换中留在自己张成上；本例特征值为 1，所以它其实固定不动。
 
+![原站插图](assets/eigenvalues/read-016.svg)
+
 停一下，确认这条推理舒服。
 
 ## 特征多项式
 
 “矩阵减 $\lambda I$，令行列式为 0，把 $\lambda$ 当变量”这个表达式是特征值的基础。若没有扎实理解行列式及其与线性方程组非零解的关系，这表达式会显得凭空出现。
+
+![原站插图](assets/eigenvalues/read-017.svg)
+
+![原站插图](assets/eigenvalues/read-018.svg)
 
 回到开头矩阵：
 
@@ -134,6 +170,8 @@ $$
 
 要判断 $\lambda$ 是否特征值，从对角线减去它，算行列式。
 
+![原站插图](assets/eigenvalues/read-019.svg)
+
 得到关于 $\lambda$ 的二次多项式：
 
 $$
@@ -141,6 +179,8 @@ $$
 $$
 
 只有 $\lambda=2,3$ 时行列式为 0。要看特征向量，比如 $\lambda=2$，把它代入矩阵，解哪些向量被送到零。
+
+![原站插图](assets/eigenvalues/read-020.svg)
 
 解出来是：
 
@@ -153,6 +193,8 @@ $$
 ## 旋转
 
 二维变换不一定有特征向量。例如 90 度旋转：每个向量都被转离自己的张成，所以没有特征向量。
+
+![原站插图](assets/eigenvalues/read-021.svg)
 
 实际算 90 度旋转的特征值：矩阵：
 
@@ -170,6 +212,8 @@ $$
 
 根只有虚数 $i,-i$。没有实数解，说明没有特征向量。
 
+![原站插图](assets/eigenvalues/read-022.svg)
+
 ## 剪切
 
 另一个有趣例子：剪切。它固定 $\hat{\imath}$，把 $\hat{\jmath}$ 移一格，矩阵：
@@ -186,15 +230,23 @@ $$
 
 唯一根 $\lambda=1$，与几何观察一致。
 
+![原站插图](assets/eigenvalues/read-023.svg)
+
 ## 缩放
 
 也可能只有一个特征值，但有一整平面的特征向量。简单例子：把所有东西放大 2 倍的矩阵。唯一特征值是 2，但平面上每个向量都是特征向量。
+
+![原站插图](assets/eigenvalues/read-024.svg)
 
 把所有东西放大 2 倍。
 
 现在又适合停下来想一想。
 
+![原站插图](assets/eigenvalues/read-025.svg)
+
 ## 问题
+
+![原站插图](assets/eigenvalues/read-026.svg)
 
 ## 在特征基中工作
 
@@ -215,6 +267,8 @@ $$
 当然，基向量恰好都是特征向量很少见。但如果变换有很多特征向量，足以选出一组张成整个空间，就可以换坐标系，让这些特征向量成为基。
 
 上一章讲过基变换；快速回顾如何在不同坐标系表达变换。
+
+![原站插图](assets/eigenvalues/read-027.svg)
 
 取想作为基的向量坐标（这里是两个特征向量），把它们作为矩阵的列，得到基变换矩阵。把原变换夹在中间：右边基变换矩阵，左边逆基变换矩阵；结果就是同一变换在新基坐标系中的矩阵：
 
@@ -266,6 +320,8 @@ $$
 
 两件事突出。第一，这过程很繁琐！算矩阵幂不好玩，算 $A^{100}$ 简直可怕。即使电脑代劳，重复矩阵乘法也很低效，尤其大矩阵。换到特征基能大大加速，无论手算还是机器。
 
+![原站插图](assets/eigenvalues/read-028.svg)
+
 第二，矩阵里的项似乎在跟斐波那契数列：$1,1,2,3,5,8,13,\dots$。有很好的理由。看矩阵作用在任意向量：
 
 $$
@@ -290,6 +346,8 @@ $$
 
 $A^n$ 乘向量对应重复这个过程 $n$ 次，所以表示 $A^n$ 可以给出第 $n$ 个斐波那契项的显式公式。很酷吧！干净公式不一定显然可得，但特征向量在这里登场。
 
+![原站插图](assets/eigenvalues/read-029.svg)
+
 求特征值：对角线减 $\lambda$，令行列式为 0：
 
 $$
@@ -306,6 +364,8 @@ $$
 $$
 
 有人会认出第一个是黄金比例 $\varphi=1.618\dots$，第二个是 $-0.618\dots$。
+
+![原站插图](assets/eigenvalues/read-030.svg)
 
 求特征向量：解非零方程：
 
@@ -403,45 +463,12 @@ $$
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 30 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 特征值为 $-\frac12$ 的特征向量。
 - 把所有东西放大 2 倍。
-![原站插图](assets/eigenvalues/read-001.svg)
-![原站插图](assets/eigenvalues/read-002.svg)
-![原站插图](assets/eigenvalues/read-003.svg)
-![原站插图](assets/eigenvalues/read-004.svg)
-![原站插图](assets/eigenvalues/read-005.svg)
-![原站插图](assets/eigenvalues/read-006.svg)
-![原站插图](assets/eigenvalues/read-007.svg)
-![原站插图](assets/eigenvalues/read-008.svg)
-![原站插图](assets/eigenvalues/read-009.svg)
-![原站插图](assets/eigenvalues/read-010.svg)
-![原站插图](assets/eigenvalues/read-011.svg)
-![原站插图](assets/eigenvalues/read-012.svg)
-![原站插图](assets/eigenvalues/read-013.svg)
-![原站插图](assets/eigenvalues/read-014.svg)
-![原站插图](assets/eigenvalues/read-015.svg)
-![原站插图](assets/eigenvalues/read-016.svg)
-![原站插图](assets/eigenvalues/read-017.svg)
-![原站插图](assets/eigenvalues/read-018.svg)
-![原站插图](assets/eigenvalues/read-019.svg)
-![原站插图](assets/eigenvalues/read-020.svg)
-![原站插图](assets/eigenvalues/read-021.svg)
-![原站插图](assets/eigenvalues/read-022.svg)
-![原站插图](assets/eigenvalues/read-023.svg)
-![原站插图](assets/eigenvalues/read-024.svg)
-![原站插图](assets/eigenvalues/read-025.svg)
-![原站插图](assets/eigenvalues/read-026.svg)
-![原站插图](assets/eigenvalues/read-027.svg)
-![原站插图](assets/eigenvalues/read-028.svg)
-![原站插图](assets/eigenvalues/read-029.svg)
-![原站插图](assets/eigenvalues/read-030.svg)
 
 ---
 
 来源：[Eigenvectors and eigenvalues](https://www.3blue1brown.com/lessons/eigenvalues) · 3Blue1Brown · 中文翻译。
+

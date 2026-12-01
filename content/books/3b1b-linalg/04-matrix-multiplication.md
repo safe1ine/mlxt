@@ -10,13 +10,19 @@
 
 上一课说明：线性变换就是输入输出都是向量的函数。但更方便的看法是：线性变换移动空间，同时保持网格线平行等距。
 
+![原站插图](assets/matrix-multiplication/read-001.jpg)
+
 变换完全由基向量落点决定，这些落点构成矩阵的列。任意向量变换后的落点，用“矩阵—向量乘法”计算。二维矩阵和向量的计算如下。
 
 ## 变换的复合
 
 常常想描述“先施加一个线性变换，再施加另一个”的效果。例如先逆时针旋转 90 度，再剪切。整个效果仍是线性变换，且不同于旋转和剪切本身。这个新变换叫两个变换的“复合”。
 
+![原站插图](assets/matrix-multiplication/read-002.svg)
+
 像任何线性变换一样，它也有自己的矩阵；跟踪 $\hat i,\hat j$ 即可。
+
+![原站插图](assets/matrix-multiplication/read-003.svg)
 
 例子里，$\hat i$ 经过两次变换最终落在：
 
@@ -36,6 +42,8 @@ $$
 
 理解新矩阵的一种方式：取一个向量，先经过旋转，再经过剪切。长算法是先左乘旋转矩阵，再把结果左乘剪切矩阵。数值上，这就是“对给定向量先旋转再剪切”的含义。但无论选什么向量，结果都应等于直接左乘新复合矩阵，因为新矩阵要捕获同样的整体效果。
 
+![原站插图](assets/matrix-multiplication/read-004.svg)
+
 从写法看，把这个新矩阵叫两个原矩阵的“乘积”很合理，对吧？
 
 稍后讲一般计算，但别迷失在数字森林里。始终记住：两个矩阵相乘的几何意义，是依次施加两个变换。
@@ -46,7 +54,11 @@ $$
 
 另一个例子。两个矩阵 $M_1,M_2$ 做不同变换。
 
+![原站插图](assets/matrix-multiplication/read-005.svg)
+
 先施加 $M_1$，再施加 $M_2$，得到新变换；求它的矩阵。
+
+![原站插图](assets/matrix-multiplication/read-006.svg)
 
 试试不用图像，只用矩阵里的数值。
 
@@ -73,6 +85,8 @@ $$
 ## 不可交换
 
 重要问题：两个矩阵的顺序重要吗？
+
+![原站插图](assets/matrix-multiplication/read-007.svg)
 
 用简单例子。一个剪切（固定 $\hat i$，把 $\hat j$ 向右压）和一个 90 度旋转。
 
@@ -112,17 +126,7 @@ $$
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 7 张图按原站 Read 页顺序保留。
-![原站插图](assets/matrix-multiplication/read-001.jpg)
-![原站插图](assets/matrix-multiplication/read-002.svg)
-![原站插图](assets/matrix-multiplication/read-003.svg)
-![原站插图](assets/matrix-multiplication/read-004.svg)
-![原站插图](assets/matrix-multiplication/read-005.svg)
-![原站插图](assets/matrix-multiplication/read-006.svg)
-![原站插图](assets/matrix-multiplication/read-007.svg)
-
 ---
 
 来源：[Matrix multiplication as composition](https://www.3blue1brown.com/lessons/matrix-multiplication) · 3Blue1Brown · 中文翻译。
+

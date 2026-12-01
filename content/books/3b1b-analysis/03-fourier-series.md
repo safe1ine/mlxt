@@ -6,11 +6,17 @@
 
 > 以下按原站 Read 页逐段翻译，保留全部公式、图注和插图。
 
+![原站插图](assets/fourier-series/read-001.jpeg)
+
 ### 引言
 
 傅里叶级数起源于热流研究，也可以看成把二维图形分解成许多旋转向量之和。
 
+![原站插图](assets/fourier-series/read-002.jpeg)
+
 这里讲的是那种动画背后的数学，也就是“复傅里叶级数”。
+
+![原站插图](assets/fourier-series/read-003.jpeg)
 
 每个小向量都以某个固定的整数频率旋转；把它们首尾相接，末端随时间画出某种形状。只要调整每个向量的初始长度和角度，就能让它画出任意图形。
 
@@ -20,6 +26,8 @@
 
 每个箭头的行为都简单到不能再简单：匀速旋转。但所有箭头加起来，结果却极其复杂。越放大，越能看到那些最小、最快的箭头贡献的细节。
 
+![原站插图](assets/fourier-series/read-004.jpeg)
+
 看着这种混乱的旋转，很难相信它们能协调地画出非常特定的形状。与自然界很多涌现复杂性不同，这里有一套数学可以完全描述和控制它。只要调整初始条件，不需要别的，就能让这群箭头画出任何图形——前提是箭头足够多。更疯狂的是，最终的公式非常短：
 
 $$
@@ -28,11 +36,15 @@ $$
 
 稍后解释这个式子的含义。
 
+![原站插图](assets/fourier-series/read-005.jpeg)
+
 通常，傅里叶级数被描述成把实函数拆成正弦波之和。那是更一般的旋转向量现象的特例；但傅里叶本人正是从那里开始的，所以我们也从那里讲起。
 
 你可能会问：加正弦波和圆圈动画有什么关系？更重要的是，为什么有人关心？它解决什么问题？
 
 严格说，这是某系列课程的第三课；傅里叶正是在研究那个问题时提出大想法。本课会尽量不依赖前两章，但知道一点物理背景，能看出傅里叶级数的影响有多出人意料地广。
+
+![原站插图](assets/fourier-series/read-006.jpeg)
 
 如果你不关心历史和物理起源，或者已经学过前两章，可以跳过接下来几节；如果关心，或想快速回顾，就继续。
 
@@ -43,6 +55,8 @@ $$
 随时间推移，热点会冷却，冷点会升温，整体趋向均匀。快慢由材料的热扩散率 $\alpha$ 决定；分布形状如何变化，由热方程决定。
 
 热方程是偏微分方程。它不会直接告诉你未来的分布，而是和初始分布、边界条件一起，给出未来演化必须满足的约束。要得到具体公式，数学家必须解这个方程。
+
+![原站插图](assets/fourier-series/read-007.jpeg)
 
 傅里叶登场。
 
@@ -64,6 +78,8 @@ $$
 
 初始温度是一个阶跃函数：大部分平坦，完全不呈波浪形，甚至在中间不连续。
 
+![原站插图](assets/fourier-series/read-008.jpeg)
+
 傅里叶却问了一个看似荒谬的问题：怎样把它写成正弦波之和？更大胆地说，怎样把任意初始温度分布写成正弦波之和？
 
 而且限制更强：只能使用满足边界条件的波。上一课说过，这意味着只能使用频率为某个基频整数倍的余弦函数。
@@ -72,7 +88,11 @@ $$
 
 数学的进步常常不是回答老问题，而是提出新问题。
 
+![原站插图](assets/fourier-series/read-009.jpeg)
+
 傅里叶确实不朽：他的名字几乎等同于“把函数和模式拆成简单振荡的组合”这一思想。
+
+![原站插图](assets/fourier-series/read-010.jpeg)
 
 傅里叶不可能想到，这个想法会影响到素数研究、量子计算、信号处理等众多领域。而这一切的起点，是一个乍看与频率、振荡毫无关系的物理问题。
 
@@ -139,11 +159,21 @@ $$
 
 你可能会问：既然要升到二维，为什么不用二维向量，而要用 $\sqrt{-1}$？因为傅里叶级数的核心是复指数 $e^{it}$。随着 $t$ 增加，这个值以每秒 1 个单位的速度沿单位圆行走。
 
+![原站插图](assets/fourier-series/read-011.jpg)
+
 在另一课里，会从微分方程角度解释为什么虚指数会绕圆；后续也会说明复指数为什么重要。
+
+![原站插图](assets/fourier-series/read-012.jpg)
 
 理论上，完全可以用向量描述傅里叶级数，完全不提 $i$。但公式会更复杂，而且会失去 $e^x$ 这个关键：$e^x$ 的导数等于自身，这使它成为描述“导数依赖函数本身”的微分方程的自然构件。
 
+![原站插图](assets/fourier-series/read-013.jpg)
+
+![原站插图](assets/fourier-series/read-014.jpg)
+
 现在可以把 $e^{it}$ 看成旋转向量的记号；但记住，它不只是记号。它的二阶导数等于 $-1$ 乘自身，这正对应热方程里的负号。
+
+![原站插图](assets/fourier-series/read-015.jpeg)
 
 后面我会把“向量”和“复数”混用，因为把复数看成小箭头，更容易理解许多向量相加。
 
@@ -151,7 +181,11 @@ $$
 
 有了 $e^{it}$，可以写出每个旋转向量的公式。先让它们都从指向右边的 1 开始。
 
+![原站插图](assets/fourier-series/read-016.jpeg)
+
 最简单的是常数向量：一直停在 1，不动；也可以说它以频率 0 旋转。
+
+![原站插图](assets/fourier-series/read-017.jpeg)
 
 然后有每秒转 1 圈的向量：
 
@@ -176,6 +210,8 @@ $$
 例如，如果希望常数向量长度是 0.5，就乘 0.5。
 
 每个旋转向量都乘一个复常数，决定初始角度和大小。目标是：给定任意函数 $f(t)$，比如画一个八分音符的路径，把它写成这些项的和；于是需要从函数数据中逐个求出 $c_n$。
+
+![原站插图](assets/fourier-series/read-018.jpeg)
 
 ### 积分技巧
 
@@ -222,6 +258,8 @@ $$
 
 乘以 $e^{-4\pi it}$ 后，$c_2$ 对应的向量停住，其它向量继续转。
 
+![原站插图](assets/fourier-series/read-019.jpeg)
+
 这对任意 $n$ 都成立：
 
 $$
@@ -234,11 +272,17 @@ $$
 
 制作本课动画时，计算机正是按这个公式计算：把路径看成复函数，对一定范围的 $n$ 计算积分，得到每个 $c_n$。
 
+![原站插图](assets/fourier-series/read-020.jpeg)
+
 路径数据来自 SVG：一种用数学曲线而不是像素定义图像的格式。跳过数据整理细节，本质上就是预先给定从时间参数到空间点的映射 $f(t)$。
 
 动画使用 101 个旋转向量，$n$ 从 -50 到 50。实际积分用数值方法：把单位区间切成许多小段 $\Delta t$，累加 $f(t)e^{-n\cdot2\pi it}\Delta t$。
 
+![原站插图](assets/fourier-series/read-021.jpeg)
+
 算出 101 个系数后，每个系数决定一个小向量的初始位置；让它们一起旋转，首尾相接，末端画出的路径就逼近原图。向量越多越精确。
+
+![原站插图](assets/fourier-series/read-022.jpeg)
 
 ### 与阶跃函数的关系
 
@@ -260,7 +304,6 @@ $$
 
 另一方面，傅里叶级数只是更深思想的第一次窥见：指数函数（包括复数甚至矩阵推广）在微分方程、尤其线性方程中非常重要。把函数拆成指数函数组合，会在不同形式中反复出现。
 
-
 ## 补充：技术细节
 
 热方程的解可以写成 $u(x,t)=\sum_n c_n e^{-\alpha k_n^2 t}\phi_n(x)$，其中 $\phi_n$ 是满足边界条件的特征函数。
@@ -279,34 +322,7 @@ Gibbs 过冲的峰值约为跳变高度的 9%；增加项数只会让过冲更�
 
 感谢支持本课制作的赞助者。
 
-
-## 原站插图
-
-以下 22 张图按原站 Read 页顺序保留。
-
-![原站插图](assets/fourier-series/read-001.jpeg)
-![原站插图](assets/fourier-series/read-002.jpeg)
-![原站插图](assets/fourier-series/read-003.jpeg)
-![原站插图](assets/fourier-series/read-004.jpeg)
-![原站插图](assets/fourier-series/read-005.jpeg)
-![原站插图](assets/fourier-series/read-006.jpeg)
-![原站插图](assets/fourier-series/read-007.jpeg)
-![原站插图](assets/fourier-series/read-008.jpeg)
-![原站插图](assets/fourier-series/read-009.jpeg)
-![原站插图](assets/fourier-series/read-010.jpeg)
-![原站插图](assets/fourier-series/read-011.jpg)
-![原站插图](assets/fourier-series/read-012.jpg)
-![原站插图](assets/fourier-series/read-013.jpg)
-![原站插图](assets/fourier-series/read-014.jpg)
-![原站插图](assets/fourier-series/read-015.jpeg)
-![原站插图](assets/fourier-series/read-016.jpeg)
-![原站插图](assets/fourier-series/read-017.jpeg)
-![原站插图](assets/fourier-series/read-018.jpeg)
-![原站插图](assets/fourier-series/read-019.jpeg)
-![原站插图](assets/fourier-series/read-020.jpeg)
-![原站插图](assets/fourier-series/read-021.jpeg)
-![原站插图](assets/fourier-series/read-022.jpeg)
-
 ---
 
 来源：[But what is a Fourier series? From heat flow to drawing with circles](https://www.3blue1brown.com/lessons/fourier-series) · 3Blue1Brown · 中文翻译。
+

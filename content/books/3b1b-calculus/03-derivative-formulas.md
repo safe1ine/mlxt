@@ -24,15 +24,23 @@
 
 从 $f(x)=x^2$ 开始。它的导数是什么？也就是说，看某个 $x$（比如 2），把它和稍微大一点、只大 $dx$ 的值比较，函数值的相应变化 $df$ 是多少？
 
+![原站插图](assets/derivatives-power-rule/read-001.svg)
+
 具体说，$df$ 除以 $dx$ 是什么？函数每单位 $x$ 变化改变多快？作为直觉第一步，可以把 $\frac{df}{dx}$ 看成 $x^2$ 图像切线的斜率。由此看到，斜率一般随 $x$ 增大而增大。在 0 处切线水平，斜率为 0；在 $x=1$ 更陡；在 $x=2$ 更陡。
 
 但看图通常不是理解精确导数公式的最好方法。更直接的是看 $x^2$ 到底意味着什么。这里，把它想成边长为 $x$ 的正方形。
+
+![原站插图](assets/derivatives-power-rule/read-002.svg)
+
+![原站插图](assets/derivatives-power-rule/read-003.svg)
 
 如果把 $x$ 增加一个微小量 $dx$，正方形面积的变化是多少？这个微小面积变化就是 $df$：$x$ 增加 $dx$ 导致 $f(x)=x^2$ 的微小增加。
 
 图中有三块新面积：两个细长矩形和一个小正方形。两个细长矩形边长是 $x$ 和 $dx$，合起来贡献 $2x\,dx$ 的新面积。例如 $x=3$、$dx=0.01$，两个矩形贡献 $2\cdot3\cdot0.01=0.06$，约为 $dx$ 的 6 倍。
 
 小正方形面积是 $dx^2$，但它非常小，可以忽略。例如 $dx=0.01$ 时，它是 $0.0001$。图中把 $dx$ 画得较宽以便看见，但原则上要把它想成真正微小的量。
+
+![原站插图](assets/derivatives-power-rule/read-004.svg)
 
 更精确地说，最终总要看 $dx$ 趋近 0 时发生什么；此时黄色面积 $df$ 中由 $dx^2$ 角落贡献的比例会趋于 0。
 
@@ -60,11 +68,17 @@ $$
 
 换一个简单函数 $f(x)=x^3$。这是上一章代数推导的几何版本。把 $x^3$ 想成边长为 $x$ 的立方体体积。
 
+![原站插图](assets/derivatives-power-rule/read-005.svg)
+
 把 $x$ 增加 $dx$，体积按下图增加。它表示边长为 $x+dx$ 的立方体中，不在原立方体里的全部体积。
+
+![原站插图](assets/derivatives-power-rule/read-006.svg)
 
 记住我们关心 $dx$ 趋近 0 时发生什么。图中把 $dx$ 画得很大，是为了展示它带来的体积变化。
 
 图中展示边长 $x$ 增加 $dx$ 时立方体体积的增加。可以把新体积拆成几部分，但几乎全部来自三个正方形面；更准确地说，当 $dx\to0$，这三个面占新体积的比例趋近 100%。
+
+![原站插图](assets/derivatives-power-rule/read-007.svg)
 
 每个薄正方形体积为 $x^2\cdot dx$（面积乘厚度），所以总共 $3x^2dx$ 的体积变化。棱边和角落还有一些细条，但体积正比于 $dx^2$ 或 $dx^3$，可以忽略。因为最终要除以 $dx$，如果还剩下 $dx$，这些项在 $dx\to0$ 时不会存活。
 
@@ -76,9 +90,13 @@ $$
 
 实际求 $x^2$ 导数时，你不会每次都想到正方形；求 $x^3$ 时也不会每次想到立方体。像数学家一样，能否推广这个方法，看看是否出现模式？能否发明一个工具，求任意多项式的导数？
 
+![原站插图](assets/derivatives-power-rule/read-008.svg)
+
 看前三个单项式（为完整起见也列一次幂）。每个都有漂亮的几何意义：给输入 $x$ 一个微小 $dx$，看几何如何变化，从而求导。
 
 但从几何角度，我们撞墙了：怎么可视化四维？一条路是继续用代数，用几何直觉支撑基础情形。例如展开更高次单项式，其中输入 $x$ 被 $dx$ 推动，得到一系列表达式。
+
+![原站插图](assets/derivatives-power-rule/read-009.svg)
 
 关注微小扰动带来的变化率（红色部分），忽略含 $dx^2$ 的项，出现的模式就是“幂法则”。给定 $x^n$，应用规则得到导数：
 
@@ -94,11 +112,19 @@ $$
 
 $1/x$ 问的是“什么数乘以 $x$ 等于 1”。可以这样可视化：想象二维中一块面积为 1 的矩形水洼。设宽为 $x$，那么高必须是 $1/x$，因为总面积是 1。
 
+![原站插图](assets/derivatives-power-rule/read-010.svg)
+
 例如，$x=3$ 时另一边被压到 $\frac13$；$x=2$ 时另一边是 $\frac12$。
+
+![原站插图](assets/derivatives-power-rule/read-011.svg)
 
 顺便说，这是理解 $1/x$ 图像的好方法：把水洼宽度 $x$ 放在 $xy$ 平面，输出 $1/x$ 就是水洼为保持面积 1 必须具有的高度。
 
+![原站插图](assets/derivatives-power-rule/read-012.svg)
+
 求导时，想象把输入 $x$ 增加 $dx$。矩形高度必须怎样变化，才能使面积仍为 1？宽度增加 $dx$ 会在右边增加面积，所以水洼高度必须减少某个 $d(1/x)$，使顶部损失的面积抵消新增面积。
+
+![原站插图](assets/derivatives-power-rule/read-013.svg)
 
 把 $d(1/x)$ 想成微小负数，因为它在降低高度。算出 $d(1/x)/dx$ 后，和纯符号套 $x^{-1}$ 幂法则的结果比较。
 
@@ -114,37 +140,23 @@ $1/x$ 问的是“什么数乘以 $x$ 等于 1”。可以这样可视化：想�
 
 用几何处理这个问题绝对是大材小用，甚至有点烧脑。但它能给一个本来主要是符号的事实提供令人满意的解释；更重要的是，它又一次锻炼“一个值的微小扰动如何影响另一个值”的推理肌肉。
 
+![原站插图](assets/derivatives-power-rule/read-014.svg)
+
 和前面问题不同，这里的 $dx$ 不表示几何长度，而表示面积。
+
+![原站插图](assets/derivatives-power-rule/read-016.jpg)
 
 ## 致谢
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 15 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 记住我们关心 $dx$ 趋近 0 时发生什么。图中把 $dx$ 画得很大，是为了展示它带来的体积变化。
 - 幂法则定义。
 - 和前面问题不同，这里的 $dx$ 不表示几何长度，而表示面积。
-![原站插图](assets/derivatives-power-rule/read-001.svg)
-![原站插图](assets/derivatives-power-rule/read-002.svg)
-![原站插图](assets/derivatives-power-rule/read-003.svg)
-![原站插图](assets/derivatives-power-rule/read-004.svg)
-![原站插图](assets/derivatives-power-rule/read-005.svg)
-![原站插图](assets/derivatives-power-rule/read-006.svg)
-![原站插图](assets/derivatives-power-rule/read-007.svg)
-![原站插图](assets/derivatives-power-rule/read-008.svg)
-![原站插图](assets/derivatives-power-rule/read-009.svg)
-![原站插图](assets/derivatives-power-rule/read-010.svg)
-![原站插图](assets/derivatives-power-rule/read-011.svg)
-![原站插图](assets/derivatives-power-rule/read-012.svg)
-![原站插图](assets/derivatives-power-rule/read-013.svg)
-![原站插图](assets/derivatives-power-rule/read-014.svg)
-![原站插图](assets/derivatives-power-rule/read-016.jpg)
 
 ---
 
 来源：[Derivatives of polynomial functions](https://www.3blue1brown.com/lessons/derivatives-power-rule) · 3Blue1Brown · 中文翻译。
+

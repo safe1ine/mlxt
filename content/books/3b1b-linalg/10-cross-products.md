@@ -14,33 +14,57 @@
 
 先从二维开始。有两个向量 $\mathbf v,\mathbf w$，想它们张成的平行四边形：复制 $\mathbf v$，尾巴移到 $\mathbf w$ 尖端；复制 $\mathbf w$，尾巴移到 $\mathbf v$ 尖端；四个向量围成一个平行四边形。
 
+![原站插图](assets/cross-products/read-001.svg)
+
 $\mathbf v$ 与 $\mathbf w$ 的叉积（写作 $\times$）是这个平行四边形的面积。
+
+![原站插图](assets/cross-products/read-002.svg)
 
 几乎是这样；还要考虑定向。如果 $\mathbf w$ 是从 $\mathbf v$ 逆时针转过去，那么 $\mathbf v\times\mathbf w$ 为正，等于平行四边形面积。
 
+![原站插图](assets/cross-products/read-003.svg)
+
 如果 $\mathbf w$ 是从 $\mathbf v$ 顺时针转过去，叉积是面积的 $-1$ 倍。
+
+![原站插图](assets/cross-products/read-004.svg)
 
 所以顺序重要。交换 $\mathbf v,\mathbf w$，考虑 $\mathbf w\times\mathbf v$，叉积变成原来的相反数。
 
 我的记法：按顺序取两个基向量的叉积 $\hat{\imath}\times\hat{\jmath}$，结果应为正。基向量的顺序定义了定向。既然 $\hat{\imath}$ 在 $\hat{\jmath}$ 右边，我记住：只要 $\mathbf w$ 从 $\mathbf v$ 逆时针转，$\mathbf v\times\mathbf w$ 就为正。
 
+![原站插图](assets/cross-products/read-005.svg)
+
 例如图中向量，平行四边形面积是 7（下面讲怎么算）。因为 $\mathbf w$ 从 $\mathbf v$ 顺时针转，叉积应为负，所以 $\mathbf v\times\mathbf w=-7$。
 
-给定下图：
+![原站插图](assets/cross-products/read-006.svg)
 
 给定下图：
+
+![原站插图](assets/cross-products/read-007.svg)
+
+给定下图：
+
+![原站插图](assets/cross-products/read-008.svg)
 
 ## 用行列式计算
 
 当然，你希望能自己算面积。第 5 章的行列式登场。二维叉积 $\mathbf v\times\mathbf w$：把 $\mathbf v$ 坐标写矩阵第一列，$\mathbf w$ 坐标写第二列，算行列式。
 
+![原站插图](assets/cross-products/read-009.svg)
+
 因为列是 $\mathbf v,\mathbf w$ 的矩阵，对应把基向量 $\hat{\imath},\hat{\jmath}$ 送到 $\mathbf v,\mathbf w$ 的线性变换。
 
 行列式衡量变换如何改变面积；典型区域是坐在 $\hat{\imath},\hat{\jmath}$ 上的单位正方形。变换后，正方形变成我们关心的平行四边形。行列式一般衡量面积缩放倍数；由于正方形原面积 1，行列式就给出平行四边形面积。
 
+![原站插图](assets/cross-products/read-010.svg)
+
 更进一步，如果 $\mathbf w$ 从 $\mathbf v$ 顺时针转，说明变换翻转了定向；这正是行列式为负的含义。
 
+![原站插图](assets/cross-products/read-011.svg)
+
 因为定向翻转，行列式为负。
+
+![原站插图](assets/cross-products/read-012.svg)
 
 因为定向没翻转，行列式为正。
 
@@ -63,11 +87,17 @@ $$
 
 平行四边形面积是 5；因为 $\mathbf w$ 从 $\mathbf v$ 顺时针转，值为负，所以是 $-5$。
 
+![原站插图](assets/cross-products/read-013.svg)
+
+![原站插图](assets/cross-products/read-014.svg)
+
 建议在脑中玩一玩这个概念，建立叉积直觉。
 
 ## 性质
 
 例如，两个向量垂直或接近垂直时，叉积比方向很接近时大，因为平行四边形边垂直时面积更大。
+
+![原站插图](assets/cross-products/read-015.svg)
 
 $\mathbf v\times\mathbf w$ 在向量越垂直时越大，越同向时越小。
 
@@ -77,17 +107,27 @@ $$
 (3\mathbf v)\times\mathbf w=3(\mathbf v\times\mathbf w)
 $$
 
+![原站插图](assets/cross-products/read-016.svg)
+
 ## 标准三维视角
 
 虽然刚才做的都是合理数学操作，但严格说，那不是真正的叉积。真正的叉积把两个三维向量组合成一个新的三维向量。
 
 仍考虑两个向量定义的平行四边形，面积仍很重要。图中向量面积为 9。
 
+![原站插图](assets/cross-products/read-017.svg)
+
 三维叉积不返回数，而返回向量。新向量长度等于平行四边形面积（本例 9），方向垂直于该平行四边形。
+
+![原站插图](assets/cross-products/read-018.svg)
 
 但朝哪边？垂直于给定平面、长度为 9 的向量有两个。这时用右手定则：右手食指指向 $\mathbf v$，中指指向 $\mathbf w$，竖起拇指，拇指方向就是叉积方向。
 
+![原站插图](assets/cross-products/read-019.svg)
+
 例如，$\mathbf v$ 是 $z$ 方向长度 2 的向量，$\mathbf w$ 是 $y$ 方向长度 2 的向量。它们垂直，平行四边形其实是正方形，面积 4。用右手定则，叉积指向负 $x$ 方向，所以是 $-4\hat{\imath}$。
+
+![原站插图](assets/cross-products/read-020.svg)
 
 ## 计算
 
@@ -106,7 +146,11 @@ $$
 
 荒谬之处很明显：把向量放进矩阵元素是什么意思？学生常被告知这是记号技巧；把 $\hat{\imath},\hat{\jmath},\hat{k}$ 当成数做完全部计算，得到这些基向量的某个线性组合；这个组合定义的向量，就是唯一垂直于 $\mathbf v,\mathbf w$、长度等于平行四边形面积、方向符合右手定则的向量。
 
+![原站插图](assets/cross-products/read-021.svg)
+
 当然，某种意义上是记号技巧，但这样做有原因。行列式再次重要并非巧合，把基向量放进槽位也不是随机的。要理解来源，需要上一章的对偶性。这个概念有点重，所以放到下一章给好奇的读者。
+
+![原站插图](assets/cross-products/read-022.svg)
 
 可以说，它超出了线性代数的本质；想跳过下一章直接看克拉默法则也没问题。但愿意深入的人会发现，它真的很酷。
 
@@ -114,38 +158,13 @@ $$
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 22 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 因为定向翻转，行列式为负。
 - 因为定向没翻转，行列式为正。
 - $\mathbf v\times\mathbf w$ 在向量越垂直时越大，越同向时越小。
-![原站插图](assets/cross-products/read-001.svg)
-![原站插图](assets/cross-products/read-002.svg)
-![原站插图](assets/cross-products/read-003.svg)
-![原站插图](assets/cross-products/read-004.svg)
-![原站插图](assets/cross-products/read-005.svg)
-![原站插图](assets/cross-products/read-006.svg)
-![原站插图](assets/cross-products/read-007.svg)
-![原站插图](assets/cross-products/read-008.svg)
-![原站插图](assets/cross-products/read-009.svg)
-![原站插图](assets/cross-products/read-010.svg)
-![原站插图](assets/cross-products/read-011.svg)
-![原站插图](assets/cross-products/read-012.svg)
-![原站插图](assets/cross-products/read-013.svg)
-![原站插图](assets/cross-products/read-014.svg)
-![原站插图](assets/cross-products/read-015.svg)
-![原站插图](assets/cross-products/read-016.svg)
-![原站插图](assets/cross-products/read-017.svg)
-![原站插图](assets/cross-products/read-018.svg)
-![原站插图](assets/cross-products/read-019.svg)
-![原站插图](assets/cross-products/read-020.svg)
-![原站插图](assets/cross-products/read-021.svg)
-![原站插图](assets/cross-products/read-022.svg)
 
 ---
 
 来源：[Cross products](https://www.3blue1brown.com/lessons/cross-products) · 3Blue1Brown · 中文翻译。
+

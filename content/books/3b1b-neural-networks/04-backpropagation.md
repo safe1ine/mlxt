@@ -8,13 +8,19 @@
 
 经典例子：识别手写数字。网络有：
 
+![原站插图](assets/backpropagation/read-001.jpg)
+
 基本网络四层：输入层、输出层，中间两个隐藏层。
 
 也讨论过梯度下降：说网络“学习”，就是找使某代价函数最小的权重和偏置。
 
+![原站插图](assets/backpropagation/read-002.jpg)
+
 用梯度下降沿下坡走到代价函数局部最小值。
 
 单个训练例子的代价：取网络输出和期望输出，把每个分量的差的平方加起来。
+
+![原站插图](assets/backpropagation/read-003.jpg)
 
 单例代价是实际输出与期望输出之差的平方和。
 
@@ -32,6 +38,8 @@
 
 例如，按下面过程算负梯度，某条边权重对应分量是 3.2，另一条是 0.1：
 
+![原站插图](assets/backpropagation/read-004.jpg)
+
 假设一个权重对应的梯度分量是另一个的 32 倍。
 
 读法是：代价函数对第一个权重敏感 32 倍。稍微摇动它，代价变化是摇动第二个权重的 32 倍。
@@ -39,6 +47,8 @@
 ## 反向传播的直觉
 
 我初学反向传播时，最困惑的是记号和下标追逐。
+
+![原站插图](assets/backpropagation/read-005.jpg)
 
 这里记号很多，都什么意思！？
 
@@ -48,6 +58,8 @@
 
 现在专注单个例子，这张 2：
 
+![原站插图](assets/backpropagation/read-006.jpg)
+
 怎样调整权重和偏置，提升网络在这张图上的表现？
 
 这个训练例子对权重/偏置调整有什么影响？
@@ -56,17 +68,25 @@
 
 但记住，只能控制权重和偏置。所以必须微调它们来改善输出。
 
+![原站插图](assets/backpropagation/read-007.jpg)
+
 输出层激活值很糟，需要调权重/偏置修正。
 
 虽然不能直接改激活值，但记录希望输出层发生什么调整很有帮助。
 
 既然要把这张图分类为 2，希望数字 2 神经元的值上调，其他都下调：
 
+![原站插图](assets/backpropagation/read-008.jpg)
+
 而且微调幅度应与每个输出值离目标多远成正比。差得远的需要大微调，接近正确的只需小调整。
 
 再放大，关注希望增加激活值的那个神经元：
 
+![原站插图](assets/backpropagation/read-009.jpg)
+
 它的激活值（这里 0.2）是上一层所有激活值的加权和加偏置，再送入 sigmoid 或 ReLU。
+
+![原站插图](assets/backpropagation/read-010.jpg)
 
 所以有三条途径可合作提高激活值：
 
@@ -78,6 +98,8 @@
 
 权重该怎样调？注意，权重乘的是激活值，所以影响力不同：
 
+![原站插图](assets/backpropagation/read-011.jpg)
+
 改变与大激活值相连的权重，效果比改变与小激活值相连的权重大。
 
 与上一层最亮神经元相连的权重影响最大，因为它们乘的是更大的激活值。所以增大这类权重，对代价影响大于增大与暗神经元相连的权重。（再次，仅就这个训练例子而言。）
@@ -88,9 +110,13 @@
 
 为了最大收益，按对应激活值大小成比例调整权重。
 
+![原站插图](assets/backpropagation/read-012.jpg)
+
 顺便说，这至少有点让人想起神经科学中的 Hebb 理论：生物神经网络如何学习，常概括为“一起激发的神经元连在一起”。这里，权重最大增加、连接最强化的，发生在最活跃神经元与希望变得更活跃的神经元之间。
 
 某种意义上，看到 2 时激发的神经元，与想到 2 时激发的神经元，连接更强。
+
+![原站插图](assets/backpropagation/read-013.jpg)
 
 应同时激活的神经元之间连接被强化。
 
@@ -102,17 +128,25 @@
 
 和改权重类似，按对应权重大小成比例改变，收益最大：
 
+![原站插图](assets/backpropagation/read-014.jpg)
+
 就像按激活值比例改权重，按权重比例增加激活值收益最大。
 
 当然，不能直接影响这些激活值，只能控制权重和偏置。但和上一层一样，记录期望变化有帮助。
+
+![原站插图](assets/backpropagation/read-015.jpg)
 
 不能直接影响上一层激活值，但能改变决定它们的权重和偏置！
 
 记住，这只是数字 2 输出神经元想要的。我们还希望最后一层其他神经元变得不活跃；每个其他输出神经元对倒数第二层都有自己的影响。
 
+![原站插图](assets/backpropagation/read-016.jpg)
+
 还想调整其他输出神经元，所以会对上一层激活值提出许多竞争性要求。
 
 这个数字 2 神经元的愿望，与另外九个神经元的愿望相加。每个都对倒数第二层提出微调建议，按对应权重及各自需要改变的程度成比例。
+
+![原站插图](assets/backpropagation/read-017.jpg)
 
 不可能完美满足第二层所有竞争性激活愿望。最好把所有期望微调加起来，得到总体期望变化。
 
@@ -122,15 +156,21 @@
 
 刚才只记录单个训练例子希望怎样微调众多权重和偏置。
 
+![原站插图](assets/backpropagation/read-018.jpg)
+
 到目前为止，只确定了能改善数字 2 结果的微调。还要考虑其他数字！
 
 如果只听这张 2 的，网络最终会被激励把所有图像都分类成 2。
 
 放大看：对每个其他训练例子也走同样反向传播，记录它们各自希望怎样改权重和偏置，再平均所有期望变化。
 
+![原站插图](assets/backpropagation/read-019.jpg)
+
 每个训练例子都有自己的权重/偏置调整愿望及相对强度。平均所有训练例子的愿望，就得到单次梯度下降步中某权重/偏置应如何改变的最终结果。
 
 这些平均微调的集合，粗略说，就是代价函数的负梯度！或至少与它成正比。
+
+![原站插图](assets/backpropagation/read-020.jpg)
 
 所有反向传播的结果：找到了（与负梯度成正比的）东西！
 
@@ -142,9 +182,13 @@
 
 随机打乱训练数据，分成许多小批量，比如每批 100 个例子。
 
+![原站插图](assets/backpropagation/read-021.jpg)
+
 然后按每个小批量计算梯度下降步，而不是全部训练集。这不是真正的代价函数梯度（它依赖全部数据），所以不是最有效的下坡步。但每批给出相当好的近似；若有 100 批，每步只花总时间的 1/100。100 步后，每个训练数据都有机会影响最终结果。
 
 用这些小批量近似梯度，梯度下降更像一个醉汉跌跌撞撞、快速下坡，而不是一个精算者缓慢、深思熟虑地下坡。
+
+![原站插图](assets/backpropagation/read-022.jpg)
 
 使用小批量意味着下坡步不很精确，但快得多。
 
@@ -154,19 +198,19 @@
 
 至此，实现反向传播的每一行代码，都对应你已见过的东西，至少是非正式描述。但有时知道数学在做什么只是一半；把那东西表示出来才是混乱之处。
 
+![原站插图](assets/backpropagation/read-023.jpg)
+
 你现在已看到构建简单神经网络的所有代码背后的直觉（比如 Nielsen 书中的代码）。
 
 想深入的人，下一课用底层微积分重讲这些思想；希望你在其他资源中再遇到时更熟悉。
+
+![原站插图](assets/backpropagation/read-024.jpg)
 
 ## 致谢
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 24 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 基本网络四层：输入层、输出层，中间两个隐藏层。
 - 用梯度下降沿下坡走到代价函数局部最小值。
@@ -187,31 +231,8 @@
 - 所有反向传播的结果：找到了（与负梯度成正比的）东西！
 - 使用小批量意味着下坡步不很精确，但快得多。
 - 你现在已看到构建简单神经网络的所有代码背后的直觉（比如 Nielsen 书中的代码）。
-![原站插图](assets/backpropagation/read-001.jpg)
-![原站插图](assets/backpropagation/read-002.jpg)
-![原站插图](assets/backpropagation/read-003.jpg)
-![原站插图](assets/backpropagation/read-004.jpg)
-![原站插图](assets/backpropagation/read-005.jpg)
-![原站插图](assets/backpropagation/read-006.jpg)
-![原站插图](assets/backpropagation/read-007.jpg)
-![原站插图](assets/backpropagation/read-008.jpg)
-![原站插图](assets/backpropagation/read-009.jpg)
-![原站插图](assets/backpropagation/read-010.jpg)
-![原站插图](assets/backpropagation/read-011.jpg)
-![原站插图](assets/backpropagation/read-012.jpg)
-![原站插图](assets/backpropagation/read-013.jpg)
-![原站插图](assets/backpropagation/read-014.jpg)
-![原站插图](assets/backpropagation/read-015.jpg)
-![原站插图](assets/backpropagation/read-016.jpg)
-![原站插图](assets/backpropagation/read-017.jpg)
-![原站插图](assets/backpropagation/read-018.jpg)
-![原站插图](assets/backpropagation/read-019.jpg)
-![原站插图](assets/backpropagation/read-020.jpg)
-![原站插图](assets/backpropagation/read-021.jpg)
-![原站插图](assets/backpropagation/read-022.jpg)
-![原站插图](assets/backpropagation/read-023.jpg)
-![原站插图](assets/backpropagation/read-024.jpg)
 
 ---
 
 来源：[Backpropagation, intuitively](https://www.3blue1brown.com/lessons/backpropagation) · 3Blue1Brown · 中文翻译。
+

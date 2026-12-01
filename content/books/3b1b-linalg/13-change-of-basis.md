@@ -14,13 +14,19 @@ $$
 
 意思是从尾巴到尖端，向右 3 个单位，向上 2 个单位。
 
+![原站插图](assets/change-of-basis/read-001.svg)
+
 更线性代数的描述：把每个数看成一个标量，一个拉伸/压缩向量的东西。第一个坐标缩放 $\hat{\imath}$（向右、长度 1），第二个缩放 $\hat{\jmath}$（向上、长度 1）。坐标描述的是这两个缩放向量的尖端接尾巴之和。
+
+![原站插图](assets/change-of-basis/read-002.svg)
 
 可以把这两个特殊向量看成坐标系所有隐含假设的封装：第一个数表示向右、第二个表示向上、一个单位距离有多远；这些都绑定在“以 $\hat{\imath},\hat{\jmath}$ 作为标量所缩放的向量”这一选择上。把向量翻译成数对的具体方式叫“坐标系”，$\hat{\imath},\hat{\jmath}$ 叫标准坐标系的“基”向量。
 
 ## 另一套系统
 
 这里想讨论使用不同基向量。比如朋友 Jennifer 用另一组基，叫 $\mathbf b_1,\mathbf b_2$。她的第一基向量 $\mathbf b_1$ 向右上，第二基向量 $\mathbf b_2$ 向左上。
+
+![原站插图](assets/change-of-basis/read-003.svg)
 
 再看之前的向量，用我们的 $\hat{\imath},\hat{\jmath}$ 描述坐标是：
 
@@ -36,9 +42,17 @@ $$
 
 意思是：用她的基得到这个向量的方式是，把 $\mathbf b_1$ 缩放 $5/3$，把 $\mathbf b_2$ 缩放 $1/3$，再相加。
 
+![原站插图](assets/change-of-basis/read-004.svg)
+
+![原站插图](assets/change-of-basis/read-005.svg)
+
 稍后展示怎样算出这两个数。一般地，Jennifer 用坐标描述向量时，把第一坐标看成缩放 $\mathbf b_1$，第二坐标缩放 $\mathbf b_2$，再相加。
 
+![原站插图](assets/change-of-basis/read-006.svg)
+
 她得到的结果，通常和我们认为具有同样坐标的向量完全不同。
+
+![原站插图](assets/change-of-basis/read-007.svg)
 
 更精确地说，她的第一基向量 $\mathbf b_1$，用我们的坐标描述是：
 
@@ -62,13 +76,21 @@ $$
 
 它们定义了在她世界里 $\begin{bmatrix}1\\0\end{bmatrix}$ 和 $\begin{bmatrix}0\\1\end{bmatrix}$ 的含义。
 
+![原站插图](assets/change-of-basis/read-008.svg)
+
+![原站插图](assets/change-of-basis/read-009.svg)
+
 所以实际上我们在说不同语言。大家看的是同一批空间向量，但 Jennifer 用不同的词和数描述它们。
 
 ## 网格
 
 说明表示方式：画二维空间时，通常用方形网格。但网格只是构造物，是可视化坐标系的方式，取决于基向量选择。空间本身没有内在网格。
 
+![原站插图](assets/change-of-basis/read-010.svg)
+
 Jennifer 可能画自己的网格；那同样是虚构构造，只是帮助跟随她的坐标含义。
+
+![原站插图](assets/change-of-basis/read-011.svg)
 
 她的原点与我们的重合，因为大家都同意：
 
@@ -77,6 +99,8 @@ $$
 $$
 
 应表示什么：任何向量乘 0 得到的东西。
+
+![原站插图](assets/change-of-basis/read-012.svg)
 
 她坐标轴的方向、网格线间距会不同，取决于基向量选择。
 
@@ -89,6 +113,10 @@ $$
 $$
 
 它在我们系统中坐标是什么？怎样从她的语言翻译成我们的？
+
+![原站插图](assets/change-of-basis/read-013.svg)
+
+![原站插图](assets/change-of-basis/read-014.svg)
 
 她的坐标说的是：这个向量是 $-1\mathbf b_1+2\mathbf b_2$。从我们视角，$\mathbf b_1$ 坐标：
 
@@ -124,11 +152,17 @@ $$
 
 这个过程——用坐标分别缩放她的基向量再相加——可能很熟悉：就是矩阵—向量乘法，矩阵的列是 Jennifer 的基向量。
 
+![原站插图](assets/change-of-basis/read-015.svg)
+
 ### 这是一种变换
 
 一旦把矩阵—向量乘法理解成施加线性变换（第 3 章），就有很直观的看法。
 
 列是 Jennifer 基向量的矩阵，可以看成把我们的基向量 $\hat{\imath},\hat{\jmath}$（我们说 $\begin{bmatrix}1\\0\end{bmatrix},\begin{bmatrix}0\\1\end{bmatrix}$ 时想的东西）送到 Jennifer 的基向量（她说这些坐标时想的东西）的变换。
+
+![原站插图](assets/change-of-basis/read-016.svg)
+
+![原站插图](assets/change-of-basis/read-017.svg)
 
 例如，走一遍“取我们坐标中的：
 
@@ -140,9 +174,15 @@ $$
 
 线性变换的关键性质：结果向量是同样的线性组合，只是用新基向量：$-1$ 乘 $\hat{\imath}$ 的落点，加 2 乘 $\hat{\jmath}$ 的落点。
 
+![原站插图](assets/change-of-basis/read-018.svg)
+
 这个矩阵把我们“对 Jennifer 意思的误解”变成她真正指的向量。
 
 这可能感觉反了：几何上，矩阵把我们的网格变成 Jennifer 的网格；数值上，却把她语言描述的向量翻译成我们的语言。
+
+![原站插图](assets/change-of-basis/read-019.svg)
+
+![原站插图](assets/change-of-basis/read-020.svg)
 
 记法：它拿我们对她意思的误解（用我们系统同样坐标得到的向量），变换成她真正指的向量，只不过用我们的坐标系表达。
 
@@ -161,6 +201,12 @@ $$
 $$
 
 先取把她语言翻译成我们语言的基变换矩阵，再取逆。逆变换就是把第一个变换倒放。
+
+![原站插图](assets/change-of-basis/read-021.svg)
+
+![原站插图](assets/change-of-basis/read-022.svg)
+
+![原站插图](assets/change-of-basis/read-023.svg)
 
 这里，列是 Jennifer 基向量的基变换矩阵，其逆的列是：
 
@@ -190,11 +236,17 @@ $$
 
 的逆可以通过交换一条对角线、给另一条取负、再除以行列式得到。
 
+![原站插图](assets/change-of-basis/read-024.svg)
+
 ## 翻译变换
 
 简言之，这就是向量描述在坐标系之间来回翻译：列是 Jennifer 基向量（用我们坐标写出）的矩阵，把她语言中的向量翻译成我们语言中的向量。
 
+![原站插图](assets/change-of-basis/read-025.svg)
+
 它的逆做相反方向：把我们语言翻译成她的语言。
+
+![原站插图](assets/change-of-basis/read-026.svg)
 
 但向量不是唯一用坐标描述的东西。下一部分需要你熟悉用矩阵表示变换，以及矩阵乘法对应复合变换。不确定就回去看第 3、4 章。
 
@@ -220,15 +272,25 @@ $$
 
 这个表示与基选择高度绑定：我们跟踪的是 $\hat{\imath},\hat{\jmath}$，而且用我们自己的坐标系记录落点。Jennifer 会怎样描述“空间逆时针旋转 90 度”？
 
+![原站插图](assets/change-of-basis/read-027.svg)
+
+![原站插图](assets/change-of-basis/read-028.svg)
+
 你可能想把旋转矩阵的列直接翻译成她的语言；但这不完全对。那些列表示我们的基向量去了哪，而 Jennifer 要的矩阵应表示她的基向量落到哪，并且用她的语言描述落点。
 
 ### 过程
 
 常见的思考方式：从任意一个用 Jennifer 语言写的向量开始。不要直接在她的语言里跟踪它，而先用基变换矩阵（列是她的基向量在我们语言中的表示）翻译成我们的语言。
 
+![原站插图](assets/change-of-basis/read-029.svg)
+
 然后左乘变换矩阵；这告诉我们向量落在哪，但用我们的语言。
 
+![原站插图](assets/change-of-basis/read-030.svg)
+
 最后左乘逆基变换矩阵，把变换后的向量翻译回她的语言。
+
+![原站插图](assets/change-of-basis/read-031.svg)
 
 既然对任何她的语言向量都能这样做，那么“基变换矩阵 → 变换矩阵 → 逆基变换矩阵”这三个矩阵的复合，就是 Jennifer 语言中的变换矩阵。它接收她的向量，吐出她语言中的变换结果。
 
@@ -250,6 +312,8 @@ $$
 
 所以 Jennifer 用这个矩阵乘她系统中向量坐标，就得到她向量旋转 90 度后的结果，仍用她的坐标系表达。
 
+![原站插图](assets/change-of-basis/read-032.svg)
+
 一般地，看到：
 
 $$
@@ -264,47 +328,12 @@ $$
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 32 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 我们怎样看 $\begin{bmatrix}-1\\2\end{bmatrix}$。
 - Jennifer 怎样看 $\begin{bmatrix}-1\\2\end{bmatrix}$。
-![原站插图](assets/change-of-basis/read-001.svg)
-![原站插图](assets/change-of-basis/read-002.svg)
-![原站插图](assets/change-of-basis/read-003.svg)
-![原站插图](assets/change-of-basis/read-004.svg)
-![原站插图](assets/change-of-basis/read-005.svg)
-![原站插图](assets/change-of-basis/read-006.svg)
-![原站插图](assets/change-of-basis/read-007.svg)
-![原站插图](assets/change-of-basis/read-008.svg)
-![原站插图](assets/change-of-basis/read-009.svg)
-![原站插图](assets/change-of-basis/read-010.svg)
-![原站插图](assets/change-of-basis/read-011.svg)
-![原站插图](assets/change-of-basis/read-012.svg)
-![原站插图](assets/change-of-basis/read-013.svg)
-![原站插图](assets/change-of-basis/read-014.svg)
-![原站插图](assets/change-of-basis/read-015.svg)
-![原站插图](assets/change-of-basis/read-016.svg)
-![原站插图](assets/change-of-basis/read-017.svg)
-![原站插图](assets/change-of-basis/read-018.svg)
-![原站插图](assets/change-of-basis/read-019.svg)
-![原站插图](assets/change-of-basis/read-020.svg)
-![原站插图](assets/change-of-basis/read-021.svg)
-![原站插图](assets/change-of-basis/read-022.svg)
-![原站插图](assets/change-of-basis/read-023.svg)
-![原站插图](assets/change-of-basis/read-024.svg)
-![原站插图](assets/change-of-basis/read-025.svg)
-![原站插图](assets/change-of-basis/read-026.svg)
-![原站插图](assets/change-of-basis/read-027.svg)
-![原站插图](assets/change-of-basis/read-028.svg)
-![原站插图](assets/change-of-basis/read-029.svg)
-![原站插图](assets/change-of-basis/read-030.svg)
-![原站插图](assets/change-of-basis/read-031.svg)
-![原站插图](assets/change-of-basis/read-032.svg)
 
 ---
 
 来源：[Change of basis](https://www.3blue1brown.com/lessons/change-of-basis) · 3Blue1Brown · 中文翻译。
+

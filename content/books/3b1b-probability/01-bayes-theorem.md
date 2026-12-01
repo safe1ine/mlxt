@@ -4,6 +4,8 @@
 
 目标是让你理解概率论中最重要的公式之一：贝叶斯定理。
 
+![原站插图](assets/bayes-theorem/read-001.jpg)
+
 这个公式是科学发现的核心工具，也是机器学习和人工智能的基础；它甚至被用于寻宝。20 世纪 80 年代，Tommy Thompson 带领的小团队用贝叶斯搜索策略，找到了一艘沉没一个半世纪的船，船上载有按今天价值约 7 亿美元的黄金。
 
 理解公式有不同层次：可以背下来，可以知道每个符号的含义，也可以真正理解它为什么成立。本课按相反顺序展开：先讲一个故事，再拆公式，最后给出面积图。
@@ -22,6 +24,8 @@ Kahneman 和 Tversky 发现，看到“温顺、整洁”的描述后，大多�
 
 论文指出，在美国，农民与图书管理员的比例大约是 20:1。
 
+![原站插图](assets/bayes-theorem/read-002.jpg)
+
 农民远多于图书管理员。
 
 这个巨大的比例会大大提高 Steve 是农民的概率，即使他的描述听起来更像图书管理员。
@@ -36,7 +40,11 @@ Kahneman 和 Tversky 发现，看到“温顺、整洁”的描述后，大多�
 
 先想象一个有代表性的样本：200 个农民和 10 个图书管理员。
 
+![原站插图](assets/bayes-theorem/read-003.jpg)
+
 听到“温顺、整洁”的描述后，假设你的直觉是：40% 的图书管理员符合，10% 的农民符合。
+
+![原站插图](assets/bayes-theorem/read-004.jpg)
 
 大约 40% 的图书管理员符合描述，但只有 10% 的农民符合。可农民仍然更多！
 
@@ -48,11 +56,19 @@ $$
 
 即使你认为图书管理员符合描述的可能性是农民的 4 倍，也不足以抵消农民数量更多这一事实。关键结论是：新证据不应在真空中完全决定你的信念，而应更新先前的信念。
 
+![原站插图](assets/bayes-theorem/read-005.jpg)
+
+![原站插图](assets/bayes-theorem/read-006.jpg)
+
 在读到 Steve 的描述之前，他是农民而不是图书管理员的概率约为 20:1。描述应该更新这个信念，但不能完全替换它。
 
 如果这种“新证据限制可能性空间”的推理对你有意义，那么你已经理解了贝叶斯定理的核心。
 
+![原站插图](assets/bayes-theorem/read-007.jpg)
+
 你估计的具体数字可能不同，重要的是如何把数字组合起来，用证据更新信念。贝叶斯定理就是用数学描述这个更新过程。
+
+![原站插图](assets/bayes-theorem/read-008.jpg)
 
 贝叶斯定理的核心，就是下面这个分数。
 
@@ -62,7 +78,11 @@ $$
 
 贝叶斯定理适用于这样的情境：你有一个假设（Steve 是图书管理员），看到一些证据（Steve 是“温顺、整洁的人”），想知道在证据为真的条件下假设成立的概率。
 
+![原站插图](assets/bayes-theorem/read-009.jpg)
+
 标准记号中的竖线表示“在……条件下”。也就是说，我们只把视线限制在证据成立的可能性上。
+
+![原站插图](assets/bayes-theorem/read-010.jpg)
 
 第一个相关数字，是在考虑新证据之前假设成立的概率。在例子里是：
 
@@ -71,6 +91,8 @@ $$
 $$
 
 它来自总体中农民与图书管理员的比例。这个量叫“先验”。
+
+![原站插图](assets/bayes-theorem/read-011.jpg)
 
 然后要考虑图书管理员中符合描述的比例。
 
@@ -82,7 +104,11 @@ $$
 
 竖线仍然表示“只在假设成立的那部分可能性中考虑”。
 
+![原站插图](assets/bayes-theorem/read-012.jpg)
+
 在贝叶斯定理中，这个量叫“似然”。
+
+![原站插图](assets/bayes-theorem/read-013.jpg)
 
 类似地，还需要知道在假设不成立的那部分里，证据出现的比例：
 
@@ -91,6 +117,8 @@ P(E\mid \neg H)
 $$
 
 最后计算这个量：假设为假时看到证据的概率。
+
+![原站插图](assets/bayes-theorem/read-014.jpg)
 
 回想最终答案：
 
@@ -102,7 +130,11 @@ $$
 
 这个 4 从哪来？总人数乘以“是图书管理员”的先验概率，得到 10 个图书管理员，再乘以其中符合证据的比例。
 
+![原站插图](assets/bayes-theorem/read-015.jpg)
+
 这个数也出现在分母里；分母还要加上另一个数 20。它来自总人数乘以“不是图书管理员”的比例，再乘以其中符合证据的比例。
+
+![原站插图](assets/bayes-theorem/read-016.jpg)
 
 把这些数放进贝叶斯分数：
 
@@ -112,9 +144,15 @@ $$
 
 例子中的总人数 210 被约掉；它本来只是我们为了说明而任意选的。约掉后，就得到纯概率的抽象形式。
 
+![原站插图](assets/bayes-theorem/read-017.jpg)
+
 这就是贝叶斯定理。
 
+![原站插图](assets/bayes-theorem/read-018.jpg)
+
 分母常简写为 $P(E)$，即看到证据的总概率。实际计算时，通常要把它拆成“假设为真”和“假设为假”两种情况。
+
+![原站插图](assets/bayes-theorem/read-019.jpg)
 
 最后一个术语：这个结果叫“后验”，也就是看到证据之后对假设的信念。
 
@@ -130,15 +168,25 @@ $$
 
 无论你最后怎么写公式，我建议不要死记，而是需要时画出这张图。
 
+![原站插图](assets/bayes-theorem/read-020.jpg)
+
 这是“代表性样本”思路的提炼版：用面积代替人数，更灵活，也更容易随手画。不要想某个具体人数（比如 210），而要把所有可能性的空间想成一个 $1\times1$ 的正方形。任何事件占据其中一个子集，概率就是这个子集的面积。
 
+![原站插图](assets/bayes-theorem/read-021.jpg)
+
 例如，把假设想成正方形左边的一部分，宽度为 $P(H)$。
+
+![原站插图](assets/bayes-theorem/read-022.jpg)
 
 我知道这有点重复，但值得强调：看到证据后，可能性空间会被限制；关键是，这种限制在假设成立和不成立两边未必均匀。所以，假设的新概率，就是它在受限子空间中所占的比例。
 
 如果你认为农民和图书管理员符合证据的可能性一样，那么比例不变——无关证据不应改变信念。
 
+![原站插图](assets/bayes-theorem/read-023.jpg)
+
 但当两个似然差别很大时，信念会大幅改变。
+
+![原站插图](assets/bayes-theorem/read-024.jpg)
 
 ## 退一步
 
@@ -148,23 +196,37 @@ Kahneman 和 Tversky 还有一个类似结果。他们给受试者看一位虚�
 
 Linda 31 岁，单身，直言不讳，非常聪明。她大学主修哲学。学生时代，她深度关注歧视和社会公正问题，还参加过反核示威。
 
+![原站插图](assets/bayes-theorem/read-025.jpg)
+
 “积极参与女权运动的银行出纳员”是“所有银行出纳员”的子集。
 
 有趣的是，换一种问法，就能把错误率从 85% 降到 0%：不要问“哪个更可能”，而告诉受试者有 100 个人符合描述，问其中有多少是银行出纳员，有多少是积极参与女权运动的银行出纳员。
+
+![原站插图](assets/bayes-theorem/read-026.jpg)
 
 换成这种格式，没人犯错；每个人都会给第一个选项更高的人数。
 
 “100 人里有 40 个”比“40%”甚至“0.4”更能启动直觉。
 
+![原站插图](assets/bayes-theorem/read-027.jpg)
+
 不过，代表性样本不容易处理连续概率，所以面积是很好的替代：不仅连续，而且思考问题时更容易画。
+
+![原站插图](assets/bayes-theorem/read-028.jpg)
 
 用面积表示概率，通常比想象抽样更好。
 
 人们常把概率想成“研究不确定性”。虽然科学应用确实如此，但概率的数学本质其实是“比例”的数学；这时几何特别有用。
 
+![原站插图](assets/bayes-theorem/read-029.jpg)
+
 如果把贝叶斯定理看成关于比例的陈述——人数比例、面积比例都行——消化之后，它其实很明显：两边都在说，先看所有证据为真的情况，再看其中假设也为真的比例。就是这样。
 
+![原站插图](assets/bayes-theorem/read-030.jpg)
+
 值得注意的是，这样一个关于比例的简单事实，对科学、AI 和任何需要量化信念的场合都极其重要。
+
+![原站插图](assets/bayes-theorem/read-031.jpg)
 
 下一课会用更多例子展示这一点。
 
@@ -176,6 +238,8 @@ Linda 31 岁，单身，直言不讳，非常聪明。她大学主修哲学。�
 
 但就理解数学而言，任何值得争论的问题都可以放进这张图：语境问题改变先验，性格和刻板印象问题改变似然。
 
+![原站插图](assets/bayes-theorem/read-032.jpg)
+
 即使输入值改变，贝叶斯定理图仍然是计算概率的有用工具。
 
 无论你是否接受这个实验，核心观点值得记住：证据不应决定信念，而应更新信念。
@@ -186,11 +250,7 @@ Linda 31 岁，单身，直言不讳，非常聪明。她大学主修哲学。�
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 32 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - “积极参与女权运动的银行出纳员”是“所有银行出纳员”的子集。
 - 这就是你，很快……
@@ -202,40 +262,7 @@ Linda 31 岁，单身，直言不讳，非常聪明。她大学主修哲学。�
 - 用面积表示概率，通常比想象抽样更好。
 - 即使输入值改变，贝叶斯定理图仍然有用。
 
-
-![原站插图](assets/bayes-theorem/read-001.jpg)
-![原站插图](assets/bayes-theorem/read-002.jpg)
-![原站插图](assets/bayes-theorem/read-003.jpg)
-![原站插图](assets/bayes-theorem/read-004.jpg)
-![原站插图](assets/bayes-theorem/read-005.jpg)
-![原站插图](assets/bayes-theorem/read-006.jpg)
-![原站插图](assets/bayes-theorem/read-007.jpg)
-![原站插图](assets/bayes-theorem/read-008.jpg)
-![原站插图](assets/bayes-theorem/read-009.jpg)
-![原站插图](assets/bayes-theorem/read-010.jpg)
-![原站插图](assets/bayes-theorem/read-011.jpg)
-![原站插图](assets/bayes-theorem/read-012.jpg)
-![原站插图](assets/bayes-theorem/read-013.jpg)
-![原站插图](assets/bayes-theorem/read-014.jpg)
-![原站插图](assets/bayes-theorem/read-015.jpg)
-![原站插图](assets/bayes-theorem/read-016.jpg)
-![原站插图](assets/bayes-theorem/read-017.jpg)
-![原站插图](assets/bayes-theorem/read-018.jpg)
-![原站插图](assets/bayes-theorem/read-019.jpg)
-![原站插图](assets/bayes-theorem/read-020.jpg)
-![原站插图](assets/bayes-theorem/read-021.jpg)
-![原站插图](assets/bayes-theorem/read-022.jpg)
-![原站插图](assets/bayes-theorem/read-023.jpg)
-![原站插图](assets/bayes-theorem/read-024.jpg)
-![原站插图](assets/bayes-theorem/read-025.jpg)
-![原站插图](assets/bayes-theorem/read-026.jpg)
-![原站插图](assets/bayes-theorem/read-027.jpg)
-![原站插图](assets/bayes-theorem/read-028.jpg)
-![原站插图](assets/bayes-theorem/read-029.jpg)
-![原站插图](assets/bayes-theorem/read-030.jpg)
-![原站插图](assets/bayes-theorem/read-031.jpg)
-![原站插图](assets/bayes-theorem/read-032.jpg)
-
 ---
 
 来源：[A visual guide to Bayesian thinking](https://www.3blue1brown.com/lessons/bayes-theorem) · 3Blue1Brown · 中文翻译。
+

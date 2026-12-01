@@ -6,15 +6,23 @@
 
 理解函数 $e^t$ 的一种方式，是问它有什么性质。也许最重要的性质——从某些角度看是定义性质——是它等于自己的导数。再加上“输入 0 返回 1”，它是唯一具有这个性质的函数。
 
+![原站插图](assets/eulers-formula-dynamically/read-001.svg)
+
 可以用物理模型说明：把 $e^t$ 看成你在数轴上的位置随时间变化。条件 $e^0=1$ 表示从 1 出发；微分方程说的是，你的速度（位置的导数）永远等于你的位置。换句话说，离 0 越远，你移动得越快，而且速度向量始终严格等于位置向量。
 
 所以，即使还不知道怎么精确计算 $e^t$，这种“每个位置对应一个必须具有的速度”的能力，已经能画出很强的直觉图像：你会加速，而且加速度本身也在增加，整体感觉是迅速失控。
 
+![原站插图](assets/eulers-formula-dynamically/read-002.jpg)
+
 如果在指数上加一个常数，比如 $e^{2t}$，链式法则告诉我们，函数的导数是函数本身的 2 倍。
+
+![原站插图](assets/eulers-formula-dynamically/read-003.svg)
 
 于是，在数轴每一点，不是直接附上对应该数的向量，而是先把长度加倍，再附上。让位置始终等于 $e^{2t}$，等价于让速度始终是位置的 2 倍。这个 2 让失控式增长更加猛烈。
 
 如果常数是负数，比如 $-0.5$，那么速度向量永远是位置向量的 $-0.5$ 倍：把它旋转 180 度，再把长度缩一半。
+
+![原站插图](assets/eulers-formula-dynamically/read-004.svg)
 
 按照“速度始终等于翻转并缩小后的位置向量”移动，你会朝相反方向走，逐渐减速，指数衰减到 0。
 
@@ -24,15 +32,23 @@
 
 假设 $e^{it}$ 有意义，并假设推广到复数时导数仍按预期工作，那么位置 $e^{it}$ 的导数永远是 $i$ 乘自身。乘以 $i$ 的效果是把数旋转 90 度；正如你所料，只有离开数轴、进入复平面，事情才说得通。
 
+![原站插图](assets/eulers-formula-dynamically/read-005.jpg)
+
 ## 那么 $e^{it}$ 是什么意思？
 
 所以，即使还不知道怎么计算 $e^{it}$，你也知道：对任意时刻 $t$ 给出的位置，该时刻的速度都是位置旋转 90 度。
 
+![原站插图](assets/eulers-formula-dynamically/read-006.jpg)
+
 上图中每个从原点向外的蓝色箭头，都是 $e^{it}$ 的一个示例值，把它看成位置向量；箭头末端的绿色箭头，表示该位置对应的速度——位置逆时针旋转 90 度。
+
+![原站插图](assets/eulers-formula-dynamically/read-007.jpg)
 
 对所有可能位置画出速度，就得到向量场；通常为了不杂乱，会把向量缩短。
 
 在 $t=0$ 时，$e^{it}=1$。从该位置出发，只有一条轨迹能让速度始终等于它所经过的向量（位置旋转 90 度）：以每秒 1 个单位的速度沿单位圆运动。
+
+![原站插图](assets/eulers-formula-dynamically/read-008.jpg)
 
 所以经过 $\pi$ 秒，你沿圆走过距离 $\pi$；于是：
 
@@ -48,25 +64,15 @@ $$
 
 更一般地，$e^{it}$ 等于单位圆上、从 1 出发沿圆走过 $t$ 弧度得到的数。
 
+![原站插图](assets/eulers-formula-dynamically/read-009.jpg)
+
 不过，把虚数放在指数上，仍可能让人觉得“不道德”。你有理由质疑！对于非实数的 $x$，我们写的 $e^x$ 和“重复相乘”几乎没什么关系，它和数 $e$ 的关系更像偶然，而不是定义。想深入的话，下一课会讲更一般的指数，重点讲矩阵。
 
-## 原站插图
-
-以下 9 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 上图中每个从原点向外的蓝色箭头，都是 $e^{it}$ 的一个示例值，把它看成位置向量；箭头末端的绿色箭头，表示该位置对应的速度——位置逆时针旋转 90 度。
-![原站插图](assets/eulers-formula-dynamically/read-001.svg)
-![原站插图](assets/eulers-formula-dynamically/read-002.jpg)
-![原站插图](assets/eulers-formula-dynamically/read-003.svg)
-![原站插图](assets/eulers-formula-dynamically/read-004.svg)
-![原站插图](assets/eulers-formula-dynamically/read-005.jpg)
-![原站插图](assets/eulers-formula-dynamically/read-006.jpg)
-![原站插图](assets/eulers-formula-dynamically/read-007.jpg)
-![原站插图](assets/eulers-formula-dynamically/read-008.jpg)
-![原站插图](assets/eulers-formula-dynamically/read-009.jpg)
 
 ---
 
 来源：[Euler's formula with introductory group theory](https://www.3blue1brown.com/lessons/eulers-formula-dynamically) · 3Blue1Brown · 中文翻译。
+

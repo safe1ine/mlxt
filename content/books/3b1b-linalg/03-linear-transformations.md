@@ -12,9 +12,13 @@
 
 先拆词：“线性变换”。变换基本上是函数的花哨说法：接收输入，为每个输入吐出输出。在线性代数语境中，变换接收一个向量，吐出另一个向量。
 
+![原站插图](assets/linear-transformations/read-001.svg)
+
 既然变换和函数同义，为什么用“变换”？因为它暗示一种可视化输入—输出关系的方式。图像只适合一两个数输入、一个数输出的函数；理解向量函数，运动是很好的方式。
 
 如果变换把输入向量送到输出向量，就想象输入向量移动到输出向量。
+
+![原站插图](assets/linear-transformations/read-002.svg)
 
 要理解整个变换，就想象每个可能向量都移动到对应输出向量。
 
@@ -24,27 +28,49 @@
 
 用这种方式可视化二维输入、二维输出函数很漂亮，静态黑板往往难以传达。这里还有两个特别漂亮的例子。
 
+![原站插图](assets/linear-transformations/read-003.jpg)
+
+![原站插图](assets/linear-transformations/read-004.jpg)
+
 ## 什么让变换“线性”？
 
 任意变换可能很复杂；线性代数只研究一类更容易理解的变换，叫线性变换。视觉上，变换是“线性”的，需要两个性质：所有直线仍是直线，不能弯曲；原点保持不动。
 
+![原站插图](assets/linear-transformations/read-005.jpg)
+
 例如，这个不是线性变换，因为线弯了。
+
+![原站插图](assets/linear-transformations/read-006.jpg)
 
 这个也不是，因为原点移动了。
 
+![原站插图](assets/linear-transformations/read-007.jpg)
+
 这个保持原点，看起来也保持直线，但那只是因为我们只画了水平、垂直网格线。
+
+![原站插图](assets/linear-transformations/read-008.jpg)
 
 看它对一条斜线做什么，就会清楚它不是线性变换：它把斜线弄弯了。
 
+![原站插图](assets/linear-transformations/read-009.jpg)
+
 一般地，线性变换保持网格线平行且等距，但可能改变垂直网格线之间的角度。有些线性变换容易想，比如绕原点旋转。
+
+![原站插图](assets/linear-transformations/read-010.jpg)
+
+![原站插图](assets/linear-transformations/read-011.jpg)
 
 其他一些，后面会看到，用语言描述比较棘手。
 
 下图哪些变换是线性的？
 
+![原站插图](assets/linear-transformations/read-012.jpg)
+
 ## 矩阵
 
 怎样用数值完成这些变换？比如你在编程做教学动画，给电脑什么公式，使输入向量坐标后，它能告诉你向量落在哪里？
+
+![原站插图](assets/linear-transformations/read-013.svg)
 
 事实证明，只需记录两个基向量 $\hat{\imath}$ 和 $\hat{\jmath}$ 去了哪里，其余全都会跟上。
 
@@ -56,9 +82,17 @@ $$
 
 即 $-1\hat{\imath}+2\hat{\jmath}$。
 
+![原站插图](assets/linear-transformations/read-014.svg)
+
 播放某个变换，跟踪三个向量。网格线保持平行等距这一性质有一个重要推论：$\vec v$ 落点等于 $(-1)$ 乘 $\hat{\imath}$ 的落点，加 $2$ 乘 $\hat{\jmath}$ 的落点。
 
+![原站插图](assets/linear-transformations/read-015.svg)
+
+![原站插图](assets/linear-transformations/read-016.svg)
+
 换句话说，它原本是 $\hat{\imath},\hat{\jmath}$ 的某个线性组合，最后落在两个基向量落点的同一个线性组合上。
+
+![原站插图](assets/linear-transformations/read-017.svg)
 
 既然我们展示了完整变换，你本可以直接看到 $\vec v$ 落在：
 
@@ -94,9 +128,15 @@ $$
 
 也就是说，二维线性变换完全由四个数描述：$\hat{\imath}$ 落点的两个坐标，$\hat{\jmath}$ 落点的两个坐标。很酷吧？
 
+![原站插图](assets/linear-transformations/read-018.svg)
+
 通常把这四个数打包成 $2\times2$ 数字网格，叫“$2\times2$ 矩阵”；列可以解释为 $\hat{\imath},\hat{\jmath}$ 落点这两个特殊向量。
 
+![原站插图](assets/linear-transformations/read-019.svg)
+
 给定描述线性变换的 $2\times2$ 矩阵和具体向量，想知道变换把向量送到哪：取向量坐标，分别乘对应列，再把结果相加。这对应“缩放后的新基向量相加”。
+
+![原站插图](assets/linear-transformations/read-020.svg)
 
 推广到一般矩阵：
 
@@ -124,6 +164,8 @@ $$
 
 是第二个基向量的落点。
 
+![原站插图](assets/linear-transformations/read-021.svg)
+
 结果是：
 
 $$
@@ -135,7 +177,11 @@ $$
 
 把矩阵放在向量左边，像函数一样，就定义了“矩阵向量乘法”。然后可以让高中生无缘无故背这个公式。
 
+![原站插图](assets/linear-transformations/read-022.svg)
+
 但把列看成基向量的变换版本，把结果看成这些向量的适当线性组合，不是更有趣吗？
+
+![原站插图](assets/linear-transformations/read-023.svg)
 
 ## 例子
 
@@ -159,6 +205,8 @@ $$
 
 想知道任意向量逆时针转 90 度后怎样，用这个矩阵乘它的坐标。
 
+![原站插图](assets/linear-transformations/read-024.svg)
+
 ### 剪切
 
 一个有趣且专门命名的变换：“剪切”。
@@ -177,7 +225,11 @@ $$
 
 成为第二列。
 
+![原站插图](assets/linear-transformations/read-025.svg)
+
 剪切如何变换给定向量，仍然是用这个矩阵乘向量。
+
+![原站插图](assets/linear-transformations/read-026.svg)
 
 ## 从矩阵反推变换
 
@@ -215,6 +267,10 @@ $$
 
 实际上就是把它写成两个基向量的线性组合。
 
+![原站插图](assets/linear-transformations/read-027.svg)
+
+![原站插图](assets/linear-transformations/read-028.svg)
+
 分别看变换对 $-1\hat{\imath}$ 和 $2\hat{\jmath}$ 的作用。变换保持加法，意味着：
 
 $$
@@ -223,7 +279,11 @@ $$
 
 变换保持数乘，所以可以把线性组合改写成“变换后的基向量乘以输入向量坐标”。
 
+![原站插图](assets/linear-transformations/read-029.svg)
+
 这就是为什么知道两个基向量去哪，其他全都确定。其实，任何张成二维空间的其他向量对，知道它们去哪也能确定整个变换；但 $\hat{\imath},\hat{\jmath}$ 是标准基，所以矩阵用它们写。
+
+![原站插图](assets/linear-transformations/read-030.svg)
 
 用这些形式性质，为什么原点必须不动？
 
@@ -237,40 +297,7 @@ $$
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 30 张图按原站 Read 页顺序保留。
-![原站插图](assets/linear-transformations/read-001.svg)
-![原站插图](assets/linear-transformations/read-002.svg)
-![原站插图](assets/linear-transformations/read-003.jpg)
-![原站插图](assets/linear-transformations/read-004.jpg)
-![原站插图](assets/linear-transformations/read-005.jpg)
-![原站插图](assets/linear-transformations/read-006.jpg)
-![原站插图](assets/linear-transformations/read-007.jpg)
-![原站插图](assets/linear-transformations/read-008.jpg)
-![原站插图](assets/linear-transformations/read-009.jpg)
-![原站插图](assets/linear-transformations/read-010.jpg)
-![原站插图](assets/linear-transformations/read-011.jpg)
-![原站插图](assets/linear-transformations/read-012.jpg)
-![原站插图](assets/linear-transformations/read-013.svg)
-![原站插图](assets/linear-transformations/read-014.svg)
-![原站插图](assets/linear-transformations/read-015.svg)
-![原站插图](assets/linear-transformations/read-016.svg)
-![原站插图](assets/linear-transformations/read-017.svg)
-![原站插图](assets/linear-transformations/read-018.svg)
-![原站插图](assets/linear-transformations/read-019.svg)
-![原站插图](assets/linear-transformations/read-020.svg)
-![原站插图](assets/linear-transformations/read-021.svg)
-![原站插图](assets/linear-transformations/read-022.svg)
-![原站插图](assets/linear-transformations/read-023.svg)
-![原站插图](assets/linear-transformations/read-024.svg)
-![原站插图](assets/linear-transformations/read-025.svg)
-![原站插图](assets/linear-transformations/read-026.svg)
-![原站插图](assets/linear-transformations/read-027.svg)
-![原站插图](assets/linear-transformations/read-028.svg)
-![原站插图](assets/linear-transformations/read-029.svg)
-![原站插图](assets/linear-transformations/read-030.svg)
-
 ---
 
 来源：[Linear transformations and matrices](https://www.3blue1brown.com/lessons/linear-transformations) · 3Blue1Brown · 中文翻译。
+

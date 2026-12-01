@@ -10,9 +10,13 @@
 
 我作为学生第一次真正理解它，不是在微积分课，而是在物理课。我们研究钟摆势能，需要表示摆锤高于最低点多少，结果正比于 $1-\cos\theta$。
 
+![原站插图](assets/taylor-series/read-001.jpg)
+
 具体问题不重要；总之，这个余弦函数让问题变得别扭。但把 $\cos\theta$ 近似成 $1-\frac{\theta^2}{2}$ 后，一切都容易了。没见过这种近似的人，会觉得它凭空冒出来。
 
 把 $\cos\theta$ 和 $1-\frac{\theta^2}{2}$ 画在一起，在 0 附近的小角度确实很接近；但怎么会想到这个近似？怎么找到这个特定的二次式？
+
+![原站插图](assets/taylor-series/read-002.svg)
 
 泰勒级数主要研究：用多项式近似非多项式函数，在某个输入附近逼近。动机是多项式比其他函数好处理得多：容易计算、容易求导、容易积分……总之很友好。
 
@@ -26,29 +30,45 @@ $$
 
 的多项式中，选一个在 0 附近最像 $\cos x$ 的。
 
+![原站插图](assets/taylor-series/read-003.svg)
+
 首先，$\cos0=1$。如果近似要在 0 处有用，代入 0 也应等于 1。
 
 代入 0 只剩 $c_0$，所以令 $c_0=1$。
 
+![原站插图](assets/taylor-series/read-004.svg)
+
 这让我们可以自由选择 $c_1,c_2$，使近似尽可能好；但无论怎么选，0 处输出都固定为 1。
 
+![原站插图](assets/taylor-series/read-005.svg)
+
 $c_0$ 锁定后，不同 $c_1$ 的选择。
+
+![原站插图](assets/taylor-series/read-006.svg)
 
 还希望近似在 $x=0$ 处与 $\cos x$ 有相同切线斜率；否则随着 $x$ 离开 0，近似会比必要的更快偏离余弦图像。$\cos x$ 的导数是 $-\sin x$，在 0 处为 0，所以切线水平。
 
 这等价于让近似函数的导数尽可能接近原函数导数。
 
+![原站插图](assets/taylor-series/read-007.svg)
+
 令 $c_1=0$，近似就匹配了 $\cos x$ 在 0 处的切线斜率。
+
+![原站插图](assets/taylor-series/read-008.svg)
 
 这仍是刚才的近似！但应该相信过程有效：现在近似在 0 处的值和斜率都匹配 $\cos x$，只剩 $c_2$ 可调。
 
 $c_0,c_1$ 锁定后，不同 $c_2$ 的选择。
+
+![原站插图](assets/taylor-series/read-009.svg)
 
 可以利用余弦图像在 0 上方向下弯，即二阶导数为负。换句话说，虽然 0 处变化率为 0，但变化率本身在 0 附近正在减小。
 
 具体地，$\cos$ 的导数是 $-\sin$，二阶导数是 $-\cos$，所以 0 处二阶导数为 $-1$。
 
 正如希望一阶导数匹配，也要让二阶导数匹配，使两者以相同速率弯曲；多项式的斜率不应比必要的更快偏离余弦斜率。
+
+![原站插图](assets/taylor-series/read-010.svg)
 
 多项式在 0 处的二阶导数是 $2c_2$（事实上处处都是这个常数）。要匹配 $-1$，令 $2c_2=-1$，即 $c_2=-\frac12$。于是近似锁定为：
 
@@ -76,6 +96,8 @@ $$
 
 另一方面，$\cos x$ 的三阶导数是 $\sin x$，在 0 处为 0。要匹配三阶导数，$c_3=0$。
 
+![原站插图](assets/taylor-series/read-011.svg)
+
 也就是说，$1-\frac12x^2$ 不仅是 0 附近最好的二次近似，也是最好的三次近似。
 
 加入四阶项 $c_4x^4$ 才能真正改进。$\cos x$ 的四阶导数仍是 $\cos x$，在 0 处为 1。新多项式的四阶导数呢？
@@ -83,6 +105,8 @@ $$
 反复用幂法则，指数不断跳到前面，得到 $1\cdot2\cdot3\cdot4\cdot c_4=24c_4$。
 
 要匹配 0 处的四阶导数 1，令 $c_4=\frac1{24}$。
+
+![原站插图](assets/taylor-series/read-012.svg)
 
 于是：
 
@@ -98,9 +122,15 @@ $$
 
 所以不能简单让系数等于想要的导数值；要除以相应阶乘，抵消这个效应。例如 $\cos$ 的 $x^4$ 系数，是四阶导数 1 除以 $4!=24$。
 
+![原站插图](assets/taylor-series/read-013.svg)
+
 第二，加入 $c_4x^4$ 这类新项，不会破坏旧项应有的值。例如，即使加入更高阶项，多项式在 0 处的二阶导数仍等于 $2c_2$。
 
+![原站插图](assets/taylor-series/read-014.svg)
+
 因为代入 $x=0$，所有含 $x$ 的高阶项的二阶导数都会消失。其他阶导数同理；所以多项式在 0 处的每个导数值，只由一个系数控制。
+
+![原站插图](assets/taylor-series/read-015.svg)
 
 $c_0$ 控制 $P(0)$，$c_1$ 控制 $\frac{d}{dx}P(0)$，$c_2$ 控制 $\frac{d^2}{dx^2}P(0)$，依此类推。
 
@@ -108,29 +138,53 @@ $c_0$ 控制 $P(0)$，$c_1$ 控制 $\frac{d}{dx}P(0)$，$c_2$ 控制 $\frac{d^2}
 
 和 $\cos x$ 一样，$\sin x$ 在 0 处的值和导数也已知。用同样过程，求 $\sin x$ 的三次泰勒多项式。
 
+![原站插图](assets/taylor-series/read-016.svg)
+
 ## 在其他点附近近似
 
 如果要在 0 以外的输入附近近似，比如 $x=\pi$，就要把多项式写成 $(x-\pi)$ 的幂；更一般地，写成 $(x-a)$ 的幂。
 
+![原站插图](assets/taylor-series/read-017.svg)
+
 这会显得复杂，但目的是让代入 $x=\pi$ 时大量项消掉，使每个高阶导数值只由一个系数控制。
+
+![原站插图](assets/taylor-series/read-018.svg)
 
 先令近似等于函数在 $a=\pi$ 处的输出，解出 $c_0$。
 
+![原站插图](assets/taylor-series/read-019.svg)
+
 在新形式中，高阶项仍会消掉。得到在 $a=\pi$ 处的近似 $\cos x\approx-1$。
+
+![原站插图](assets/taylor-series/read-020.svg)
+
+![原站插图](assets/taylor-series/read-021.svg)
 
 解 $c_1$。注意对 $c_2(x-\pi)^2$ 用链式法则时，内层导数总是 1。
 
+![原站插图](assets/taylor-series/read-022.svg)
+
 这仍给出 $\cos x\approx-1$，不奇怪，因为 $x=\pi$ 处切线斜率为 0。
+
+![原站插图](assets/taylor-series/read-023.svg)
+
+![原站插图](assets/taylor-series/read-024.svg)
 
 解 $c_2$。多次用链式法则，每次都是乘 1。
 
+![原站插图](assets/taylor-series/read-025.svg)
+
 得到 $\cos x$ 在 $a=\pi$ 附近的近似。当然，可以继续求更好的近似。
+
+![原站插图](assets/taylor-series/read-026.svg)
 
 最后，从哲学层面看：我们取函数在单点的高阶导数信息，把它翻译成该点附近函数值的信息（至少是近似信息）。这是泰勒级数的核心：函数在一个点的微分信息，告诉你它整个邻域的情况。
 
 ## 无穷与收敛
 
 可以到此为止，泰勒多项式已经是极有用的近似工具。但像数学家一样，你会问：如果不停下来，把无穷多项加起来，是否说得通？
+
+![原站插图](assets/taylor-series/read-027.svg)
 
 数学中，无限和叫“级数”。有限项的近似叫“泰勒多项式”，把所有无穷项加起来叫“泰勒级数”。
 
@@ -152,9 +206,13 @@ $c_0$ 控制 $P(0)$，$c_1$ 控制 $\frac{d}{dx}P(0)$，$c_2$ 控制 $\frac{d^2}
 
 代入 0 到 2 之间的输入，加入更多项确实会越来越接近该输入的自然对数。
 
+![原站插图](assets/taylor-series/read-028.svg)
+
 但超出这个范围，哪怕一点点，级数就不趋近任何值；加入更多项，和会剧烈来回跳动。部分和不趋近该值的自然对数，尽管 $\ln x$ 对 $x>2$ 完全有定义。
 
 某种意义上，$\ln x$ 在 $x=1$ 的导数信息没有传播那么远；加入更多项不趋近任何值时，说级数发散。
+
+![原站插图](assets/taylor-series/read-029.svg)
 
 从近似中心到这些多项式输出真正收敛的点之间的最大距离，叫泰勒级数的“收敛半径”。
 
@@ -162,60 +220,37 @@ $c_0$ 控制 $P(0)$，$c_1$ 控制 $\frac{d}{dx}P(0)$，$c_2$ 控制 $\frac{d^2}
 
 泰勒级数还有很多可学：各种用途、误差界技巧、判断收敛的检验。整个微积分也有很多未讲的主题。
 
+![原站插图](assets/taylor-series/read-030.svg)
+
+![原站插图](assets/taylor-series/read-031.svg)
+
+![原站插图](assets/taylor-series/read-032.svg)
+
 这些视频的目标，是给你基本直觉，让你有信心、有效率地自学，甚至自己重新发现更多。对泰勒级数，最该记住的直觉是：它把单点的导数信息，翻译成该点附近的近似信息。
+
+![原站插图](assets/taylor-series/read-033.svg)
 
 ## 致谢
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
+![原站插图](assets/taylor-series/read-034.svg)
 
-以下 38 张图按原站 Read 页顺序保留。
+![原站插图](assets/taylor-series/read-035.svg)
 
-### 原站图注
+![原站插图](assets/taylor-series/read-036.svg)
+
+![原站插图](assets/taylor-series/read-037.svg)
+
+![原站插图](assets/taylor-series/read-039.jpg)
+
+## 图注
 
 - $c_0$ 锁定后，不同 $c_1$ 的选择。
 - $c_0,c_1$ 锁定后，不同 $c_2$ 的选择。
 - $c_0$ 控制 $P(0)$，$c_1$ 控制 $\frac{d}{dx}P(0)$，$c_2$ 控制 $\frac{d^2}{dx^2}P(0)$，依此类推。
-![原站插图](assets/taylor-series/read-001.jpg)
-![原站插图](assets/taylor-series/read-002.svg)
-![原站插图](assets/taylor-series/read-003.svg)
-![原站插图](assets/taylor-series/read-004.svg)
-![原站插图](assets/taylor-series/read-005.svg)
-![原站插图](assets/taylor-series/read-006.svg)
-![原站插图](assets/taylor-series/read-007.svg)
-![原站插图](assets/taylor-series/read-008.svg)
-![原站插图](assets/taylor-series/read-009.svg)
-![原站插图](assets/taylor-series/read-010.svg)
-![原站插图](assets/taylor-series/read-011.svg)
-![原站插图](assets/taylor-series/read-012.svg)
-![原站插图](assets/taylor-series/read-013.svg)
-![原站插图](assets/taylor-series/read-014.svg)
-![原站插图](assets/taylor-series/read-015.svg)
-![原站插图](assets/taylor-series/read-016.svg)
-![原站插图](assets/taylor-series/read-017.svg)
-![原站插图](assets/taylor-series/read-018.svg)
-![原站插图](assets/taylor-series/read-019.svg)
-![原站插图](assets/taylor-series/read-020.svg)
-![原站插图](assets/taylor-series/read-021.svg)
-![原站插图](assets/taylor-series/read-022.svg)
-![原站插图](assets/taylor-series/read-023.svg)
-![原站插图](assets/taylor-series/read-024.svg)
-![原站插图](assets/taylor-series/read-025.svg)
-![原站插图](assets/taylor-series/read-026.svg)
-![原站插图](assets/taylor-series/read-027.svg)
-![原站插图](assets/taylor-series/read-028.svg)
-![原站插图](assets/taylor-series/read-029.svg)
-![原站插图](assets/taylor-series/read-030.svg)
-![原站插图](assets/taylor-series/read-031.svg)
-![原站插图](assets/taylor-series/read-032.svg)
-![原站插图](assets/taylor-series/read-033.svg)
-![原站插图](assets/taylor-series/read-034.svg)
-![原站插图](assets/taylor-series/read-035.svg)
-![原站插图](assets/taylor-series/read-036.svg)
-![原站插图](assets/taylor-series/read-037.svg)
-![原站插图](assets/taylor-series/read-039.jpg)
 
 ---
 
 来源：[Taylor series](https://www.3blue1brown.com/lessons/taylor-series) · 3Blue1Brown · 中文翻译。
+

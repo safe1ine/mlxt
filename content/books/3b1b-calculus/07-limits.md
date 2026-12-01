@@ -14,17 +14,31 @@
 
 看导数的形式定义。给定函数 $f(x)$，想在某输入（比如 $x=2$）处求导：先给输入一个微小 $dx$，看输出的变化 $df$。
 
+![原站插图](assets/limits/read-001.svg)
+
 比值 $df/dx$，即图上起点与扰动点之间的斜率，几乎就是导数。真正的导数是当 $dx\to0$ 时这个比值趋近的值。
+
+![原站插图](assets/limits/read-002.svg)
 
 把话说清楚：输出扰动 $df$ 是 $f$ 在“起始输入加 $dx$”处的值减去起始输入处的值，即 $dx$ 造成的输出变化。
 
+![原站插图](assets/limits/read-003.svg)
+
 要表达“$dx$ 趋近 0 时这个比值趋近什么”，写“lim”（limit），下面写“$dx\to0$”。
+
+![原站插图](assets/limits/read-004.svg)
 
 不过，你几乎不会在这种极限里看到小写 $d$ 的 $dx$。标准写法改用另一个变量，比如 $\Delta x$，或者常用 $h$。
 
+![原站插图](assets/limits/read-005.svg)
+
 我喜欢这样理解：典型导数表达式里的小写 $d$ 项，本身就内置了“极限”的意思——$dx$ 最终要趋近 0。
 
+![原站插图](assets/limits/read-006.svg)
+
 所以某种意义上，左边 $df/dx$（前几课一直想的比值）只是右边详细写法的简写：把 $df$ 是什么、极限过程是什么都写出来。右边就是任何微积分教材中常见的形式定义。
+
+![原站插图](assets/limits/read-007.svg)
 
 形式导数定义。注意，这个定义没有任何地方提到“无限小”变化。
 
@@ -44,6 +58,8 @@
 
 也许你已经在直觉上相信：我们发明的语言和工具足以解决这类问题。想函数输入的微小扰动时，只要让扰动趋近 0，通常就行。同样，放大曲线一点，放大到足够程度，曲线看起来就直了。
 
+![原站插图](assets/limits/read-008.svg)
+
 在 $x=0$ 处放大 $e^x$，变化率（斜率）看起来非常像 1。
 
 但你可能仍有疑问，就像微积分的一些创造者一样。例如：要放大到什么程度，函数才开始看起来像切线？
@@ -52,28 +68,18 @@
 
 更进一步，数学家关心所有陈述都有精确、严密、不依赖视觉直觉的含义。说“这个比值趋近某个值”、画一条斜率趋近切线的线，看似合理；但追求严格的人要求更好。下一章看极限的 epsilon-delta 定义，它最终把“趋近”放在坚实基础上。
 
+![原站插图](assets/limits/read-010.jpg)
+
 ## 致谢
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 9 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 形式导数定义。注意，这个定义没有任何地方提到“无限小”变化。
 - 在 $x=0$ 处放大 $e^x$，变化率（斜率）看起来非常像 1。
-![原站插图](assets/limits/read-001.svg)
-![原站插图](assets/limits/read-002.svg)
-![原站插图](assets/limits/read-003.svg)
-![原站插图](assets/limits/read-004.svg)
-![原站插图](assets/limits/read-005.svg)
-![原站插图](assets/limits/read-006.svg)
-![原站插图](assets/limits/read-007.svg)
-![原站插图](assets/limits/read-008.svg)
-![原站插图](assets/limits/read-010.jpg)
 
 ---
 
 来源：[Limits, L'Hôpital's rule, and epsilon delta definitions](https://www.3blue1brown.com/lessons/limits) · 3Blue1Brown · 中文翻译。
+

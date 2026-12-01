@@ -12,13 +12,21 @@
 
 一方面，把向量主要定义成数列，清楚无歧义。它让四维、100 维向量听起来像具体可操作的东西。
 
+![原站插图](assets/abstract-vector-spaces/read-001.svg)
+
 否则，它们只是模糊的几何概念，不用手比划很难说清。
+
+![原站插图](assets/abstract-vector-spaces/read-002.svg)
 
 另一方面，真正做线性代数的人——尤其熟练换基之后——常有一种感觉：你处理的空间独立于你给的坐标；坐标其实有点任意，取决于你选什么基。
 
 行列式、特征向量等核心主题似乎不在乎坐标系选择。行列式告诉你变换缩放面积多少；特征向量是变换中留在自己张成上的向量。
 
+![原站插图](assets/abstract-vector-spaces/read-003.svg)
+
 这两个性质本质上是空间的；你可以自由换坐标系而不改变它们。例如下图展示同一变换，行列式和特征向量相同，但用不同坐标系表达。
+
+![原站插图](assets/abstract-vector-spaces/read-004.svg)
 
 如果向量本质上不是实数列表，而是更空间性的东西，那数学家说“空间”是什么意思？
 
@@ -36,11 +44,21 @@ $$
 
 更一般地，和函数在任意输入 $x$ 的值，是 $f(x)+g(x)$。这非常像逐坐标相加向量；只是这里有“无穷多个坐标”。
 
+![原站插图](assets/abstract-vector-spaces/read-005.svg)
+
+![原站插图](assets/abstract-vector-spaces/read-006.svg)
+
+![原站插图](assets/abstract-vector-spaces/read-007.svg)
+
 类似地，函数乘实数也有合理定义：把所有输出乘该数。又非常像逐坐标缩放。
+
+![原站插图](assets/abstract-vector-spaces/read-008.svg)
 
 既然向量真正能做的只有相加和缩放，线性代数中所有从空间箭头发展出的构造和解题技巧，应该也能用在函数上。
 
 例如，函数有完全合理的线性变换概念。微积分里的导数就是：把一个函数变成另一个函数。
+
+![原站插图](assets/abstract-vector-spaces/read-009.svg)
 
 导数可表达为线性变换：
 
@@ -70,7 +88,11 @@ $$
 
 第二式说：先把 $\mathbf v$ 缩放 $s$ 再变换，等于先变换再缩放 $s$。
 
+![原站插图](assets/abstract-vector-spaces/read-010.svg)
+
 常听到的说法是：线性变换“保持”向量加法和数乘。网格线保持平行等距，只是这两个性质在二维点上的具体图示。
+
+![原站插图](assets/abstract-vector-spaces/read-011.svg)
 
 这些性质最重要的推论之一——使矩阵—向量乘法成为可能——是：线性变换完全由基向量去哪决定。任何向量都能通过缩放、相加基向量表达；求变换后的向量，只需同样缩放、相加变换后的基向量。对函数也一样。
 
@@ -78,13 +100,23 @@ $$
 
 微积分学生一直在用导数的加性和缩放性，即使没听这种说法。两个函数相加再求导，等于分别求导再相加。
 
+![原站插图](assets/abstract-vector-spaces/read-012.svg)
+
 同样，函数缩放再求导，等于先求导再缩放。
+
+![原站插图](assets/abstract-vector-spaces/read-013.svg)
 
 为强化类比，展示用矩阵描述导数的一种方式。函数空间往往无限维，会有点棘手，但练习很满足。
 
 限制在多项式，比如 $x^2+3x+5$ 或 $4x^7-5x^2$。每个多项式只有有限项，但整个多项式空间包含任意高次。
 
+![原站插图](assets/abstract-vector-spaces/read-014.svg)
+
 第一步给这个空间坐标，需要选基。多项式已经写成 $x$ 的幂的缩放和，所以自然选纯幂作为基函数：$b_0(x)=1$、$b_1(x)=x$、$b_2(x)=x^2$、$b_3(x)=x^3$……
+
+![原站插图](assets/abstract-vector-spaces/read-015.svg)
+
+![原站插图](assets/abstract-vector-spaces/read-016.svg)
 
 这些函数扮演的角色，类似箭头世界中的 $\hat{\imath},\hat{\jmath},\hat{k}$。多项式次数任意高，所以基函数无限多；没关系，只意味着向量有无穷多坐标。$x^2+3x+5$ 的坐标是：
 
@@ -98,33 +130,53 @@ $$
 
 $4x^7-5x^2$ 的坐标类似，只是第 8 个位置是 4、第 3 个位置是 -5，其余 0；后面无穷多个 0。一般地，每个多项式只有有限项，所以坐标是有限串数字，后面接无限个 0。
 
+![原站插图](assets/abstract-vector-spaces/read-017.svg)
+
 ### 导数的矩阵
 
 在这个坐标系中，导数由一个无穷矩阵描述，大部分是 0，但偏移对角线上有正整数递减。
 
+![原站插图](assets/abstract-vector-spaces/read-018.svg)
+
 稍后讲怎么找这个矩阵；最好的感受方式是看它作用。取多项式 $x^3+5x^2+4x+5$ 的坐标，放在矩阵右边。
+
+![原站插图](assets/abstract-vector-spaces/read-019.svg)
 
 结果第一坐标只有 $1\cdot4$ 贡献，所以常数项是 4；对应 $4x$ 的导数。第二坐标只有 $2\cdot5$ 贡献，所以 $x$ 前系数是 10；对应 $5x^2$ 的导数是 $10x$。第三坐标是 $3\cdot1$，对应 $x^3$ 的导数是 $3x^2$。之后全是 0。
 
 这之所以可能，是因为导数线性。喜欢停下来想的人可以构造这个矩阵：对每个基函数求导，把结果坐标放进对应列。
 
+![原站插图](assets/abstract-vector-spaces/read-020.svg)
+
 结论：矩阵—向量乘法和求导，乍看完全不同，其实属于同一家族。本系列关于空间箭头的多数概念——点积、特征向量等——在函数世界都有直接类比，只是名字可能不同，比如内积、特征函数。
+
+![原站插图](assets/abstract-vector-spaces/read-021.svg)
 
 ## 抽象向量空间
 
 回到“什么是向量”：数学中还有其他有向量性质的东西。只要有一组对象，且有合理的缩放和相加，无论是空间箭头、数列、函数，还是你定义的奇怪东西，线性代数发展的所有工具——向量、线性变换等——都应适用。
 
+![原站插图](assets/abstract-vector-spaces/read-022.svg)
+
 工具：线性变换、零空间、特征向量、点积。
 
 想象你是发展线性代数理论的数学家；你希望所有定义和发现对所有这些“向量式”东西都成立。
 
+![原站插图](assets/abstract-vector-spaces/read-023.svg)
+
 一组向量式对象——三维空间所有点、所有四元数列、所有有限多项式函数等——叫“向量空间”。作为数学家，你可能说：“我不想考虑你们可能发明的所有奇怪向量空间。”于是列出一组规则，向量加法和缩放必须遵守，这样你发现的结果才能适用于别人选择的向量定义。
+
+![原站插图](assets/abstract-vector-spaces/read-024.svg)
 
 这些规则叫“公理”；现代线性代数中，任何向量空间必须满足 8 条公理。图中有完整列表；本质是一张检查表，确保向量加法和数乘概念合理。
 
 这些公理与其说是自然界的根本规则，不如说是“发现结果的数学家”和“想把结果应用于新向量空间的人”之间的接口。
 
+![原站插图](assets/abstract-vector-spaces/read-025.svg)
+
 例如，如果有人定义一种奇怪向量空间，比如“所有 π 生物”，并定义 π 生物如何相加、缩放；这些公理就是检查表，必须先验证这些定义，才能应用线性代数结果。
+
+![原站插图](assets/abstract-vector-spaces/read-026.svg)
 
 作为数学家，你不必考虑所有可能的奇怪向量空间；只需用这些公理证明结果。任何人的定义满足公理，就能应用你的结果。所以你会抽象地表述所有结果，只使用公理，而不围绕某种具体向量（箭头或函数）。
 
@@ -133,6 +185,8 @@ $4x^7-5x^2$ 的坐标类似，只是第 8 个位置是 4、第 3 个位置是 -5
 所以数学家对“什么是向量”的回答是：忽略这个问题。现代理论中，向量采取什么形式不重要：箭头、数列、函数、π 生物，任何东西都行，只要加法和缩放遵守规则。
 
 就像问“数字 3 到底是什么”。每次具体出现，都是某三个东西的情境；数学把它抽象成所有可能三元组的共同本质，让你用一个概念推理所有三元组。
+
+![原站插图](assets/abstract-vector-spaces/read-027.svg)
 
 向量也一样，有很多化身；数学把它们抽象成一个无形的“向量空间”概念。本系列读者知道，我们认为最好从具体、可视觉化的环境开始，比如原点出发的二维箭头。但随着学习深入，要知道这些工具适用得远为广泛；这也是教材和讲课往往很抽象的根本原因。
 
@@ -148,44 +202,14 @@ $4x^7-5x^2$ 的坐标类似，只是第 8 个位置是 4、第 3 个位置是 -5
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 27 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 和向量加法非常像：$\begin{bmatrix}x_1\\y_1\\z_1\end{bmatrix}+\begin{bmatrix}x_2\\y_2\\z_2\end{bmatrix}=\begin{bmatrix}x_1+x_2\\y_1+y_2\\z_1+z_2\end{bmatrix}$。
 - 和向量缩放非常像：$2\begin{bmatrix}x\\y\\z\end{bmatrix}=\begin{bmatrix}2x\\2y\\2z\end{bmatrix}$。
 - 导数可表达为线性变换：$L\left(\frac19x^3-x\right)=\frac13x^2-1$。
 - 工具：线性变换、零空间、特征向量、点积。
-![原站插图](assets/abstract-vector-spaces/read-001.svg)
-![原站插图](assets/abstract-vector-spaces/read-002.svg)
-![原站插图](assets/abstract-vector-spaces/read-003.svg)
-![原站插图](assets/abstract-vector-spaces/read-004.svg)
-![原站插图](assets/abstract-vector-spaces/read-005.svg)
-![原站插图](assets/abstract-vector-spaces/read-006.svg)
-![原站插图](assets/abstract-vector-spaces/read-007.svg)
-![原站插图](assets/abstract-vector-spaces/read-008.svg)
-![原站插图](assets/abstract-vector-spaces/read-009.svg)
-![原站插图](assets/abstract-vector-spaces/read-010.svg)
-![原站插图](assets/abstract-vector-spaces/read-011.svg)
-![原站插图](assets/abstract-vector-spaces/read-012.svg)
-![原站插图](assets/abstract-vector-spaces/read-013.svg)
-![原站插图](assets/abstract-vector-spaces/read-014.svg)
-![原站插图](assets/abstract-vector-spaces/read-015.svg)
-![原站插图](assets/abstract-vector-spaces/read-016.svg)
-![原站插图](assets/abstract-vector-spaces/read-017.svg)
-![原站插图](assets/abstract-vector-spaces/read-018.svg)
-![原站插图](assets/abstract-vector-spaces/read-019.svg)
-![原站插图](assets/abstract-vector-spaces/read-020.svg)
-![原站插图](assets/abstract-vector-spaces/read-021.svg)
-![原站插图](assets/abstract-vector-spaces/read-022.svg)
-![原站插图](assets/abstract-vector-spaces/read-023.svg)
-![原站插图](assets/abstract-vector-spaces/read-024.svg)
-![原站插图](assets/abstract-vector-spaces/read-025.svg)
-![原站插图](assets/abstract-vector-spaces/read-026.svg)
-![原站插图](assets/abstract-vector-spaces/read-027.svg)
 
 ---
 
 来源：[Abstract vector spaces](https://www.3blue1brown.com/lessons/abstract-vector-spaces) · 3Blue1Brown · 中文翻译。
+

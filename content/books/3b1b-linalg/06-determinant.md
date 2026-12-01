@@ -10,6 +10,8 @@
 
 理解一个变换时，一个出乎意料有用的做法，是精确测量它把东西拉伸、压缩多少。更具体地说，测量给定区域的面积增加或减少的倍数。
 
+![原站插图](assets/determinant/read-001.svg)
+
 例如矩阵：
 
 $$
@@ -18,23 +20,41 @@ $$
 
 把 $\hat i$ 放大 3 倍，把 $\hat j$ 放大 2 倍。怎么知道空间被拉伸的倍数？关注底边在 $\hat i$ 上、左边在 $\hat j$ 上的 $1\times1$ 正方形；变换后变成 $2\times3$ 矩形。
 
+![原站插图](assets/determinant/read-002.svg)
+
 这个区域开始面积 1，结束面积 $2\times3=6$，所以线性变换把面积放大了 6 倍。
+
+![原站插图](assets/determinant/read-003.svg)
 
 即使变换把东西挤来挤去，似乎也保持面积不变。其实，只要知道那一个单位正方形面积如何变化，就知道空间中任何区域的面积如何变化。首先，网格中一个正方形发生什么，任何其他正方形也发生什么，无论大小；因为网格线保持平行等距。
 
+![原站插图](assets/determinant/read-004.svg)
+
 然后，任何不是网格正方形的形状，都可以用网格正方形近似；网格足够小时近似任意好。既然所有小正方形面积都按某倍数缩放，整个形状面积也按该倍数缩放。
 
+![原站插图](assets/determinant/read-005.svg)
+
 这个特殊缩放因子——线性变换改变面积的倍数——叫变换的“行列式”。
+
+![原站插图](assets/determinant/read-006.svg)
 
 后面会讲如何用矩阵计算行列式；但理解它代表什么，比计算重要得多。
 
 例如，变换把区域面积放大 3 倍，行列式就是 3。
 
+![原站插图](assets/determinant/read-007.svg)
+
 变换把所有面积压缩到 1/2，行列式就是 $\frac12$。
+
+![原站插图](assets/determinant/read-008.svg)
 
 下面变换的行列式是多少？
 
+![原站插图](assets/determinant/read-009.svg)
+
 二维变换把所有空间压缩到一条直线，甚至一个点，行列式就是 0，因为每个区域面积都变成 0。
+
+![原站插图](assets/determinant/read-010.svg)
 
 最后一点尤其重要：检查矩阵行列式是否为 0，可以判断变换是否把一切压缩到更低维度。后面会讲为什么有用；现在先建立视觉直觉，这本身就很美。
 
@@ -44,7 +64,11 @@ $$
 
 这和“定向”有关。注意通常 $\hat j$ 在 $\hat i$ 左边。
 
+![原站插图](assets/determinant/read-011.svg)
+
 但经过这个变换后，$L(\hat j)$ 在 $L(\hat i)$ 右边。
+
+![原站插图](assets/determinant/read-012.svg)
 
 如果把二维空间想成一张纸，这种变换像把纸翻到另一面。做这种事的变换叫“反转空间定向”。此时行列式为负；行列式绝对值仍告诉你面积缩放倍数。
 
@@ -64,11 +88,17 @@ $$
 
 二维里关注一个面积 1 的正方形；三维里关注边落在 $\hat i,\hat j,\hat k$ 上的 $1\times1\times1$ 立方体。
 
+![原站插图](assets/determinant/read-013.svg)
+
 变换后，立方体可能变成斜的立方体。这种形状有个最好的名字：平行六面体。如果教授有浓重俄语口音，这个名字更可爱。
+
+![原站插图](assets/determinant/read-014.svg)
 
 立方体开始体积 1；行列式给出任何体积的缩放倍数，所以行列式就是立方体变成的平行六面体体积。
 
 行列式为 0，意味着所有空间被压缩到体积为零的东西：平面、直线，或最极端的一个原点。
+
+![原站插图](assets/determinant/read-015.svg)
 
 上面的单位立方体变成扁平平行六面体，也就是平行四边形。
 
@@ -78,9 +108,15 @@ $$
 
 描述三维定向的一种方式是用右手定则：右手食指指向 $\hat i$，中指指向 $\hat j$，竖起拇指，拇指指向 $\hat k$。
 
+![原站插图](assets/determinant/read-016.svg)
+
 如果变换后仍能用右手这样做，定向没变，行列式为正；如果只能用左手，定向翻转，行列式为负。
 
+![原站插图](assets/determinant/read-017.svg)
+
 下面变换的行列式符号是什么？
+
+![原站插图](assets/determinant/read-018.svg)
 
 ## 计算
 
@@ -98,7 +134,13 @@ $$
 
 即使 $b,c$ 只有一个为 0，也会得到底为 $a$、高为 $d$ 的平行四边形，面积仍是 $a\cdot d$。
 
+![原站插图](assets/determinant/read-019.svg)
+
 粗略说，如果 $b,c$ 都非零，$b\cdot c$ 项告诉你矩形在斜方向被拉伸/压缩多少；它反映 $\hat i$ 在 $y$ 方向变化多少、$\hat j$ 在 $x$ 方向变化多少。更精确的图示可说明 $bc$ 项。
+
+![原站插图](assets/determinant/read-020.svg)
+
+![原站插图](assets/determinant/read-021.svg)
 
 如果觉得手算行列式是必须掌握的，只能拿几个矩阵练习；我讲不出太多能替代练习的东西。
 
@@ -122,31 +164,7 @@ $$
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 21 张图按原站 Read 页顺序保留。
-![原站插图](assets/determinant/read-001.svg)
-![原站插图](assets/determinant/read-002.svg)
-![原站插图](assets/determinant/read-003.svg)
-![原站插图](assets/determinant/read-004.svg)
-![原站插图](assets/determinant/read-005.svg)
-![原站插图](assets/determinant/read-006.svg)
-![原站插图](assets/determinant/read-007.svg)
-![原站插图](assets/determinant/read-008.svg)
-![原站插图](assets/determinant/read-009.svg)
-![原站插图](assets/determinant/read-010.svg)
-![原站插图](assets/determinant/read-011.svg)
-![原站插图](assets/determinant/read-012.svg)
-![原站插图](assets/determinant/read-013.svg)
-![原站插图](assets/determinant/read-014.svg)
-![原站插图](assets/determinant/read-015.svg)
-![原站插图](assets/determinant/read-016.svg)
-![原站插图](assets/determinant/read-017.svg)
-![原站插图](assets/determinant/read-018.svg)
-![原站插图](assets/determinant/read-019.svg)
-![原站插图](assets/determinant/read-020.svg)
-![原站插图](assets/determinant/read-021.svg)
-
 ---
 
 来源：[The determinant](https://www.3blue1brown.com/lessons/determinant) · 3Blue1Brown · 中文翻译。
+

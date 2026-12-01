@@ -15,7 +15,7 @@
     },
     {
       "id": "03",
-      "file": "03-network-analysis.md"
+      "file": "03-neural-network-analysis.md"
     },
     {
       "id": "04",
@@ -27,11 +27,11 @@
     },
     {
       "id": "06",
-      "file": "06-large-language-models.md"
+      "file": "06-mini-llm.md"
     },
     {
       "id": "07",
-      "file": "07-transformers.md"
+      "file": "07-gpt.md"
     },
     {
       "id": "08",
@@ -39,7 +39,7 @@
     },
     {
       "id": "09",
-      "file": "09-llm-facts.md"
+      "file": "09-mlp.md"
     }
   ]
 }

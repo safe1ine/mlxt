@@ -18,17 +18,25 @@ $$
 
 但如果你面前这门课和我第一次学微积分时一样，有一个主题你不会看到，而我认为它会大大加速你的学习。
 
+![原站插图](assets/derivatives-and-transforms/read-001.jpg)
+
 第一年微积分几乎所有视觉直觉都基于图像：导数是图像斜率，积分是曲线下面积，等等。
 
 但当微积分推广到输入输出不只是数的函数时，并不总能画出图像。
 
+![原站插图](assets/derivatives-and-transforms/read-002.jpg)
+
 如果对导数等基本概念的直觉过于死板地扎根于图像，就会在你和“更高级”主题（多变量微积分、复分析、微分几何等）之间制造一个很高且不必要的概念障碍。
+
+![原站插图](assets/derivatives-and-transforms/read-003.jpg)
 
 我想分享一种理解导数的方式，称为“变换视角”；它能更无缝地推广到微积分出现的更一般情境。然后用它分析一个关于连分数的有趣谜题。
 
 ## 变换视角
 
 先确认标准图像。如果函数输入输出都是实数，微积分课最先学的是：导数给出图像斜率。
+
+![原站插图](assets/derivatives-and-transforms/read-004.jpg)
 
 意思是：函数的导数是一个新函数，对每个输入 $x$ 返回该处斜率。
 
@@ -39,6 +47,8 @@ $$
 此时导数衡量输入空间在各区域被拉伸或压缩多少。也就是说，放大某输入附近，看等距点，导数告诉你这些点变得多分散或多收缩。
 
 具体例子。$f(x)=x^2$ 把 1 映到 1，2 映到 4，3 映到 9，等等。
+
+![原站插图](assets/derivatives-and-transforms/read-005.jpg)
 
 放大 1 附近的一小簇点，看它们落在输出附近（这里输出也恰好是 1），会注意到它们被拉伸。
 
@@ -86,19 +96,31 @@ $$
 
 哪个才是答案？
 
+![原站插图](assets/derivatives-and-transforms/read-006.jpg)
+
 也许你会说“显然不是！左边全是正数，怎么会等于负数？”先明确这个表达式是什么意思。
 
 一种理解（不是唯一）是：从某个常数（比如 1）开始，反复应用 $1+\frac1x$，问一直做下去趋近什么。
 
 在这个视角下，如果从负数开始，整个表达式最终为负，也不算疯狂。
 
+![原站插图](assets/derivatives-and-transforms/read-007.jpg)
+
 毕竟，从 $-\frac1\varphi$ 开始，应用 $1+\frac1x$ 会回到 $-\frac1\varphi$；无论应用多少次，都停在该值。
+
+![原站插图](assets/derivatives-and-transforms/read-008.jpg)
 
 但即使如此，有一个理由让你把 $\varphi$ 看成这对中的“宠儿”。拿计算器，随便选一个数，代入 $1+\frac1x$，再代，再代，反复。
 
+![原站插图](assets/derivatives-and-transforms/read-009.jpg)
+
 无论从什么常数开始，最终都会到 1.618。即使从负数开始，即使从非常接近 $\varphi$ 小弟弟的数开始，最终也会离开那个值，跳回 $\varphi$。
 
+![原站插图](assets/derivatives-and-transforms/read-010.jpg)
+
 这是怎么回事？为什么一个不动点胜过另一个？
+
+![原站插图](assets/derivatives-and-transforms/read-011.jpg)
 
 也许你已经看出变换视角的导数能帮忙；但为了对比，先看通常如何用图像讲这个问题。
 
@@ -106,17 +128,29 @@ $$
 
 要把输出再输入函数，可以先水平移动到直线 $y=x$，到达一个 $x$ 值等于刚才输出的位置。
 
+![原站插图](assets/derivatives-and-transforms/read-012.jpg)
+
 然后垂直移动，看这个新 $x$ 值的输出。
+
+![原站插图](assets/derivatives-and-transforms/read-013.jpg)
 
 重复：水平移动到 $y=x$，找到 $x$ 值等于刚得到的输出；再垂直移动应用函数。
 
+![原站插图](assets/derivatives-and-transforms/read-014.jpg)
+
 我个人觉得这种“反复应用函数”的画法有点别扭，你不觉得吗？它有道理，但得停下来想该往哪画。你可以思考什么条件让这个蛛网过程收敛到不动点，什么条件让它远离。
 
+![原站插图](assets/derivatives-and-transforms/read-015.jpg)
+
 试试想：什么情况下结果远离初始值，什么情况下收拢？
+
+![原站插图](assets/derivatives-and-transforms/read-016.jpg)
 
 但看这个函数作为变换如何作用。
 
 在这个语境下反复应用 $1+\frac1x$ 是什么样？让它把所有输入点映射到输出，再把这些输出当新输入，反复应用。
+
+![原站插图](assets/derivatives-and-transforms/read-017.jpg)
 
 动画里用点表示样本，大多数点没几轮就聚到 1.618 附近。
 
@@ -128,6 +162,8 @@ $$
 
 那里导数绝对值大于 1，所以不动点附近的点被排斥，每次迭代至少远离 2 倍。数学家把右边这个叫“稳定不动点”，左边叫“不稳定不动点”。稳定是指：稍微扰动，系统倾向于回到原处，而不是离开。
 
+![原站插图](assets/derivatives-and-transforms/read-018.jpg)
+
 所以不动点的稳定性由导数绝对值大于还是小于 1 决定；这解释了为什么数值游戏总出现 $\varphi$，而不出现它的小弟弟。至于要不要把 $-0.618$ 当成无限连分数的有效值？随你。我们展示的一切表明：如果把表达式看成极限过程，只有 $\varphi$ 说得通；但如果你把它看成静态的纯代数对象，也许不同。
 
 无论哪种，数学都很酷！
@@ -136,40 +172,21 @@ $$
 
 但正如我所说，我推荐你带着这个视角学习新主题，真正原因不是它能加强单变量微积分，而是为了后面。大学数学系教的许多主题，名声并不算“非常易懂”。
 
+![原站插图](assets/derivatives-and-transforms/read-019.jpg)
+
 理解导数的变换视角，是通往多变量微积分、复分析、微分几何等主题的好路径。
+
+![原站插图](assets/derivatives-and-transforms/read-020.jpg)
 
 ## 致谢
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 20 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 偏微分方程的图形表示。
-![原站插图](assets/derivatives-and-transforms/read-001.jpg)
-![原站插图](assets/derivatives-and-transforms/read-002.jpg)
-![原站插图](assets/derivatives-and-transforms/read-003.jpg)
-![原站插图](assets/derivatives-and-transforms/read-004.jpg)
-![原站插图](assets/derivatives-and-transforms/read-005.jpg)
-![原站插图](assets/derivatives-and-transforms/read-006.jpg)
-![原站插图](assets/derivatives-and-transforms/read-007.jpg)
-![原站插图](assets/derivatives-and-transforms/read-008.jpg)
-![原站插图](assets/derivatives-and-transforms/read-009.jpg)
-![原站插图](assets/derivatives-and-transforms/read-010.jpg)
-![原站插图](assets/derivatives-and-transforms/read-011.jpg)
-![原站插图](assets/derivatives-and-transforms/read-012.jpg)
-![原站插图](assets/derivatives-and-transforms/read-013.jpg)
-![原站插图](assets/derivatives-and-transforms/read-014.jpg)
-![原站插图](assets/derivatives-and-transforms/read-015.jpg)
-![原站插图](assets/derivatives-and-transforms/read-016.jpg)
-![原站插图](assets/derivatives-and-transforms/read-017.jpg)
-![原站插图](assets/derivatives-and-transforms/read-018.jpg)
-![原站插图](assets/derivatives-and-transforms/read-019.jpg)
-![原站插图](assets/derivatives-and-transforms/read-020.jpg)
 
 ---
 
 来源：[Derivatives and transformations](https://www.3blue1brown.com/lessons/derivatives-and-transforms) · 3Blue1Brown · 中文翻译。
+

@@ -8,9 +8,13 @@
 
 目标：识别手写数字。这是经典例子，神经网络的“hello world”。
 
+![原站插图](assets/gradient-descent/read-001.jpg)
+
 目标是识别这些手写数字。
 
 数字画在 $28\times28$ 像素网格上，每像素灰度值在 0.0 到 1.0 之间。784 个值决定输入层神经元激活值。
+
+![原站插图](assets/gradient-descent/read-002.jpg)
 
 图像每个像素值成为第一层某个神经元的激活值。
 
@@ -18,11 +22,15 @@
 
 这样，值逐层传播，完全由权重和偏置决定。输出层十个神经元中最亮的，就是网络认为图像对应的数字。
 
+![原站插图](assets/gradient-descent/read-003.jpg)
+
 输入层激活值来自图像像素；其余层取决于前一层。
 
 总计，在这个任选的“2 个隐藏层、每层 16 个神经元”结构中，网络有 13,002 个可调权重和偏置；正是这些值决定网络具体行为。
 
 记住分层结构动机：第二层检测边缘，第三层检测环、线等模式，最后一层拼成数字：
+
+![原站插图](assets/gradient-descent/read-004.jpg)
 
 希望分层结构把问题拆成更小步骤：像素→边缘→环和线→数字。
 
@@ -32,9 +40,13 @@
 
 输入的带标签图像统称“训练数据”。
 
+![原站插图](assets/gradient-descent/read-005.jpg)
+
 网络通过看正确识别的数字例子学习。
 
 希望分层结构让所学能泛化到训练数据之外的图像。为测试，训练后用从未见过的带标签数据，看分类准确率。
+
+![原站插图](assets/gradient-descent/read-006.jpg)
 
 一部分数据用于训练，另一部分从未见过，用于训练后测试。
 
@@ -42,17 +54,23 @@
 
 要指出：把机器说成“学习”可能很挑衅；但看到原理后，它远不像疯狂科幻，更像微积分练习。归根结底就是找某个函数的最小值。
 
+![原站插图](assets/gradient-descent/read-007.jpg)
+
 学习过程本质上就是不断找函数上更低的位置。
 
 ### 代价函数
 
 网络行为由所有权重和偏置决定。权重表示层间连接的强度；每个偏置表示对应神经元倾向活跃还是不活跃。
 
+![原站插图](assets/gradient-descent/read-008.jpg)
+
 网络行为取决于权重和偏置。
 
 开始先把所有权重和偏置初始化成随机数。网络在训练例子上表现会很糟，因为它只是在随机做事。
 
 例如输入这张 3 的图像，输出层一团糟：
+
+![原站插图](assets/gradient-descent/read-009.jpg)
 
 随机初始化后，网络识别数字很糟。
 
@@ -62,11 +80,17 @@
 
 通过把结果与正确答案比较，衡量网络有多差。
 
+![原站插图](assets/gradient-descent/read-010.jpg)
+
 更数学地说，把每个糟糕输出激活值与期望值之差的平方加起来。这叫单个训练例子的“代价”。
 
 代价是“得到值”与“期望值”之差的平方和。
 
+![原站插图](assets/gradient-descent/read-011.jpg)
+
 网络自信正确分类时代价小；不知道自己在干什么时代价大。
+
+![原站插图](assets/gradient-descent/read-012.jpg)
 
 ### 许多例子上的代价
 
@@ -74,9 +98,13 @@
 
 说得轻一点，这是个复杂函数。记得网络本身是函数吗？784 个输入（像素）、10 个输出、13,002 个参数。
 
+![原站插图](assets/gradient-descent/read-013.jpg)
+
 神经网络是一个函数：根据权重和偏置接收图像、输出数字预测。
 
 代价函数是在此之上再加一层复杂度。它的输入是 13,002 个权重和偏置，输出一个数，描述这些权重和偏置有多差。它由网络在所有数万张带标签训练数据上的行为定义。换句话说，训练数据是代价函数的一大组参数。
+
+![原站插图](assets/gradient-descent/read-014.jpg)
 
 代价函数接收网络权重和偏置，用训练图像计算“代价”，衡量网络分类这些训练图像有多差。
 
@@ -86,15 +114,21 @@
 
 为简化，别想象 13,002 输入的代价函数，先想象一个输入、一个输出的简单函数。
 
+![原站插图](assets/gradient-descent/read-015.jpg)
+
 这个简单例子中，假设代价函数只有一个输入（现实中有 13,002 个）。怎样找使代价最小的输入？
 
 怎样找使代价函数最小的输入？
 
 微积分学生知道，有时可解斜率为 0 求最小值。但对真正复杂的函数不总可行；对我们这个由无数参数定义的 13,002 输入函数，肯定不行。
 
+![原站插图](assets/gradient-descent/read-016.jpg)
+
 对复杂代价函数，直接算精确最小值不可行。
 
 更灵活的策略：从随机输入开始，判断往哪个方向走能让输出更低。具体地，求当前位置的斜率。斜率为负，向右移；为正，向左移。
+
+![原站插图](assets/gradient-descent/read-017.jpg)
 
 沿斜率（下坡方向）移动，接近局部最小值。
 
@@ -108,6 +142,8 @@
 
 增加一点复杂度：想象两个输入、一个输出的函数。把输入空间看成 $xy$ 平面，代价函数是上方曲面。
 
+![原站插图](assets/gradient-descent/read-018.jpg)
+
 想象最小化两个输入的函数（仍不是 13,002 个，但近一步）。从随机值开始，找下坡方向，反复移动。
 
 不问“斜率”这个单个数，而问在输入空间中往哪个方向走，能让函数输出下降最快。仍是球滚下山。
@@ -120,11 +156,15 @@
 
 自然，取负梯度就是函数下降最快的方向。梯度的长度还表示最陡坡度有多陡。
 
+![原站插图](assets/gradient-descent/read-019.jpg)
+
 梯度 $\nabla C$ 给出上坡方向，所以 $-\nabla C$ 给出下坡方向。
 
 不熟多元微积分，可以看我为 Khan Academy 做的相关内容。其实现在只要知道：原则上存在计算这个向量的方法，它同时告诉你下坡方向和坡度。细节不牢也没关系。
 
 所以最小化算法：算梯度方向，向下走一步，反复。这个过程叫“梯度下降”。
+
+![原站插图](assets/gradient-descent/read-020.jpg)
 
 梯度下降就是沿下坡方向走，最小化代价函数。
 
@@ -138,19 +178,27 @@
 
 把整个网络所有权重和偏置组织成一个 13,002 维列向量。代价函数的负梯度也是 13,002 维向量。
 
+![原站插图](assets/gradient-descent/read-021.jpg)
+
 左边向量是网络全部权重和偏置；右边是负梯度，即为了下坡，应该对左边每个权重和偏置做的小微调列表。
 
 负梯度是巨大输入空间中的一个方向，告诉你对 13,002 个数做哪些微调，能让代价函数下降最快。
 
 负梯度每个分量告诉我们两件事。符号告诉你对应输入分量该上调还是下调；更重要的是，各分量的相对大小告诉你哪些改动更重要。
 
+![原站插图](assets/gradient-descent/read-022.jpg)
+
 网络中，调整某个权重对代价的影响可能大于另一个。看下图，假设网络应把输入分类为“3”。
+
+![原站插图](assets/gradient-descent/read-023.jpg)
 
 有些权重对代价影响更大。
 
 这些连接中，有些对训练数据更重要。可以把巨大代价函数的梯度理解成：它编码每个权重和偏置的相对重要性，即哪些改动“性价比”最高。
 
 所以，如果代价函数是原网络函数上的一层复杂度，它的梯度又是一层复杂度：告诉我们怎样微调所有权重和偏置，才能最快改变代价。
+
+![原站插图](assets/gradient-descent/read-024.jpg)
 
 负梯度告诉我们怎样改变权重和偏置，最有效地降低代价。
 
@@ -160,15 +208,13 @@
 
 但在继续学梯度计算之前，先岔开看看训练后的网络长什么样。
 
+![原站插图](assets/gradient-descent/read-025.jpg)
+
 ## 致谢
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 25 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 目标是识别这些手写数字。
 - 图像每个像素值成为第一层某个神经元的激活值。
@@ -192,32 +238,8 @@
 - 左边向量是网络全部权重和偏置；右边是负梯度，即为了下坡，应该对左边每个权重和偏置做的小微调列表。
 - 有些权重对代价影响更大。
 - 负梯度告诉我们怎样改变权重和偏置，最有效地降低代价。
-![原站插图](assets/gradient-descent/read-001.jpg)
-![原站插图](assets/gradient-descent/read-002.jpg)
-![原站插图](assets/gradient-descent/read-003.jpg)
-![原站插图](assets/gradient-descent/read-004.jpg)
-![原站插图](assets/gradient-descent/read-005.jpg)
-![原站插图](assets/gradient-descent/read-006.jpg)
-![原站插图](assets/gradient-descent/read-007.jpg)
-![原站插图](assets/gradient-descent/read-008.jpg)
-![原站插图](assets/gradient-descent/read-009.jpg)
-![原站插图](assets/gradient-descent/read-010.jpg)
-![原站插图](assets/gradient-descent/read-011.jpg)
-![原站插图](assets/gradient-descent/read-012.jpg)
-![原站插图](assets/gradient-descent/read-013.jpg)
-![原站插图](assets/gradient-descent/read-014.jpg)
-![原站插图](assets/gradient-descent/read-015.jpg)
-![原站插图](assets/gradient-descent/read-016.jpg)
-![原站插图](assets/gradient-descent/read-017.jpg)
-![原站插图](assets/gradient-descent/read-018.jpg)
-![原站插图](assets/gradient-descent/read-019.jpg)
-![原站插图](assets/gradient-descent/read-020.jpg)
-![原站插图](assets/gradient-descent/read-021.jpg)
-![原站插图](assets/gradient-descent/read-022.jpg)
-![原站插图](assets/gradient-descent/read-023.jpg)
-![原站插图](assets/gradient-descent/read-024.jpg)
-![原站插图](assets/gradient-descent/read-025.jpg)
 
 ---
 
 来源：[Gradient descent, how neural networks learn](https://www.3blue1brown.com/lessons/gradient-descent) · 3Blue1Brown · 中文翻译。
+

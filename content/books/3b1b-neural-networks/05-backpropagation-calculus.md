@@ -18,17 +18,25 @@
 
 从极简网络开始：每层只有一个神经元。
 
+![原站插图](assets/backpropagation-calculus/read-001.svg)
+
 从非常简单的网络开始。
 
 这个网络由 3 个权重（每条连接一个）和 3 个偏置（除第一层外每个神经元一个）决定。目标：理解改变每个参数如何影响代价，从而知道哪些调整最有效降低代价。
 
+![原站插图](assets/backpropagation-calculus/read-002.svg)
+
 这六个权重和偏置对代价函数影响多强？
+
+![原站插图](assets/backpropagation-calculus/read-003.jpg)
 
 先关注最后两个神经元之间的连接。把最后神经元的激活值记作 $a^{(L)}$，上标表示层；上一层神经元激活值为 $a^{(L-1)}$。
 
 按所在层标记激活值，$L$ 是最后一层。
 
 说明：这些不是指数，只是层的索引；下标留给以后不同神经元索引。
+
+![原站插图](assets/backpropagation-calculus/read-004.jpg)
 
 设某训练样本期望输出为 $y$。那么单样本代价：
 
@@ -54,11 +62,17 @@ $$
 
 这棵树显示网络中哪些值依赖哪些值。
 
+![原站插图](assets/backpropagation-calculus/read-005.jpg)
+
 当然，$a^{(L-1)}$ 也受自己的权重和偏置影响，所以树还向上延伸……
+
+![原站插图](assets/backpropagation-calculus/read-006.jpg)
 
 但先不关注那里。
 
 这些都是数，可以把每个变量想成有自己的小数字线。
+
+![原站插图](assets/backpropagation-calculus/read-007.jpg)
 
 每个变量都有一个值，可放在自己的小数字线上。
 
@@ -75,6 +89,8 @@ $$
 概念上：对 $w^{(L)}$ 的微小扰动，引起 $z^{(L)}$ 的扰动，再引起 $a^{(L)}$ 的变化，直接影响代价 $C_0$。
 
 所以拆成：$z^{(L)}$ 微小变化与 $w^{(L)}$ 微小变化之比（即 $z^{(L)}$ 对 $w^{(L)}$ 的导数）；$a^{(L)}$ 微小变化与引起它的 $z^{(L)}$ 变化之比；以及最终 $C_0$ 扰动与 $a^{(L)}$ 中间扰动之比。
+
+![原站插图](assets/backpropagation-calculus/read-008.svg)
 
 这就是链式法则：三个比值相乘，得到 $C_0$ 对 $w^{(L)}$ 微小变化的敏感度。
 
@@ -193,6 +209,8 @@ $$
 
 还需要处理上一层神经元的激活值。
 
+![原站插图](assets/backpropagation-calculus/read-009.jpg)
+
 不出所料，代价对该激活值的导数与前面很像：
 
 $$
@@ -217,6 +235,8 @@ $$
 
 倒数第二层激活值由自己的权重和偏置决定。情节更复杂了。
 
+![原站插图](assets/backpropagation-calculus/read-010.jpg)
+
 这就是“反向传播”所在。虽然不能直接改激活值，但跟踪它有帮助；因为可以继续反向迭代链式法则，看代价对更早权重和偏置多敏感。
 
 例如，权重 $w^{(L-1)}$ 与代价 $C_0$ 之间有长依赖链。数学上表现为：代价对该权重的偏导数，是一长串中间步骤偏导数的乘积。
@@ -239,11 +259,19 @@ $$
 
 你可能觉得例子过于简单，因为每层只有一个神经元；真实网络会复杂得多。但老实说，给每层多个神经元后变化不大，只是多几个索引。
 
+![原站插图](assets/backpropagation-calculus/read-011.jpg)
+
 某层激活值不再只是 $a^{(L)}$，还要加下标表示层内哪个神经元。
 
 每个神经元的上标表示层，下标表示编号。
 
+![原站插图](assets/backpropagation-calculus/read-012.jpg)
+
+![原站插图](assets/backpropagation-calculus/read-013.jpg)
+
 用 $k$ 索引第 $L-1$ 层，$j$ 索引第 $L$ 层。
+
+![原站插图](assets/backpropagation-calculus/read-014.jpg)
 
 代价：看期望输出，把最后一层各激活值与期望输出之差的平方加起来，即对 $(a_j^{(L)}-y_j)^2$ 求和。
 
@@ -298,6 +326,8 @@ $$
 
 拍拍自己！如果这些都懂了，你已看到反向传播的核心——神经网络学习的主力。
 
+![原站插图](assets/backpropagation-calculus/read-015.jpg)
+
 用反向传播计算梯度的大部分数学都浓缩在这张图里。
 
 这些链式表达式就是组成梯度向量的导数；梯度让我们反复下坡，最小化网络代价。坐下来想，这里面有很多层复杂度，需要时间消化。
@@ -328,11 +358,7 @@ $$
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 15 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 从非常简单的网络开始。
 - 这六个权重和偏置对代价函数影响多强？
@@ -344,22 +370,8 @@ $$
 - 倒数第二层激活值由自己的权重和偏置决定。情节更复杂了。
 - 每个神经元的上标表示层，下标表示编号。
 - 用大图片捕捉反向传播梯度计算的大部分数学。
-![原站插图](assets/backpropagation-calculus/read-001.svg)
-![原站插图](assets/backpropagation-calculus/read-002.svg)
-![原站插图](assets/backpropagation-calculus/read-003.jpg)
-![原站插图](assets/backpropagation-calculus/read-004.jpg)
-![原站插图](assets/backpropagation-calculus/read-005.jpg)
-![原站插图](assets/backpropagation-calculus/read-006.jpg)
-![原站插图](assets/backpropagation-calculus/read-007.jpg)
-![原站插图](assets/backpropagation-calculus/read-008.svg)
-![原站插图](assets/backpropagation-calculus/read-009.jpg)
-![原站插图](assets/backpropagation-calculus/read-010.jpg)
-![原站插图](assets/backpropagation-calculus/read-011.jpg)
-![原站插图](assets/backpropagation-calculus/read-012.jpg)
-![原站插图](assets/backpropagation-calculus/read-013.jpg)
-![原站插图](assets/backpropagation-calculus/read-014.jpg)
-![原站插图](assets/backpropagation-calculus/read-015.jpg)
 
 ---
 
 来源：[The calculus of backpropagation](https://www.3blue1brown.com/lessons/backpropagation-calculus) · 3Blue1Brown · 中文翻译。
+

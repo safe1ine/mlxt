@@ -6,11 +6,21 @@
 
 > 以下按原站 Read 页逐段翻译，保留全部公式、图注和插图。
 
+![原站插图](assets/fourier-transforms/read-001.jpeg)
+
+![原站插图](assets/fourier-transforms/read-002.jpeg)
+
+![原站插图](assets/fourier-transforms/read-003.jpeg)
+
 ### 叠加声波
 
 这是一段关于傅里叶变换的动画式入门：把信号绕到圆上，再从旋转中读出频率。
 
+![原站插图](assets/fourier-transforms/read-004.jpeg)
+
 本课的目标，是让你理解下面这个交互图，以及它如何体现傅里叶变换的内部机制。傅里叶变换是数学、工程和几乎所有科学中极其重要的工具。
+
+![原站插图](assets/fourier-transforms/read-005.jpeg)
 
 理解这张图之后，我们就能拆开傅里叶变换的定义式。这个公式对初学者可能很吓人，但它既可以理解，也充满含义：
 
@@ -21,6 +31,8 @@ $$
 本课希望做到友好入门：先建立视觉直觉，再解释公式。即使你已经熟悉傅里叶变换，也可能从这种可视化中得到新的理解。
 
 先从最经典的例子开始：分解声音中的频率。
+
+![原站插图](assets/fourier-transforms/read-006.jpeg)
 
 想象你在听一个纯 A 音，频率是每秒 440 次。也就是说，如果你测量耳边的空气压强，它每秒会振荡 440 次。
 
@@ -34,11 +46,19 @@ $$
 
 如果同时播放更多纯频率，最终波形就是这些正弦波的和，会更复杂。
 
+![原站插图](assets/fourier-transforms/read-007.jpeg)
+
 图中在某一时刻画白线，显示最终压强—时间图（顶部蓝色）是四个频率 D（粉色）、A（黄色）、F（青色）、C（红色）的叠加。用麦克风录下自己的声音，也可能得到类似的复杂波形；它同样可以看成一组频率的叠加。
+
+![原站插图](assets/fourier-transforms/read-008.jpeg)
 
 麦克风只记录空气压强随时间的变化，它只“看到”最终的叠加结果。所以核心问题是：怎样把这样一个信号，拆回组成它的纯频率？
 
+![原站插图](assets/fourier-transforms/read-009.jpeg)
+
 这就像把已经搅匀的多种颜料重新分开。用 Kalid Azad 的话说：“给定一杯奶昔，找出它的配方。”
+
+![原站插图](assets/fourier-transforms/read-010.jpeg)
 
 总体策略是造一台数学机器：它对某个频率的信号，与对其它频率的信号反应不同；即使这个频率混在许多频率里，它也能检测出来。比如，从复杂波形中认出隐藏的 A440。把这台机器写成公式，就是傅里叶变换。
 
@@ -57,6 +77,8 @@ $$
 熟悉极坐标的人会发现，这很像把原信号画成极坐标图。但我们多了一个可调参数：向量转得多快？图中它 2 秒转一整圈。由于长度每秒变化 3 次，最终形状像一朵有 6 个花瓣的花。
 
 为什么有 6 个花瓣？
+
+![原站插图](assets/fourier-transforms/read-011.jpeg)
 
 这里有两个不同频率：
 
@@ -101,7 +123,13 @@ $$
 
 高频铃声会在频率图右侧形成一个尖峰。
 
+![原站插图](assets/fourier-transforms/read-012.jpeg)
+
 把这个尖峰压平，就能去掉铃声。要回到时间信号，需要用逆傅里叶变换；应用之后，高频铃声就被去除了。
+
+![原站插图](assets/fourier-transforms/read-013.jpeg)
+
+![原站插图](assets/fourier-transforms/read-014.jpeg)
 
 ### 数学形式
 
@@ -132,6 +160,8 @@ g(t)e^{-2\pi ift}
 $$
 
 既给出 $t$ 时刻的信号值，也给出圆上的点。这几乎就是前面的绕圈机。
+
+![原站插图](assets/fourier-transforms/read-015.jpeg)
 
 现在需要一个公式描述重心的运动。近似方法是：在波形上采样许多时刻，看它们在绕好的图上落在哪里，再取平均：
 
@@ -164,6 +194,8 @@ $$
 例如，一个每秒 2 次的纯频率，以每秒 2 圈绕圈；无论信号多长，重心都大致停在同一位置，只是重复同一形状。
 
 但真正的傅里叶变换不同：信号持续越久，该频率处的值越大。
+
+![原站插图](assets/fourier-transforms/read-016.jpeg)
 
 对其它绕圈频率，哪怕只偏离 2 一点，时间越长，绕好的图越有机会在圆上自我平衡，增长效果就被抵消。
 
@@ -205,32 +237,12 @@ $$
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 16 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 在 A（底部黄色）和 D（中部粉色）的音符上画白线，显示它们相加后形成最终的压强—时间图（顶部绿色）。两个波同时增大时合成波高，同时减小时合成波低，其它位置会相互抵消；最终波形不是纯正弦，而是更复杂的形状。
 - 与上图类似，在某一时刻画白线，显示最终压强—时间图（顶部蓝色）是四个频率 D（粉色）、A（黄色）、F（青色）、C（红色）的叠加。
 
-![原站插图](assets/fourier-transforms/read-001.jpeg)
-![原站插图](assets/fourier-transforms/read-002.jpeg)
-![原站插图](assets/fourier-transforms/read-003.jpeg)
-![原站插图](assets/fourier-transforms/read-004.jpeg)
-![原站插图](assets/fourier-transforms/read-005.jpeg)
-![原站插图](assets/fourier-transforms/read-006.jpeg)
-![原站插图](assets/fourier-transforms/read-007.jpeg)
-![原站插图](assets/fourier-transforms/read-008.jpeg)
-![原站插图](assets/fourier-transforms/read-009.jpeg)
-![原站插图](assets/fourier-transforms/read-010.jpeg)
-![原站插图](assets/fourier-transforms/read-011.jpeg)
-![原站插图](assets/fourier-transforms/read-012.jpeg)
-![原站插图](assets/fourier-transforms/read-013.jpeg)
-![原站插图](assets/fourier-transforms/read-014.jpeg)
-![原站插图](assets/fourier-transforms/read-015.jpeg)
-![原站插图](assets/fourier-transforms/read-016.jpeg)
-
 ---
 
 来源：[But what is the Fourier Transform? A visual introduction](https://www.3blue1brown.com/lessons/fourier-transforms) · 3Blue1Brown · 中文翻译。
+

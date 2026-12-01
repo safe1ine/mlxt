@@ -8,6 +8,8 @@
 
 例如，SHA256 接收任意长度的输入，输出固定 256 位。它被认为是密码学哈希函数：计算上不可逆。更具体地说，如果想找到一个能产生指定输出的输入，没有比反复猜测、检查更好的方法。
 
+![原站插图](assets/256-bit-security/read-001.jpg)
+
 这种单向哈希函数可用于在不保存明文密码的情况下验证密码。数据库保存用户名和密码哈希；用户输入密码时，系统计算哈希并比较。看到数据库的人无法反推出密码。
 
 密码学的核心主题之一，是寻找“一个方向容易、另一个方向困难”的任务。单向哈希因此成为密码存储、数字签名、工作量证明等安全协议的基础。
@@ -20,9 +22,15 @@ SHA256 不是只有 6 种输出，而是有 $2^{256}$ 种。所以平均要猜 $
 
 人脑擅长把概念拆成小块。$2^{256}$ 是 $2^{32}$ 连续乘自己 8 次。$2^{32}$ 约为 40 亿，这个数至少还能想象；所以我们只需感受“40 亿连续乘自己 8 次”有多大。
 
+![原站插图](assets/256-bit-security/read-002.jpg)
+
 ### 每秒 40 亿次哈希
 
 现代 GPU 可以极快地并行计算。专门编程让 GPU 反复运行哈希函数，一块很好的 GPU 每秒可以做到略低于 10 亿次哈希。
+
+![原站插图](assets/256-bit-security/read-003.jpg)
+
+![原站插图](assets/256-bit-security/read-004.jpg)
 
 假设一台电脑装满额外 GPU，每秒能猜 40 亿次。于是第一个“40 亿”是每台电脑每秒的哈希数。
 
@@ -30,15 +38,27 @@ SHA256 不是只有 6 种输出，而是有 $2^{256}$ 种。所以平均要猜 $
 
 再想象 40 亿台这样的 GPU 电脑。作为对比，Google 不公开服务器数量，但估计在数百万台量级。
 
+![原站插图](assets/256-bit-security/read-005.jpg)
+
+![原站插图](assets/256-bit-security/read-006.jpg)
+
 现实中大多数服务器远没有这么强；但如果 Google 把所有服务器换成这种机器，40 亿台大约相当于 1000 个“超级 Google”，我称之为一个 KiloGoogle++。
 
 ### 40 亿个 KiloGoogle
 
 地球约有 79 亿人。想象把略多于一半的人，每人配一个 KiloGoogle。
 
+![原站插图](assets/256-bit-security/read-007.jpg)
+
+![原站插图](assets/256-bit-security/read-008.jpg)
+
 ### 40 亿个地球
 
 再想象 40 亿个这样的地球。银河系有 1000 亿到 4000 亿颗恒星；这相当于银河系中约 1% 的恒星各有一个地球，而每个地球上有一半人拥有自己的 KiloGoogle。
+
+![原站插图](assets/256-bit-security/read-009.jpg)
+
+![原站插图](assets/256-bit-security/read-010.jpg)
 
 ### 40 亿个银河系
 
@@ -50,17 +70,27 @@ $$
 
 次猜测。
 
+![原站插图](assets/256-bit-security/read-011.jpg)
+
+![原站插图](assets/256-bit-security/read-012.jpg)
+
 ### 40 亿秒
 
 40 亿秒约为 126 年。这仍是一段值得把秘密藏起来的时间——也许你想给曾曾曾孙留下一份数字宝藏。
+
+![原站插图](assets/256-bit-security/read-013.jpg)
 
 ### 40 亿秒的平方
 
 40 亿乘以 126 年，约为 5070 亿年，约为宇宙年龄的 37 倍。地球早就被太阳吞没了；希望那时没人还在意你的密码。
 
+![原站插图](assets/256-bit-security/read-014.jpg)
+
 ### 40 亿分之一的成功率
 
 所以，即使你拥有“每人一个 KiloGoogle 的 multi-planetary 千兆星系超级计算机”，让它猜测 37 倍宇宙年龄的时间，它找到正确猜测的概率仍然只有 40 亿分之一。
+
+![原站插图](assets/256-bit-security/read-015.jpg)
 
 ## 现代比特币哈希
 
@@ -76,25 +106,7 @@ ASIC 是为比特币挖矿专门设计的硬件。放弃通用计算、为单一
 
 其他攻击，比如用生日攻击寻找哈希碰撞，平均只需要 $2^{128}$ 次猜测。量子计算机可以运行 Grover 算法反演哈希，但也需要 $2^{128}$ 次迭代。如果担心量子计算机，可以把输出加倍到 512 位，从而在经典计算机上获得与 256 位相同的安全性。
 
-## 原站插图
-
-以下 15 张图按原站 Read 页顺序保留。
-![原站插图](assets/256-bit-security/read-001.jpg)
-![原站插图](assets/256-bit-security/read-002.jpg)
-![原站插图](assets/256-bit-security/read-003.jpg)
-![原站插图](assets/256-bit-security/read-004.jpg)
-![原站插图](assets/256-bit-security/read-005.jpg)
-![原站插图](assets/256-bit-security/read-006.jpg)
-![原站插图](assets/256-bit-security/read-007.jpg)
-![原站插图](assets/256-bit-security/read-008.jpg)
-![原站插图](assets/256-bit-security/read-009.jpg)
-![原站插图](assets/256-bit-security/read-010.jpg)
-![原站插图](assets/256-bit-security/read-011.jpg)
-![原站插图](assets/256-bit-security/read-012.jpg)
-![原站插图](assets/256-bit-security/read-013.jpg)
-![原站插图](assets/256-bit-security/read-014.jpg)
-![原站插图](assets/256-bit-security/read-015.jpg)
-
 ---
 
 来源：[How secure is 256 bit security?](https://www.3blue1brown.com/lessons/256-bit-security) · 3Blue1Brown · 中文翻译。
+

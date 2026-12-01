@@ -16,43 +16,67 @@ Grothendieck 在某种意义上是我心中的数学偶像。我很喜欢这句�
 
 假设你每秒记录速度，画出图像。
 
+![原站插图](assets/integration/read-001.svg)
+
 也许你发现一个很好的速度模型（米/秒）：
 
 $$
 v(t)=t(8-t)
 $$
 
+![原站插图](assets/integration/read-002.svg)
+
 ## 速度与距离的关系
 
 你可能记得系列第二章的相反情形：已知距离函数 $s(t)$，想求速度函数。我展示了距离—时间函数的导数给出速度—时间函数。
 
+![原站插图](assets/integration/read-003.svg)
+
 所以在当前情形，只知道速度函数；求距离函数 $s(t)$，就变成问：哪个函数的导数是 $-t^2+8t$？这通常叫求“原函数”。
+
+![原站插图](assets/integration/read-004.svg)
 
 确实，我们最后会这样做；你甚至可以停下来，先对 $v(t)=-t^2+8t$ 试一试。
 
+![原站插图](assets/integration/read-005.svg)
+
 但首先，我想用本文大部分篇幅展示：这个问题与“求速度曲线下方的面积”有什么关系；因为这会为数学和科学中一整类“积分问题”建立直觉。
+
+![原站插图](assets/integration/read-006.svg)
 
 图中高亮 $v(t)=-t^2+8t$ 曲线下方的面积。纵轴是速度（米/秒），横轴是时间。
 
 先注意：如果汽车匀速，问题会简单得多。只要用速度（米/秒）乘时间（秒），就得到米数。
 
+![原站插图](assets/integration/read-007.svg)
+
 这个距离可以看成一个面积。把距离看成面积可能有点怪，我也理解；但在这张图里，横轴单位是秒，纵轴单位是米/秒，面积单位自然就是米。困难在于速度不恒定，每个瞬间都在变。
 
 如果速度只在少数点变化，也会简单很多：比如第一秒不动，然后突然跳到 7 米/秒，保持一秒，再跳，等等。
 
+![原站插图](assets/integration/read-008.svg)
+
 这对司机很不舒服，物理上也不可能，但计算会直接很多：每个区间用常数速度乘时间变化，再把各段距离加起来。
 
+![原站插图](assets/integration/read-009.svg)
+
 所以我们的做法是：把速度函数近似成在许多小区间上恒定；然后像微积分常见的那样，看细化近似如何把我们带到精确结果。
+
+![原站插图](assets/integration/read-010.svg)
 
 注意，随着划分越来越多，这些近似开始接近曲线下方面积的真实形状。
 
 用具体数字说明。把 0 到 8 秒切成许多小间隔，每个宽 $dt$，比如 0.25 秒。取一个区间，比如 $t=1$ 到 1.25。现实中汽车从 7 米/秒加速到约 8.4 米/秒（代入速度公式）。
+
+![原站插图](assets/integration/read-011.svg)
 
 我们想把这个区间内的运动近似为匀速。理由是我们只会处理匀速情形。常数可以选 7 到 8.4 之间任何值，关系不大。
 
 唯一重要的是：无论近似序列是什么，当 $dt$ 越来越小时，它越来越好。把汽车旅程看成“许多小段匀速 + 速度跳变”，当跳变间隔越来越短，它就越接近现实。
 
 方便起见，用每个区间起点的真实速度作为该区间速度，也就是图在左端的高度；本例是 7。
+
+![原站插图](assets/integration/read-012.svg)
 
 所以这个区间内，按近似，汽车走了：
 
@@ -66,13 +90,21 @@ $$
 
 我要用一种有点奇怪的方式写出所有矩形面积之和。取符号 $\int$，它像拉长的“S”，代表 sum；下面写 0，上面写 8，表示时间从 0 到 8 秒。
 
+![原站插图](assets/integration/read-013.svg)
+
 每个时间步加的量是 $v(t)\cdot dt$，可以看成图上对应矩形的面积。
 
+![原站插图](assets/integration/read-014.svg)
+
 这个记号隐含两件事。第一，$dt$ 有两个作用：它是每个被加量的因子，也表示采样时间步之间的间距。所以 $dt$ 变小时，每个矩形面积变小，但矩形数量增加；更薄的矩形需要更多个才能填满空间。第二，我们不用通常的求和符号 $\sum$，是因为这个表达式不是某个具体 $dt$ 下的具体和；它表示当 $dt\to0$ 时这个和趋近什么。
+
+![原站插图](assets/integration/read-015.svg)
 
 当 $dt\to0$，矩形面积趋近曲线与横轴围成的面积。
 
 记住，$dt$ 越小，对原问题“汽车走了多远”的近似越近。所以这个和的极限值——曲线下面积——给出精确、未近似的答案。
+
+![原站插图](assets/integration/read-016.svg)
 
 曲线下面积等于行驶距离。
 
@@ -92,9 +124,15 @@ $$
 
 在速度例子里，把右端点想成变量 $T$。
 
+![原站插图](assets/integration/read-017.svg)
+
 于是把速度函数在 0 到 $T$ 之间的积分，即曲线在这两个输入之间的面积，看成一个函数，其中上限是变量。这个面积表示汽车在 $T$ 秒内走的距离，对吧？所以它其实是距离—时间函数 $s(T)$。
 
+![原站插图](assets/integration/read-018.svg)
+
 现在问：这个函数的导数是什么？一方面，距离的微小变化除以时间的微小变化就是速度；这是速度的含义。另一方面，可以纯粹从图和面积看出，而且这种看法更容易推广到其他积分问题。
+
+![原站插图](assets/integration/read-019.svg)
 
 给输入一个微小 $dT$，面积增加一小条 $ds$。细条高度是图在该点的高度 $v(T)$，宽度是 $dT$。$dT$ 足够小时，可把细条看成矩形。所以细条面积：
 
@@ -110,11 +148,17 @@ $$
 
 即在起点时刻的速度值。
 
+![原站插图](assets/integration/read-020.svg)
+
 这非常通用：任何“曲线下面积函数”的导数，都等于定义曲线的函数本身。
+
+![原站插图](assets/integration/read-021.svg)
 
 ## 求原函数
 
 所以如果速度是 $t(8-t)$，$s$ 应该是什么？哪个函数的导数是 $t(8-t)$？这里要动手算。
+
+![原站插图](assets/integration/read-022.svg)
 
 先展开为 $8t-t^2$。逐项看：哪个函数导数是 $8t$？知道 $t^2$ 的导数是 $2t$，所以把 $t^2$ 放大 4 倍，$4t^2$ 的导数就是 $8t$。
 
@@ -136,7 +180,11 @@ $$
 
 但有一条信息还没用：积分的下限。当右端点拖回左端点时，积分必须为 0，对吧？
 
+![原站插图](assets/integration/read-023.svg)
+
 汽车从 0 秒到 0 秒走的距离是 0。所以这个面积作为 $T$ 的函数，是内部函数的原函数；要选常数，就减去原函数在下限处的值。这样从下限到下限的积分确实是 0。
+
+![原站插图](assets/integration/read-024.svg)
 
 碰巧我们这里的函数在 $t=0$ 处为 0，所以这个具体例子不用减什么。8 秒内总距离就是表达式在 $T=8$ 处的值：
 
@@ -148,11 +196,17 @@ $$
 
 更典型的例子是 1 到 7 的积分，即图中面积，表示 1 秒到 7 秒走的距离。
 
+![原站插图](assets/integration/read-025.svg)
+
 做法是：求原函数在上限 7 处的值，减去在下限 1 处的值。注意，选哪个原函数无所谓；如果它加了常数 5，这个常数会抵消。
 
 ## 基本定理
 
 更一般地，任何时候想积分某个函数——记住，可以想成把一定范围内所有 $f(x)\cdot dx$ 相加，再问 $dx\to0$ 时和趋近什么——第一步是找原函数 $F(x)$，其导数是积分里的函数。然后积分等于 $F$ 在上限的值减去在下限的值。这叫“微积分基本定理”。
+
+![原站插图](assets/integration/read-026.svg)
+
+![原站插图](assets/integration/read-027.svg)
 
 疯狂之处在于：积分，作为所有细矩形和的极限，考虑了从下限到上限连续统中的每一个输入；这正是“integrate（整合）”一词的含义。但实际计算时，用原函数只看两个输入：上限和下限。几乎像作弊！求原函数的过程，隐含地打包了上下限之间所有值相加所需的全部信息。
 
@@ -160,11 +214,19 @@ $$
 
 这个概念信息量很大，回顾一下。我们想只看速度表，算出汽车走了多远；难点是速度一直在变。
 
+![原站插图](assets/integration/read-028.svg)
+
 如果把运动近似成多个区间匀速，每个区间用乘法算距离，再加起来。这些乘积之和可看成许多细矩形面积之和。
+
+![原站插图](assets/integration/read-029.svg)
 
 原问题越来越好的近似，对应矩形集合的总面积越来越接近曲线在起止时间之间的面积。所以曲线下面积就是真实、处处变化的速度所走的精确距离。
 
+![原站插图](assets/integration/read-030.svg)
+
 把面积看成右端点可变的函数，可以推出：面积函数的导数等于图在每个点的高度。
+
+![原站插图](assets/integration/read-031.svg)
 
 这就是关键！所以要求面积函数，就问：哪个函数的导数是 $v(t)$？
 
@@ -174,61 +236,29 @@ $$
 
 最后提一个重要概念：负面积。如果速度在某处为负，表示汽车倒退。微小时间内的微小距离 $ds$ 仍约等于速度乘微小时间；只是速度是负数，所以距离变化也是负数。
 
+![原站插图](assets/integration/read-032.jpg)
+
 细矩形如果落到横轴下方，它的面积表示倒着走的距离；如果想求起点到终点的位移，就要减去它。积分普遍如此：图像低于横轴时，下方面积算负。常听到的说法是：积分衡量图像与横轴之间的“有符号面积”。
 
 ## 下一课
 
 下一课会带来更多积分与曲线下面积的情境，以及基本定理的其他直觉。
 
+![原站插图](assets/integration/read-033.jpg)
+
 ## 致谢
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 33 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 图中高亮 $v(t)=-t^2+8t$ 曲线下方的面积。纵轴是速度（米/秒），横轴是时间。
 - 随着划分越来越多，这些近似开始接近曲线下方面积的真实形状。
 - 当 $dt\to0$，矩形面积趋近曲线与横轴围成的面积。
 - 曲线下面积等于行驶距离。
 - 当 $dt\to0$，总面积越来越接近曲线下面积，即起止时间之间的精确距离。
-![原站插图](assets/integration/read-001.svg)
-![原站插图](assets/integration/read-002.svg)
-![原站插图](assets/integration/read-003.svg)
-![原站插图](assets/integration/read-004.svg)
-![原站插图](assets/integration/read-005.svg)
-![原站插图](assets/integration/read-006.svg)
-![原站插图](assets/integration/read-007.svg)
-![原站插图](assets/integration/read-008.svg)
-![原站插图](assets/integration/read-009.svg)
-![原站插图](assets/integration/read-010.svg)
-![原站插图](assets/integration/read-011.svg)
-![原站插图](assets/integration/read-012.svg)
-![原站插图](assets/integration/read-013.svg)
-![原站插图](assets/integration/read-014.svg)
-![原站插图](assets/integration/read-015.svg)
-![原站插图](assets/integration/read-016.svg)
-![原站插图](assets/integration/read-017.svg)
-![原站插图](assets/integration/read-018.svg)
-![原站插图](assets/integration/read-019.svg)
-![原站插图](assets/integration/read-020.svg)
-![原站插图](assets/integration/read-021.svg)
-![原站插图](assets/integration/read-022.svg)
-![原站插图](assets/integration/read-023.svg)
-![原站插图](assets/integration/read-024.svg)
-![原站插图](assets/integration/read-025.svg)
-![原站插图](assets/integration/read-026.svg)
-![原站插图](assets/integration/read-027.svg)
-![原站插图](assets/integration/read-028.svg)
-![原站插图](assets/integration/read-029.svg)
-![原站插图](assets/integration/read-030.svg)
-![原站插图](assets/integration/read-031.svg)
-![原站插图](assets/integration/read-032.jpg)
-![原站插图](assets/integration/read-033.jpg)
 
 ---
 
 来源：[Integration and the fundamental theorem of calculus](https://www.3blue1brown.com/lessons/integration) · 3Blue1Brown · 中文翻译。
+

@@ -1,12 +1,18 @@
-# 微型 LLM
+# 大语言模型简明介绍
 
 LLM 的轻量入门，为后续课程打基础。
 
 想象你偶然发现一个短电影剧本，描述人与 AI 助手的场景。剧本有人的提问，但 AI 回答被撕掉了。
 
+![原站插图](assets/mini-llm/read-001.jpg)
+
 假设你还有一台强机器：输入任意文本，给出合理的下一个词预测。你可以把现有剧本输入，看它预测 AI 回答的第一个词，然后不断重复，让剧本逐渐补全对话。
 
+![原站插图](assets/mini-llm/read-002.jpg)
+
 机器输入“Can you explain...a semiconductor device...”后，预测词“used”。
+
+![原站插图](assets/mini-llm/read-003.jpg)
 
 机器输入“Can you explain...semiconductor device used...”后，预测词“to”。
 
@@ -18,11 +24,19 @@ LLM 的轻量入门，为后续课程打基础。
 
 它不会确定地只预测一个词，而是给所有可能的下一个词分配概率。
 
+![原站插图](assets/mini-llm/read-004.jpg)
+
 构建聊天机器人，先铺一些文本，描述用户与假设 AI 助手的交互。
+
+![原站插图](assets/mini-llm/read-005.jpg)
 
 然后加上用户输入，作为交互的第一部分。
 
+![原站插图](assets/mini-llm/read-006.jpg)
+
 最后让模型反复预测假设 AI 助手接下来会说的词，展示给用户。
+
+![原站插图](assets/mini-llm/read-007.jpg)
 
 把绿色文本、用户输入、模型已生成内容喂给模型，产生概率分布，模型选择词“option”。
 
@@ -34,19 +48,29 @@ LLM 的轻量入门，为后续课程打基础。
 
 模型通过处理海量文本学习预测，通常来自互联网。
 
+![原站插图](assets/mini-llm/read-008.jpg)
+
 趣事：一个普通人要读完 GPT-3 训练所用文本，需要不休不眠、每周 7 天、连续读 2,600 多年。之后更大的模型（如 GPT-4）训练数据多得多。
 
 训练模型可以想成调一台巨大机器上的旋钮。语言模型的行为完全由许多连续值决定，通常叫参数或权重。
+
+![原站插图](assets/mini-llm/read-009.jpg)
 
 改变参数，就像改变模型对给定输入的下一个词概率。
 
 “大”语言模型的大，在于它们可能有数千亿个参数。
 
+![原站插图](assets/mini-llm/read-010.jpg)
+
 但没有人刻意设置这些参数。它们从随机开始，模型只输出胡话；然后根据大量示例文本反复改进。
 
 训练例子可以是几个词，也可以是几千词。训练方式是：把例子中除最后一个词外的全部输入模型，把预测与真实最后一个词比较。
 
+![原站插图](assets/mini-llm/read-011.jpg)
+
 然后用反向传播算法微调所有参数，使模型更可能选择真实最后一个词，更不可能选择其他词。
+
+![原站插图](assets/mini-llm/read-012.jpg)
 
 对无数万亿例子做完后，模型不仅对训练数据预测更准，对从未见过的文本也开始给出更合理预测。
 
@@ -56,13 +80,21 @@ LLM 的轻量入门，为后续课程打基础。
 
 刚才这个过程叫预训练，只是聊天机器人训练的一部分。
 
+![原站插图](assets/mini-llm/read-013.jpg)
+
 自动补全互联网随机文本的目标，与成为好 AI 助手非常不同。为此，聊天机器人还要另一种同样重要的训练：基于人类反馈的强化学习（RLHF）。
+
+![原站插图](assets/mini-llm/read-014.jpg)
 
 工人标记无帮助或有问题的预测；他们的修正进一步改变模型参数，使模型更可能给出用户偏好的预测。
 
 回看预训练，如此巨大的计算量，只有使用为并行运行大量运算而优化的特殊芯片（GPU）才可能。
 
+![原站插图](assets/mini-llm/read-015.jpg)
+
 但并非所有语言模型都容易并行。2017 年前，大多数模型一次处理一个词。后来 Google 的研究团队引入了 Transformer。
+
+![原站插图](assets/mini-llm/read-016.jpg)
 
 Transformer 不从开头读到结尾，而是一次性并行吸收全部文本。
 
@@ -70,9 +102,13 @@ Transformer 不从开头读到结尾，而是一次性并行吸收全部文本�
 
 Transformer 内部第一步（大多数其他语言模型也一样）：把每个词关联到一长串数字。因为训练过程只处理连续值，必须用数字编码语言。
 
+![原站插图](assets/mini-llm/read-017.jpg)
+
 每串数字必须以某种方式编码对应词的含义。
 
 Transformer 的独特之处是依赖一种特殊操作：注意力。它让所有数字列表相互交流，并根据上下文修正编码含义，全部并行完成。
+
+![原站插图](assets/mini-llm/read-018.jpg)
 
 例如图中，“bank”对应的数字可能根据周围“river”“jumped into”等上下文改变，编码更具体的“河岸”含义。
 
@@ -80,7 +116,11 @@ Transformer 通常还包含第二类操作：前馈神经网络/多层感知机�
 
 所有数据反复流经这两个基本操作的许多迭代。希望每串数字被丰富，编码预测下一个词所需的信息。
 
+![原站插图](assets/mini-llm/read-019.jpg)
+
 最后，对序列中最后一个向量执行一个函数；它已被输入文本的所有上下文及训练所学更新，用来预测下一个词。
+
+![原站插图](assets/mini-llm/read-020.jpg)
 
 模型预测看起来是每个可能下一个词的概率。
 
@@ -96,37 +136,13 @@ Transformer 通常还包含第二类操作：前馈神经网络/多层感知机�
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 20 张图按原站 Read 页顺序保留。
-
-### 原站图注
+## 图注
 
 - 机器输入“Can you explain...a semiconductor device...”后，预测词“used”。
 - 机器输入“Can you explain...semiconductor device used...”后，预测词“to”。
 - 把绿色文本、用户输入、模型已生成内容喂给模型，产生概率分布，模型选择词“option”。
 - 趣事：一个普通人要读完 GPT-3 训练所用文本，需要不休不眠、每周 7 天、连续读 2,600 多年。之后更大的模型（如 GPT-4）训练数据多得多。
 - 模型预测看起来是每个可能下一个词的概率。
-![原站插图](assets/mini-llm/read-001.jpg)
-![原站插图](assets/mini-llm/read-002.jpg)
-![原站插图](assets/mini-llm/read-003.jpg)
-![原站插图](assets/mini-llm/read-004.jpg)
-![原站插图](assets/mini-llm/read-005.jpg)
-![原站插图](assets/mini-llm/read-006.jpg)
-![原站插图](assets/mini-llm/read-007.jpg)
-![原站插图](assets/mini-llm/read-008.jpg)
-![原站插图](assets/mini-llm/read-009.jpg)
-![原站插图](assets/mini-llm/read-010.jpg)
-![原站插图](assets/mini-llm/read-011.jpg)
-![原站插图](assets/mini-llm/read-012.jpg)
-![原站插图](assets/mini-llm/read-013.jpg)
-![原站插图](assets/mini-llm/read-014.jpg)
-![原站插图](assets/mini-llm/read-015.jpg)
-![原站插图](assets/mini-llm/read-016.jpg)
-![原站插图](assets/mini-llm/read-017.jpg)
-![原站插图](assets/mini-llm/read-018.jpg)
-![原站插图](assets/mini-llm/read-019.jpg)
-![原站插图](assets/mini-llm/read-020.jpg)
 
 ---
 

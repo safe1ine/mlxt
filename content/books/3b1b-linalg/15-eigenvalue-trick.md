@@ -6,6 +6,8 @@
 
 想直接看技巧可以跳过；但最好让你自己重新发现，所以先铺垫。
 
+![原站插图](assets/quick-eigen/read-001.svg)
+
 快速回顾：如果线性变换对某向量的效果是把它缩放某个常数，这个向量叫变换的特征向量，缩放因子叫对应特征值，常用 $\lambda$ 表示。
 
 写成方程并整理：如果 $\lambda$ 是 $A$ 的特征值，那么矩阵 $(A-\lambda I)$ 必须把某个非零向量（特征向量）送到零向量；因此这个调整后矩阵的行列式必须为 0。
@@ -48,6 +50,8 @@ $$
 
 花点时间推导第三事实：知道两个数的平均和乘积，怎样恢复这两个数？
 
+![原站插图](assets/quick-eigen/read-002.svg)
+
 看例子。两个值围绕 7 等距，所以形如 $7\pm d$，$d$ 是距离。
 
 它们的乘积是 40。
@@ -66,7 +70,11 @@ $$
 
 两个值是 4 和 10。
 
+![原站插图](assets/quick-eigen/read-003.svg)
+
 但目标是一个快速技巧，不想每次重推。把过程写成一般公式。
+
+![原站插图](assets/quick-eigen/read-004.svg)
 
 对任意平均 $m$、乘积 $p$，距离平方是 $m^2-p$。第三事实：两个数可写成：
 
@@ -85,6 +93,8 @@ $$
 $$
 
 先想公式，在脑中陈述。
+
+![原站插图](assets/quick-eigen/read-005.svg)
 
 写下时填入 $m,p$。特征值平均等于 3 和 1 的平均，即 2，所以先写：
 
@@ -132,6 +142,8 @@ $$
 
 特征值是 9 和 1。
 
+![原站插图](assets/quick-eigen/read-006.svg)
+
 看到了吗？基本可以盯着矩阵直接写出特征值，最后只需极少量化简。
 
 这个技巧在从小例子读特征值、又不想被计算打断思路时特别有用。
@@ -142,9 +154,15 @@ $$
 
 三个矩阵对角线平均都是 0，所以特征值平均都是 0，公式特别简单。
 
+![原站插图](assets/quick-eigen/read-007.svg)
+
 特征值乘积（行列式）呢？第一个是 $0-1=-1$；第二个也像 $0-1$，只因复数要多看一会；最后一个是 $-1-0$。三个矩阵特征值都是 $\pm1$。
 
+![原站插图](assets/quick-eigen/read-008.svg)
+
 这个例子里甚至不需要公式，就能找到围绕 0 等距、乘积为 $-1$ 的两个数。
+
+![原站插图](assets/quick-eigen/read-009.svg)
 
 量子力学中，这些矩阵对应沿 $x,y,z$ 方向观察粒子自旋；特征值为 $\pm1$，对应观测到的自旋完全沿一个方向或相反方向，而不是连续取值。
 
@@ -156,6 +174,10 @@ $$
 
 不过，例子并非完全无用：真正能感到加速的是一般情况——取这些矩阵的线性组合，再算特征值。
 
+![原站插图](assets/quick-eigen/read-010.svg)
+
+![原站插图](assets/quick-eigen/read-011.svg)
+
 写成 $a$ 乘第一，加 $b$ 乘第二，加 $c$ 乘第三。物理上描述沿向量：
 
 $$
@@ -163,6 +185,8 @@ $$
 $$
 
 方向观察自旋。
+
+![原站插图](assets/quick-eigen/read-012.svg)
 
 更具体地，假设向量归一化：
 
@@ -172,23 +196,37 @@ $$
 
 看这个新矩阵，立刻能看出特征值平均仍是 0；你可以停一下确认特征值乘积仍是 $-1$，从而推出特征值。
 
+![原站插图](assets/quick-eigen/read-013.svg)
+
 而特征多项式法在这里反而更麻烦，难以心算。
+
+![原站插图](assets/quick-eigen/read-014.svg)
 
 ## 与二次公式的关系
 
 说明：用平均—乘积公式，和求特征多项式根是同一件事；必然如此。实际上，这个公式也是理解一般二次方程的好方式，有些观众可能认得。
 
+![原站插图](assets/quick-eigen/read-015.svg)
+
 给定二次式系数求根，可以看成一个谜题：知道两个值之和、之积，恢复原值。
 
+![原站插图](assets/quick-eigen/read-016.svg)
+
 具体地，如果多项式首项系数为 1，根的平均是线性系数乘以 $-1/2$（屏幕上例子是 5），根的乘积就是常数项。然后用平均—乘积公式求根。
+
+![原站插图](assets/quick-eigen/read-017.svg)
 
 可以把平均—乘积公式看成传统二次公式的轻量改写；真正优点是各项更有意义。
 
 特征值技巧的关键是：平均和乘积可直接从矩阵读出，于是能直接写根，不必想特征多项式长什么样。但要做到这一点，需要二次公式的一个“各项有意义”的版本。
 
+![原站插图](assets/quick-eigen/read-018.svg)
+
 ## 最后想法
 
 希望它不只是多一个要背的东西，而是强化其他值得知道的事实：迹、行列式与特征值的关系。想证明这些事实，可以展开一般矩阵的特征多项式，认真思考每个系数的含义。
+
+![原站插图](assets/quick-eigen/read-019.svg)
 
 非常感谢 Tim，让平均—乘积公式至少能在我们脑中停留几个月。
 
@@ -198,29 +236,7 @@ $$
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 19 张图按原站 Read 页顺序保留。
-![原站插图](assets/quick-eigen/read-001.svg)
-![原站插图](assets/quick-eigen/read-002.svg)
-![原站插图](assets/quick-eigen/read-003.svg)
-![原站插图](assets/quick-eigen/read-004.svg)
-![原站插图](assets/quick-eigen/read-005.svg)
-![原站插图](assets/quick-eigen/read-006.svg)
-![原站插图](assets/quick-eigen/read-007.svg)
-![原站插图](assets/quick-eigen/read-008.svg)
-![原站插图](assets/quick-eigen/read-009.svg)
-![原站插图](assets/quick-eigen/read-010.svg)
-![原站插图](assets/quick-eigen/read-011.svg)
-![原站插图](assets/quick-eigen/read-012.svg)
-![原站插图](assets/quick-eigen/read-013.svg)
-![原站插图](assets/quick-eigen/read-014.svg)
-![原站插图](assets/quick-eigen/read-015.svg)
-![原站插图](assets/quick-eigen/read-016.svg)
-![原站插图](assets/quick-eigen/read-017.svg)
-![原站插图](assets/quick-eigen/read-018.svg)
-![原站插图](assets/quick-eigen/read-019.svg)
-
 ---
 
 来源：[A quick trick for computing eigenvalues](https://www.3blue1brown.com/lessons/quick-eigen) · 3Blue1Brown · 中文翻译。
+

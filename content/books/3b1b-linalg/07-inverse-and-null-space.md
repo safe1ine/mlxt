@@ -30,11 +30,15 @@ $$
 
 这不仅是把方程组写成一行的记号技巧，还揭示了漂亮的几何解释。矩阵 $A$ 对应某个线性变换；解 $A\vec x=\vec v$，就是找向量 $\vec x$，使它经过变换后落在 $\vec v$。
 
+![原站插图](assets/inverse-matrices/read-001.svg)
+
 想想这意味着什么：脑中只需想“空间被挤压、变形，哪个向量落在另一个向量上”，就能握住多个变量相互交织的复杂想法。很酷吧？
 
 先从简单情况开始：两个方程、两个未知数；$A$ 是 $2\times2$ 矩阵，$\vec x,\vec v$ 都是二维向量。
 
 如何理解解，取决于 $A$ 对应的变换是把整个空间压到更低维（直线或点），还是保持完整二维。
+
+![原站插图](assets/inverse-matrices/read-002.svg)
 
 用上一章语言，分两种：$A$ 的行列式为 0，或不为 0。
 
@@ -42,13 +46,19 @@ $$
 
 先看最常见情况：行列式非零，空间没有被压成零面积直线。此时总有且只有一个向量 $\vec x$ 落在 $\vec v$ 上；把变换倒放即可找到。
 
+![原站插图](assets/inverse-matrices/read-003.svg)
+
 倒带时跟踪 $\vec v$ 的去向，会找到满足 $A\vec x=\vec v$ 的 $\vec x$。
 
 ### 逆矩阵
 
 把变换倒放，本身对应另一个线性变换，通常叫 $A$ 的逆，记作 $A^{-1}$。例如 $A$ 是逆时针转 90 度，$A^{-1}$ 就是顺时针转 90 度。
 
+![原站插图](assets/inverse-matrices/read-004.svg)
+
 如果 $A$ 是把 $\hat j$ 向右推一个单位的右向剪切，$A^{-1}$ 就是把 $\hat j$ 向左推一个单位的左向剪切。
+
+![原站插图](assets/inverse-matrices/read-005.svg)
 
 一般地，$A^{-1}$ 是唯一具有以下性质的变换：先施加 $A$，再施加 $A^{-1}$，回到起点。
 
@@ -76,13 +86,19 @@ $$
 
 和二维一样，可以倒放三维变换，找到 $\vec x$ 原本在哪。
 
+![原站插图](assets/inverse-matrices/read-006.svg)
+
 只要 $A$ 不把空间压到更低维（行列式非零），就有逆变换 $A^{-1}$：先 $A$ 再 $A^{-1}$ 等于什么都不做。用逆矩阵乘 $\vec v$，得到 $\vec x$。
 
 ## 不可逆
 
 以上只讲行列式非零。行列式为 0、变换把空间压到更低维时，没有逆。你不能把一条直线“展开”成平面；至少函数做不到。
 
+![原站插图](assets/inverse-matrices/read-007.svg)
+
 那需要把一个向量变成一整条线的向量，但函数只能一个输入对一个输出。
+
+![原站插图](assets/inverse-matrices/read-008.svg)
 
 同样，三个方程三个未知数，如果变换把三维空间压到平面、直线或点，就没有逆；这些都对应行列式 0，因为任何区域都被压成零体积。
 
@@ -90,11 +106,15 @@ $$
 
 即使没有逆，解仍可能存在；只是当变换把空间压到一条线时，$\vec v$ 必须恰好落在这条线上。
 
+![原站插图](assets/inverse-matrices/read-009.svg)
+
 你可能注意到，不同零行列式情况限制程度不同。对 $3\times3$ 矩阵，空间压成直线时存在解，比压成平面时难得多。
 
 我们有比“行列式为零”更具体的语言。变换输出是一条线（一维）时，说变换的秩为 1。
 
 如果所有向量落在某个二维平面上，秩为 2。所以“秩”指变换输出的维数。
+
+![原站插图](assets/inverse-matrices/read-010.svg)
 
 例如 $2\times2$ 矩阵，秩 2 是最好情况：基向量仍张成完整二维，行列式非零。对 $3\times3$ 矩阵，秩 2 表示空间塌缩了，但没有秩 1 那么严重。
 
@@ -108,9 +128,15 @@ $$
 
 满秩变换中，唯一落在原点的向量是零向量。但非满秩矩阵把空间压到更低维时，可能有一整堆向量落在零上。二维变换把空间压到一条线时，另一条不同方向的直线上全是落到原点的向量。
 
+![原站插图](assets/inverse-matrices/read-011.svg)
+
 三维变换把空间压到平面时，有一条直线的向量落到原点。
 
+![原站插图](assets/inverse-matrices/read-012.svg)
+
 三维变换把空间压到直线时，有一整个平面的向量落到原点。
+
+![原站插图](assets/inverse-matrices/read-013.svg)
 
 这些落到原点的向量集合，叫矩阵的“零空间”或“核”。它是“变成零”的向量空间。就线性方程组而言，如果 $\vec v$ 恰好是零向量，零空间给出方程的所有可能解。
 
@@ -124,23 +150,7 @@ $$
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 13 张图按原站 Read 页顺序保留。
-![原站插图](assets/inverse-matrices/read-001.svg)
-![原站插图](assets/inverse-matrices/read-002.svg)
-![原站插图](assets/inverse-matrices/read-003.svg)
-![原站插图](assets/inverse-matrices/read-004.svg)
-![原站插图](assets/inverse-matrices/read-005.svg)
-![原站插图](assets/inverse-matrices/read-006.svg)
-![原站插图](assets/inverse-matrices/read-007.svg)
-![原站插图](assets/inverse-matrices/read-008.svg)
-![原站插图](assets/inverse-matrices/read-009.svg)
-![原站插图](assets/inverse-matrices/read-010.svg)
-![原站插图](assets/inverse-matrices/read-011.svg)
-![原站插图](assets/inverse-matrices/read-012.svg)
-![原站插图](assets/inverse-matrices/read-013.svg)
-
 ---
 
 来源：[Inverse matrices, column space, and null space](https://www.3blue1brown.com/lessons/inverse-matrices) · 3Blue1Brown · 中文翻译。
+

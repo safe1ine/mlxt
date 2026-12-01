@@ -13,23 +13,43 @@ Frink：即使是最愚钝、拥有双曲拓扑高等学位的人也该明显看
 
 考虑一个输入、输出都是三维向量的线性变换。
 
+![原站插图](assets/3d-transformations/read-001.svg)
+
 和二维一样，可以把它可视化为输入向量移动到输出向量。
+
+![原站插图](assets/3d-transformations/read-002.svg)
 
 理解整个变换，就想象每个可能向量移动到对应输出。
 
+![原站插图](assets/3d-transformations/read-003.svg)
+
 所有向量同时画成箭头会很拥挤。改为变换网格，保持网格线平行等距，从而感受函数行为。
+
+![原站插图](assets/3d-transformations/read-004.svg)
 
 和二维一样，变换完全由基向量去哪决定。但现在有三个基向量：$x$ 方向的单位向量 $\hat{\imath}$、$y$ 方向的 $\hat{\jmath}$、$z$ 方向的 $\hat{k}$。
 
+![原站插图](assets/3d-transformations/read-005.svg)
+
 实际上，只跟踪基向量更容易，因为代表所有点的完整三维网格会乱。背景保留原坐标轴，思考三个基向量落点的坐标。
+
+![原站插图](assets/3d-transformations/read-006.svg)
 
 把三个结果向量的坐标记录为 $3\times3$ 矩阵的列。九个数字就完全描述了变换。
 
+![原站插图](assets/3d-transformations/read-007.svg)
+
 看坐标 $x,y,z$ 的向量落在哪，推理和二维几乎一样：每个坐标都是缩放对应基向量的指令，缩放后相加得到原向量。
+
+![原站插图](assets/3d-transformations/read-008.svg)
 
 关键和二维一样：这个“缩放再相加”的过程，在变换前后都成立。注意下图坐标轴是倾斜的：
 
+![原站插图](assets/3d-transformations/read-009.svg)
+
 要看向量落点，把坐标分别乘矩阵对应列，再把三个结果相加。
+
+![原站插图](assets/3d-transformations/read-010.svg)
 
 给定矩阵：
 
@@ -49,9 +69,13 @@ $$
 
 输出向量是什么？可参考基向量落点可视化。
 
+![原站插图](assets/3d-transformations/read-011.svg)
+
 ## 例子
 
 考虑绕 $y$ 轴旋转 90 度的变换。
+
+![原站插图](assets/3d-transformations/read-012.svg)
 
 $\hat{\imath}$ 落到：
 
@@ -77,7 +101,11 @@ $$
 
 两个矩阵相乘也类似二维：看到两个 $3\times3$ 矩阵相乘，先施加右边矩阵的变换，再施加左边矩阵的变换。
 
+![原站插图](assets/3d-transformations/read-013.svg)
+
 结果变换就是两个矩阵依次作用后的组合。
+
+![原站插图](assets/3d-transformations/read-014.svg)
 
 三维矩阵乘法对计算机图形学和机器人学非常重要；三维旋转很难直接描述，但拆成不同变换的复合就更容易理解。
 
@@ -93,24 +121,7 @@ $$
 
 感谢支持本课制作的赞助者。
 
-## 原站插图
-
-以下 14 张图按原站 Read 页顺序保留。
-![原站插图](assets/3d-transformations/read-001.svg)
-![原站插图](assets/3d-transformations/read-002.svg)
-![原站插图](assets/3d-transformations/read-003.svg)
-![原站插图](assets/3d-transformations/read-004.svg)
-![原站插图](assets/3d-transformations/read-005.svg)
-![原站插图](assets/3d-transformations/read-006.svg)
-![原站插图](assets/3d-transformations/read-007.svg)
-![原站插图](assets/3d-transformations/read-008.svg)
-![原站插图](assets/3d-transformations/read-009.svg)
-![原站插图](assets/3d-transformations/read-010.svg)
-![原站插图](assets/3d-transformations/read-011.svg)
-![原站插图](assets/3d-transformations/read-012.svg)
-![原站插图](assets/3d-transformations/read-013.svg)
-![原站插图](assets/3d-transformations/read-014.svg)
-
 ---
 
 来源：[Three-dimensional linear transformations](https://www.3blue1brown.com/lessons/3d-transformations) · 3Blue1Brown · 中文翻译。
+
