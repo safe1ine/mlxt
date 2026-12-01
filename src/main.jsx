@@ -56,7 +56,7 @@ function HeaderPicker({book,chapter,items,groups}) {
           : items.map(item=><li key={item.id} aria-current={item.id===selected.id?'true':undefined}>
             <a href={chapter?href(book,item):href(item)} className={item.id===selected.id?'bg-base-200':''} onClick={close}>
               <span className="flex w-full min-w-0 items-center gap-3 py-1">
-                {chapter?<span className="badge badge-ghost badge-sm shrink-0">{item.id}</span>:<img className="h-11 w-16 shrink-0 rounded-field object-cover" src={item.cover} alt="" loading="lazy"/>}
+                {chapter?<span className="badge badge-ghost badge-sm shrink-0">{item.id}</span>:<img className="aspect-video w-16 shrink-0 rounded-field object-cover" src={item.cover} alt="" loading="lazy"/>}
                 <span className="min-w-0 flex-1"><span className="block font-semibold leading-snug">{item.title}</span>
                   <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-base-content/70">{chapter?item.preview:item.desc}</span></span>
                 {item.id===selected.id&&<Check size={15} className="shrink-0 text-primary" aria-hidden="true"/>}

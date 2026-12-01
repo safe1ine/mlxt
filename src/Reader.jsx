@@ -248,10 +248,10 @@ return <div>
       </fieldset>
     <div className="modal-action"><button className="btn" onClick={()=>setDraft(null)}>取消</button><button disabled={saving||!text.trim()} className="btn btn-primary" onClick={async()=>{setSaving(true);try{await add({quote:draft.quote,offset:draft.offset,prefix:draft.prefix,suffix:draft.suffix,version:ch.version,text:text.trim()});setDraft(null);focusPanel('notes');notify('笔记已保存')}catch(e){notify(e.message)}finally{setSaving(false)}}}>保存笔记</button></div></Modal>}
   {(readIntro||qualified)&&<Modal title={qualified?'要将本章标为已读吗？':'标为已读'} close={dismissRead}>
-    <p>{qualified?'你已连续答对本章 5 道题。':'连续答对本章 5 道题即可标为已读，也可以跳过测试，直接标记。'}</p>
+    <p>{qualified?'你已连续答对本章 5 道题。':'请先连续答对本章 5 道不同的题，再标为已读。'}</p>
     {readError&&<p role="alert" className="text-error">{readError}</p>}
     <div className="modal-action flex-wrap"><button disabled={marking} className="btn" onClick={dismissRead}>{qualified?'暂不标记':'取消'}</button>
-      <button disabled={marking} className={qualified?'btn btn-primary':'btn'} onClick={confirmRead}>{marking?'保存中…':qualified?'标为已读':'强制标为已读'}</button>
+      {qualified&&<button disabled={marking} className="btn btn-primary" onClick={confirmRead}>{marking?'保存中…':'标为已读'}</button>}
       {!qualified&&<button className="btn btn-primary" disabled={marking||!aiReady} onClick={()=>{setReadIntro(false);setReadError('');focusPanel('quiz');quiz.next()}}>开始测试</button>}</div></Modal>}
   {confirmClear&&<Modal title="清除本章聊天记录？" close={()=>setConfirmClear(false)}>
     <p>只清除当前账号在此浏览器中与《{ch.title}》有关的对话，无法恢复。其他章节和笔记不受影响。</p>
