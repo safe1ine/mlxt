@@ -1,391 +1,365 @@
 # 反向传播的微积分
 
-反向传播的数学——神经网络借以学习的算法。
+反向传播的数学，即神经网络学习的算法。
 
-*2017 年 11 月 3 日 · 讲解 Grant Sanderson · 文字改编 Josh Pullen · [观看视频](https://www.youtube.com/watch?v=tIeHLnjs5U8)*
+前提：你已读上一部分，对反向传播有直觉。这里更正式，深入微积分。觉得困惑很正常，务必停下来思考。
 
-这一课有一个硬性前提：你读过上一课，也就是反向传播算法的直观讲解。这里我们会更正式一些，深入相关微积分。觉得有点困惑很正常，记得随时暂停、消化。
+快速提醒：反向传播是计算网络代价函数梯度的算法。
 
-快速回顾：反向传播是一种计算网络代价函数梯度的算法。
+梯度向量的分量，是代价函数对网络各权重和偏置的偏导数；反向传播帮我们找的就是这些导数。
 
-$$
-\nabla C =
-\left[\begin{array}{c}
-\frac{\partial C}{\partial w^{(1)}} \\[0.6em]
-\frac{\partial C}{\partial b^{(1)}} \\[0.4em]
-\vdots \\[0.4em]
-\frac{\partial C}{\partial w^{(L)}} \\[0.6em]
-\frac{\partial C}{\partial b^{(L)}}
-\end{array}\right]
-$$
+上一课讲直觉；现在把直觉与微积分连接起来。
 
-梯度向量的每个元素，都是代价函数对网络中不同权重和偏置的偏导数；所以反向传播真正帮我们找的，就是这些导数。
+（不熟微积分，我有一整套相关课程。）
 
-上一课我们讲了反向传播如何工作的直觉；现在重点是把这种直觉和相应的微积分联系起来。
-
-（如果对相关微积分不熟悉，我有[一整个系列](/topics/calculus)讲这个主题。）
-
-主要目标是展示机器学习中的人如何在网络语境下思考链式法则；这可能和大多数微积分入门课的讲法不太一样。
+主要目标：展示机器学习中人们通常如何在网络语境下思考链式法则；这与入门微积分课的感觉不同。
 
 ## 用反向传播计算梯度
 
-从一个极简网络开始：每层只有一个神经元。
+从极简网络开始：每层只有一个神经元。
 
-![简单网络](assets/backpropagation-calculus/simple-network.svg)
+从非常简单的网络开始。
 
-*从一个非常简单的神经网络开始。*
+这个网络由 3 个权重（每条连接一个）和 3 个偏置（除第一层外每个神经元一个）决定。目标：理解改变每个参数如何影响代价，从而知道哪些调整最有效降低代价。
 
-这个网络由 $3$ 个权重（每条连接一个）和 $3$ 个偏置（除第一个神经元外，每个神经元一个）决定。目标是理解改变它们各自会如何影响代价函数，从而知道哪些调整能最有效地降低代价。
+这六个权重和偏置对代价函数影响多强？
 
-![简单网络的权重与偏置](assets/backpropagation-calculus/simple-weights-and-biases.svg)
+先关注最后两个神经元之间的连接。把最后神经元的激活值记作 $a^{(L)}$，上标表示层；上一层神经元激活值为 $a^{(L-1)}$。
 
-*这六个权重和偏置对代价函数的值影响有多大？*
+按所在层标记激活值，$L$ 是最后一层。
 
-先只关注最后两个神经元之间的连接。用上标 $L$ 标记最后一个神经元的激活值，表示它所在的层；因此前一个神经元的激活值是 $a^{(L-1)}$。
+说明：这些不是指数，只是层的索引；下标留给以后不同神经元索引。
 
-![激活值标记](assets/backpropagation-calculus/activation-labels.jpg)
-
-*我们根据神经元所在的层来标记激活值，其中 $L$ 是网络的最后一层。*
-
-说明一下：这些不是指数，只是标记我们在说哪一层；因为后面要留出下标来表示不同的索引。
-
-假设对某个训练样本，期望输出是 $\textcolor{orange}{y}$。那么单个训练样本的代价是
+设某训练样本期望输出为 $y$。那么单样本代价：
 
 $$
-\textcolor{red}{C_0}=\left(a^{(L)}-\textcolor{orange}{y}\right)^2.
+C_0=(a^{(L)}-y)^2
 $$
 
-![单样本代价](assets/backpropagation-calculus/cost-of-one-example.jpg)
+单样本代价就是实际输出与期望输出之差的平方。
 
-*这个训练样本给网络带来的代价，就是实际输出与期望输出之差的平方。*
+最后激活值 $a^{(L)}$ 由权重、偏置和上一层激活值决定，再经过 sigmoid 或 ReLU 等非线性函数。
 
-提醒一下，最后一个激活值 $a^{(L)}$ 由一个权重、一个偏置和前一个神经元的激活值决定，再经过 sigmoid 或 ReLU 之类的特殊非线性函数。
-
-$$
-a^{(L)}=\sigma\left(\textcolor{blue}{w^{(L)}}a^{(L-1)}+\textcolor{pink}{b^{(L)}}\right)
-$$
-
-给这个加权和起个特别的名字会方便些，比如 $\textcolor{green}{z}$，上标与激活值相同：
+给加权和起名 $z$，上标与激活值一致：
 
 $$
-\begin{aligned}
-\textcolor{green}{z^{(L)}}&=\textcolor{blue}{w^{(L)}}a^{(L-1)}+\textcolor{pink}{b^{(L)}}\\
-a^{(L)}&=\sigma\left(\textcolor{green}{z^{(L)}}\right)
-\end{aligned}
+z^{(L)}=w^{(L)}a^{(L-1)}+b^{(L)}
 $$
 
-可以这样理解：权重、前一个激活值和偏置一起算出 $\textcolor{green}{z^{(L)}}$，它再算出 $a^{(L)}$，而 $a^{(L)}$ 与常数 $\textcolor{orange}{y}$ 一起算出代价。
-
-![依赖树](assets/backpropagation-calculus/tree.jpg)
-
-*这棵树展示了网络中哪些值依赖哪些值。*
-
-当然，$a^{(L-1)}$ 也受它自己的权重和偏置影响，所以这棵树其实还能往上延伸……
-
-![扩展的依赖树](assets/backpropagation-calculus/tree-extended.jpg)
-
-……但现在先不管。
-
-这些全都只是数字，所以把每个变量想成有一条自己的小坐标轴会很好。
-
-![带坐标轴的依赖树](assets/backpropagation-calculus/tree-with-number-lines.jpg)
-
-*每个变量的值，都可以放在它自己的小坐标轴上。*
-
-### 计算第一个导数
-
-第一个目标是理解代价 $\textcolor{red}{C_0}$ 对权重 $\textcolor{blue}{w^{(L)}}$ 的微小变化有多敏感，也就是求导数
-
 $$
-\frac{\textcolor{red}{\partial C_0}}{\textcolor{blue}{\partial w^{(L)}}}.
+a^{(L)}=\sigma\left(z^{(L)}\right)
 $$
 
-看到 $\textcolor{blue}{\partial w^{(L)}}$ 时，把它想成「对 $\textcolor{blue}{w^{(L)}}$ 的一个微小拨动」，比如改变 $0.01$；把 $\textcolor{red}{\partial C_0}$ 想成「由此造成的代价的微小变化」。我们要的是它们的比值。
+可以这样理解：权重、上一层激活值、偏置一起算出 $z^{(L)}$，再算出 $a^{(L)}$，再与常数 $y$ 一起算出代价。
 
-概念上，对 $\textcolor{blue}{w^{(L)}}$ 的微小拨动会引起 $\textcolor{green}{z^{(L)}}$ 的微小变化，进而引起 $a^{(L)}$ 的变化，而 $a^{(L)}$ 直接影响代价 $\textcolor{red}{C_0}$。
+这棵树显示网络中哪些值依赖哪些值。
 
-所以我们把它拆开：先取 $\textcolor{green}{z^{(L)}}$ 的微小变化与 $\textcolor{blue}{w^{(L)}}$ 的微小变化之比，也就是 $\textcolor{green}{z^{(L)}}$ 对 $\textcolor{blue}{w^{(L)}}$ 的导数；再取 $a^{(L)}$ 的微小变化与引起它的 $\textcolor{green}{z^{(L)}}$ 的微小变化之比；最后取 $\textcolor{red}{C_0}$ 的最终变化与 $a^{(L)}$ 的中间变化之比。
+当然，$a^{(L-1)}$ 也受自己的权重和偏置影响，所以树还向上延伸……
 
-![链式法则拆解](assets/backpropagation-calculus/chain-rule-breakdown.svg)
+但先不关注那里。
 
-这就是链式法则：把这三个比值乘起来，就得到 $\textcolor{red}{C_0}$ 对 $\textcolor{blue}{w^{(L)}}$ 微小变化的敏感度。
+这些都是数，可以把每个变量想成有自己的小数字线。
 
-#### 组成它的各个导数
+每个变量都有一个值，可放在自己的小数字线上。
 
-我们已经把想要求的导数拆成了组成部分，现在只需算出这三个单独导数的值。
+## 计算第一个导数
 
-计算每个导数时，我们会用到定义神经网络时给出的相关公式。
-
-$$
-\begin{aligned}
-\textcolor{green}{z^{(L)}}&=\textcolor{blue}{w^{(L)}}a^{(L-1)}+\textcolor{pink}{b^{(L)}}
-&\longrightarrow&&
-\frac{\textcolor{green}{\partial z^{(L)}}}{\textcolor{blue}{\partial w^{(L)}}}&=a^{(L-1)}\\[0.4em]
-a^{(L)}&=\sigma\left(\textcolor{green}{z^{(L)}}\right)
-&\longrightarrow&&
-\frac{\partial a^{(L)}}{\textcolor{green}{\partial z^{(L)}}}&=\sigma'\left(\textcolor{green}{z^{(L)}}\right)\\[0.4em]
-\textcolor{red}{C_0}&=\left(a^{(L)}-\textcolor{orange}{y}\right)^2
-&\longrightarrow&&
-\frac{\textcolor{red}{\partial C_0}}{\partial a^{(L)}}&=2\left(a^{(L)}-\textcolor{orange}{y}\right)
-\end{aligned}
-$$
-
-可以看到，只要知道从哪个方程出发，每个导数都很直接。
-
-值得花点时间想想这些表达式的实际含义。看第一个导数 $\frac{\textcolor{green}{\partial z^{(L)}}}{\textcolor{blue}{\partial w^{(L)}}}$：它告诉我们，当前一个神经元越活跃时，改变权重对 $\textcolor{green}{z^{(L)}}$（从而对代价）的影响越强。这正是「一起激发的神经元连在一起」这一生物学想法在数学中的映射。
-
-还要注意最后一个导数 $\frac{\textcolor{red}{\partial C_0}}{\partial a^{(L)}}$：它正比于实际输出与期望输出之差。也就是说，当实际输出与期望差得很远时，即使对激活值的微小拨动，也可能对代价造成很大影响。
-
-#### 合在一起
-
-我们最初用链式法则把 $\frac{\textcolor{red}{\partial C_0}}{\textcolor{blue}{\partial w^{(L)}}}$ 拆成三个导数：
+第一个目标：理解代价 $C_0$ 对权重 $w^{(L)}$ 微小变化有多敏感，即导数：
 
 $$
-\frac{\textcolor{red}{\partial C_0}}{\textcolor{blue}{\partial w^{(L)}}}
+\frac{\partial C_0}{\partial w^{(L)}}
+$$
+
+看到 $\partial w^{(L)}$，想成“对 $w^{(L)}$ 的微小扰动”，比如改变 0.01；$\partial C_0$ 想成“代价随之产生的扰动”。我们要求比值。
+
+概念上：对 $w^{(L)}$ 的微小扰动，引起 $z^{(L)}$ 的扰动，再引起 $a^{(L)}$ 的变化，直接影响代价 $C_0$。
+
+所以拆成：$z^{(L)}$ 微小变化与 $w^{(L)}$ 微小变化之比（即 $z^{(L)}$ 对 $w^{(L)}$ 的导数）；$a^{(L)}$ 微小变化与引起它的 $z^{(L)}$ 变化之比；以及最终 $C_0$ 扰动与 $a^{(L)}$ 中间扰动之比。
+
+这就是链式法则：三个比值相乘，得到 $C_0$ 对 $w^{(L)}$ 微小变化的敏感度。
+
+把目标导数拆成组成部分，现在只需计算三个单独导数。
+
+每个导数都用网络定义中的相关公式。
+
+知道从哪个方程开始，每个导数都很直接。
+
+值得停下来反思这些表达式。第一个导数：
+
+$$
+\frac{\partial z^{(L)}}{\partial w^{(L)}}=a^{(L-1)}
+$$
+
+它告诉我们：上一层神经元越活跃，改变权重对 $z^{(L)}$（从而对代价）影响越大。这就是“一起激发的神经元连在一起”在数学中的镜像。
+
+也注意最后一个导数：
+
+$$
+\frac{\partial C_0}{\partial a^{(L)}}=2\left(a^{(L)}-y\right)
+$$
+
+它与实际输出和期望输出之差成正比。实际输出差得越远，即使激活值微小扰动也会对代价产生大影响。
+
+原来用链式法则拆成三个导数：
+
+$$
+\frac{\partial C_0}{\partial w^{(L)}}
 =
-\frac{\textcolor{green}{\partial z^{(L)}}}{\textcolor{blue}{\partial w^{(L)}}}
-\frac{\partial a^{(L)}}{\textcolor{green}{\partial z^{(L)}}}
-\frac{\textcolor{red}{\partial C_0}}{\partial a^{(L)}}
+\frac{\partial z^{(L)}}{\partial w^{(L)}}
+\frac{\partial a^{(L)}}{\partial z^{(L)}}
+\frac{\partial C_0}{\partial a^{(L)}}
 $$
 
-把组成它的导数代进去，得到：
+代入各部分：
 
 $$
-\frac{\textcolor{red}{\partial C_0}}{\textcolor{blue}{\partial w^{(L)}}}
+\frac{\partial C_0}{\partial w^{(L)}}
 =
-a^{(L-1)}\sigma'\left(\textcolor{green}{z^{(L)}}\right)2\left(a^{(L)}-\textcolor{orange}{y}\right)
+a^{(L-1)}\,
+\sigma'\left(z^{(L)}\right)\,
+2\left(a^{(L)}-y\right)
 $$
 
-这个公式告诉我们：对最后一层某个特定权重的拨动，会如何影响某个特定训练样本的代价。这只是一条非常具体的信息；要得到整个梯度向量，还需要算很多。
+这个公式告诉我们：最后层某个权重扰动，对这个训练样本代价的影响。只是一个很具体的信息；要得到完整梯度向量，还需算很多。
 
-好消息是，我们已经为剩下的工作打下了基础。接下来只是把结果推广，直到用梯度向量的形式理解网络中所有权重和偏置如何影响总代价。
+但好消息：其余工作的基础已铺好。现在只需推广结果，直到理解（以梯度向量形式）所有参数如何影响总代价。
 
 ### 所有训练数据的代价
 
-注意我们算出的导数里有个下标 $0$：$\frac{\textcolor{red}{\partial C_0}}{\textcolor{blue}{\partial w^{(L)}}}$。这是因为 $\textcolor{red}{C_0}$ 只是单个训练样本的代价。
+注意刚算的导数有下标 0：$C_0$ 只是单样本代价。
 
-网络的完整代价函数（$\textcolor{red}{C}$）是所有训练样本单独代价的平均：
-
-$$
-\textcolor{red}{C}=\frac1n\sum_{k=0}^{n-1}\textcolor{red}{C_k}
-$$
-
-所以，如果要求 $\textcolor{red}{C}$ 对权重的导数（而不是 $\textcolor{red}{C_0}$ 对权重的导数），就要把所有单独导数平均：
+网络完整代价 $C$ 是所有单样本代价的平均：
 
 $$
-\frac{\textcolor{red}{\partial C}}{\textcolor{blue}{\partial w^{(L)}}}
+C=\frac{1}{N}\sum_{i=1}^{N}C_i
+$$
+
+所以要求 $C$ 对权重的导数，需要把所有单样本导数平均：
+
+$$
+\frac{\partial C}{\partial w^{(L)}}
 =
-\frac1n\sum_{k=0}^{n-1}\frac{\textcolor{red}{\partial C_k}}{\textcolor{blue}{\partial w^{(L)}}}
+\frac{1}{N}\sum_{i=1}^{N}
+\frac{\partial C_i}{\partial w^{(L)}}
 $$
 
-这个表达式告诉我们：拨动最后一个权重时，网络的总代价会如何变化。
+这个表达式告诉我们：摇动最后权重时，网络总代价如何变化。
 
-回想一下，梯度向量的元素是代价函数 $\textcolor{red}{C}$ 对网络中每个权重和偏置的偏导数。所以这个导数 $\frac{\textcolor{red}{\partial C}}{\textcolor{blue}{\partial w^{(L)}}}$ 就是其中一个元素！
+回忆梯度向量的分量，就是代价函数 $C$ 对每个权重和偏置的偏导数。所以这个导数就是其中一个分量！
 
 ### 所有权重和偏置的导数
 
-但要计算完整梯度，还需要整个网络中所有其他权重和偏置的导数。
+但要算完整梯度，还需要对整个网络其他所有参数求导。
 
-接下来算最后一层的偏置。
+先算最后一层的偏置。
 
-#### 偏置
+好消息：代价对偏置的敏感度，与对权重的公式几乎相同。
 
-好消息是，代价函数对偏置变化的敏感度，与对权重变化的公式几乎一样。
-
-提醒一下，之前得到的最后一层权重导数是：
+前面最后层权重导数：
 
 $$
-\frac{\textcolor{red}{\partial C_0}}{\textcolor{blue}{\partial w^{(L)}}}
+\frac{\partial C_0}{\partial w^{(L)}}
 =
-\frac{\textcolor{green}{\partial z^{(L)}}}{\textcolor{blue}{\partial w^{(L)}}}
-\frac{\partial a^{(L)}}{\textcolor{green}{\partial z^{(L)}}}
-\frac{\textcolor{red}{\partial C_0}}{\partial a^{(L)}}
+\frac{\partial z^{(L)}}{\partial w^{(L)}}
+\frac{\partial a^{(L)}}{\partial z^{(L)}}
+\frac{\partial C_0}{\partial a^{(L)}}
 $$
 
-这是新的、对最后一层偏置（而不是权重）的导数：
+最后层偏置导数：
 
 $$
-\frac{\textcolor{red}{\partial C_0}}{\textcolor{pink}{\partial b^{(L)}}}
+\frac{\partial C_0}{\partial b^{(L)}}
 =
-\frac{\textcolor{green}{\partial z^{(L)}}}{\textcolor{pink}{\partial b^{(L)}}}
-\frac{\partial a^{(L)}}{\textcolor{green}{\partial z^{(L)}}}
-\frac{\textcolor{red}{\partial C_0}}{\partial a^{(L)}}
+\frac{\partial z^{(L)}}{\partial b^{(L)}}
+\frac{\partial a^{(L)}}{\partial z^{(L)}}
+\frac{\partial C_0}{\partial a^{(L)}}
 $$
 
-我们只是把 $\frac{\textcolor{green}{\partial z^{(L)}}}{\textcolor{blue}{\partial w^{(L)}}}$ 换成了 $\frac{\textcolor{green}{\partial z^{(L)}}}{\textcolor{pink}{\partial b^{(L)}}}$。
+只是把 $w$ 的因子换成 $b$ 的因子。
 
-幸运的是，这个新导数就是 $1$：
-
-$$
-\textcolor{green}{z^{(L)}}=\textcolor{blue}{w^{(L)}}a^{(L-1)}+\textcolor{pink}{b^{(L)}}
-\quad\longrightarrow\quad
-\frac{\textcolor{green}{\partial z^{(L)}}}{\textcolor{pink}{\partial b^{(L)}}}=1
-$$
-
-所以偏置的导数比权重的导数还简单。这样梯度里就有两个元素搞定了。
-
-#### 前面各层的权重和偏置
-
-现在我们已经确定：在这个极简网络中，改变最后一个权重和最后一个偏置会如何影响总代价。这意味着梯度向量已经有两个元素了。
-
-其他所有权重和偏置都在更早的层里，它们对代价的影响更间接。处理方法是：先看代价对倒数第二层那个神经元的激活值 $a^{(L-1)}$ 有多敏感，再看这个激活值对前面所有权重和偏置有多敏感。
-
-![高亮激活值](assets/backpropagation-calculus/tree-activation-highlighted.jpg)
-
-*我们还需要处理前一层神经元的激活值。*
-
-不出所料，代价对该激活值的导数，看起来和我们已经见过的很像：
+幸运的是，新导数是 1：
 
 $$
-\frac{\textcolor{red}{\partial C_0}}{\partial a^{(L-1)}}
+\frac{\partial z^{(L)}}{\partial b^{(L)}}=1
+$$
+
+所以偏置导数比权重导数更简单。
+
+两个梯度分量搞定。
+
+现在知道了极简网络中最后权重和最后偏置如何影响总代价，即已有梯度向量的两个分量。
+
+其他权重和偏置在更早层，对代价影响更间接。处理方式：先看代价对倒数第二层激活值 $a^{(L-1)}$ 多敏感，再看该激活值对前面所有参数多敏感。
+
+还需要处理上一层神经元的激活值。
+
+不出所料，代价对该激活值的导数与前面很像：
+
+$$
+\frac{\partial C_0}{\partial a^{(L-1)}}
 =
-\frac{\textcolor{green}{\partial z^{(L)}}}{\partial a^{(L-1)}}
-\frac{\partial a^{(L)}}{\textcolor{green}{\partial z^{(L)}}}
-\frac{\textcolor{red}{\partial C_0}}{\partial a^{(L)}}
+\frac{\partial z^{(L)}}{\partial a^{(L-1)}}
+\frac{\partial a^{(L)}}{\partial z^{(L)}}
+\frac{\partial C_0}{\partial a^{(L)}}
 $$
 
-要求它，只需算出 $\frac{\textcolor{green}{\partial z^{(L)}}}{\partial a^{(L-1)}}$；回想 $\textcolor{green}{z^{(L)}}$ 的定义即可。
+只需求：
 
 $$
-\textcolor{green}{z^{(L)}}=\textcolor{blue}{w^{(L)}}a^{(L-1)}+\textcolor{pink}{b^{(L)}}
-\quad\longrightarrow\quad
-\frac{\textcolor{green}{\partial z^{(L)}}}{\partial a^{(L-1)}}=\textcolor{blue}{w^{(L)}}
+\frac{\partial z^{(L)}}{\partial a^{(L-1)}}=w^{(L)}
 $$
 
-所以，当倒数第二层的激活值改变时，对 $\textcolor{green}{z^{(L)}}$ 的影响正比于权重。
+因为 $z^{(L)}=w^{(L)}a^{(L-1)}+b^{(L)}$。所以上一层激活值改变时，对 $z^{(L)}$ 的影响与权重成正比。
 
-但我们并不真的关心「直接改变激活值」会发生什么，因为我们控制不了它。通过梯度下降改进网络时，我们能改的只有权重和偏置的值。
+但我们并不真正关心直接改变激活值，因为无法控制它。梯度下降中能改的只有权重和偏置。
 
-这里的诀窍是记住：前一层的激活值其实由它自己的一组权重和偏置决定。现实中，我们的树比目前画出的还要往后延伸：
+技巧：上一层激活值其实由自己的权重和偏置决定。现实中，树比目前画得更远：
 
-![进一步扩展的树](assets/backpropagation-calculus/tree-extended-2.jpg)
+倒数第二层激活值由自己的权重和偏置决定。情节更复杂了。
 
-*倒数第二层的激活值由它自己的权重和偏置决定。事情变得更复杂了。*
+这就是“反向传播”所在。虽然不能直接改激活值，但跟踪它有帮助；因为可以继续反向迭代链式法则，看代价对更早权重和偏置多敏感。
 
-这就是「反向传播」的由来。虽然我们不能直接改变那个激活值，但记录它是有帮助的；因为我们可以继续把链式法则往后迭代，看代价函数对前面权重和偏置有多敏感。
+例如，权重 $w^{(L-1)}$ 与代价 $C_0$ 之间有长依赖链。数学上表现为：代价对该权重的偏导数，是一长串中间步骤偏导数的乘积。
 
-例如，权重 $\textcolor{blue}{w^{(L-1)}}$ 与代价 $\textcolor{red}{C_0}$ 之间有一条很长的依赖链。数学上，这表现为：代价对该权重的偏导数，会是一长串中间步骤的偏导数。
+如何用链式法则把：
 
-你会如何用链式法则把 $\frac{\textcolor{red}{\partial C_0}}{\textcolor{blue}{\partial w^{(L-1)}}}$ 拆成一口一口的小步骤？花点时间沿着树追一遍。（可以参考上面那张扩展的树。）
+$$
+\frac{\partial C_0}{\partial w^{(L-1)}}
+$$
 
-通过跟踪树中的依赖关系，把一长串偏导数乘起来，我们现在可以计算代价函数对整个网络中**任何**权重或偏置的导数。我们只是在一直使用同一个链式法则想法！
+拆成小块？花点时间追踪（可参考上面的扩展树）。
 
-既然能得到任意想要的导数，就能计算整个梯度向量。大功告成！至少对这个网络是这样。
+通过树追踪依赖、连乘一串偏导数，就能计算代价对网络中任意权重或偏置的导数。我们一直用的就是同一个链式法则思想！
+
+既然能得到任意导数，就能算整个梯度向量。完工！至少对这个网络。
 
 ### 更复杂的网络
 
-这就是在这个极简网络中求相关导数的方法。
+这就是极简网络的相关导数。
 
-你可能会觉得这个例子过于简单，因为每层只有一个神经元；真实网络会复杂得多。但说实话，给每层多个神经元后，变化并没有那么大；只是多了几个要跟踪的下标。
+你可能觉得例子过于简单，因为每层只有一个神经元；真实网络会复杂得多。但老实说，给每层多个神经元后变化不大，只是多几个索引。
 
-某一层的激活值不再只是 $a^{(L)}$，还会有一个下标，表示它是该层的第几个神经元。
+某层激活值不再只是 $a^{(L)}$，还要加下标表示层内哪个神经元。
 
-![更复杂的激活值标记](assets/backpropagation-calculus/complicated-activation-labels.jpg)
+每个神经元的上标表示层，下标表示编号。
 
-*上标表示第几层，下标表示该层的第几个神经元。*
+用 $k$ 索引第 $L-1$ 层，$j$ 索引第 $L$ 层。
 
-用字母 $k$ 索引第 $(L-1)$ 层，用 $j$ 索引第 $L$ 层。
+代价：看期望输出，把最后一层各激活值与期望输出之差的平方加起来，即对 $(a_j^{(L)}-y_j)^2$ 求和。
 
-![用 j、k 索引](assets/backpropagation-calculus/index-by-j-k.jpg)
-
-代价仍然是：看期望输出，然后把最后一层激活值与期望输出之差的平方加起来，也就是对所有 $(a_j^{(L)}-\textcolor{orange}{y_j})^2$ 求和。
-
-![更复杂的代价](assets/backpropagation-calculus/complicated-cost.jpg)
-
-每个权重现在需要更多下标来标记位置；把连接第 $k$ 个神经元到第 $j$ 个神经元的边权记作 $\textcolor{blue}{w_{jk}^{(L)}}$：
-
-![更复杂的权重标记](assets/backpropagation-calculus/complicated-weight-label.jpg)
-
-这些下标 $jk$ 一开始可能觉得反了，但它和本系列第 1 部分讲的权重矩阵索引方式一致。
-
-仍然给相关加权和起个名字，比如 $\textcolor{green}{z}$：
+每个权重需要更多索引标位置。连接第 $k$ 个神经元到第 $j$ 个神经元的权重记作：
 
 $$
-\textcolor{green}{z_j^{(L)}}=
-\textcolor{blue}{w_{j0}^{(L)}}a_0^{(L-1)}+
-\textcolor{blue}{w_{j1}^{(L)}}a_1^{(L-1)}+
-\textcolor{blue}{w_{j2}^{(L)}}a_2^{(L-1)}+
-\textcolor{pink}{b_j^{(L)}}
+w_{jk}^{(L)}
 $$
 
-仍然在这个加权和外面套 sigmoid 或 ReLU 之类的特殊函数，得到最终激活值。
+下标 $jk$ 初看可能反了，但与第一课权重矩阵的索引方式一致。
 
-这些新方程本质上和「每层一个神经元」时一样。事实上，描述「代价对某个权重有多敏感」的链式法则表达式，和之前几乎完全相同。
+仍给加权和起名 $z$：
 
 $$
-\frac{\textcolor{red}{\partial C_0}}{\textcolor{blue}{\partial w_{jk}^{(L)}}}
+z_j^{(L)}=\sum_k w_{jk}^{(L)}a_k^{(L-1)}+b_j^{(L)}
+$$
+
+仍用 sigmoid 或 ReLU 包裹，得到最终激活值：
+
+$$
+a_j^{(L)}=\sigma\left(z_j^{(L)}\right)
+$$
+
+新方程与“每层一个神经元”的情形基本相同。描述代价对某权重敏感度的链式导数表达式，也基本相同。
+
+唯一区别是多了索引 $j,k$，指明具体哪个权重。毕竟倒数第二层到最后一层现在有很多权重。
+
+真正变化的是：代价对第 $L-1$ 层某个激活值的导数：
+
+$$
+\frac{\partial C_0}{\partial a_k^{(L-1)}}
+$$
+
+这个神经元通过多条路径影响代价。
+
+要理解代价对该神经元的敏感度，必须把各路径影响加起来。它一方面影响 $a_0^{(L)}$，另一方面影响 $a_1^{(L)}$，等等；这些都对代价有作用。
+
+因为上一层神经元沿多条路径影响代价，所以代价对该神经元的导数，要把对应每条路径的链式表达式相加：
+
+$$
+\frac{\partial C_0}{\partial a_k^{(L-1)}}
 =
-\frac{\textcolor{green}{\partial z_j^{(L)}}}{\textcolor{blue}{\partial w_{jk}^{(L)}}}
-\frac{\partial a_j^{(L)}}{\textcolor{green}{\partial z_j^{(L)}}}
-\frac{\textcolor{red}{\partial C_0}}{\partial a_j^{(L)}}
+\sum_j
+\frac{\partial z_j^{(L)}}{\partial a_k^{(L-1)}}
+\frac{\partial a_j^{(L)}}{\partial z_j^{(L)}}
+\frac{\partial C_0}{\partial a_j^{(L)}}
 $$
 
-唯一的区别是多了下标 $j$、$k$，告诉我们具体在说哪个权重。毕竟现在倒数第二层到最后一层之间有很多权重。
+基本就是这样。知道代价对倒数第二层激活值多敏感后，就可对喂入该层的所有权重和偏置重复过程。
 
-真正变化的是：代价对第 $(L-1)$ 层某个激活值的导数 $\frac{\textcolor{red}{\partial C_0}}{\partial a_k^{(L-1)}}$。
+## 结论
 
-这个神经元通过多条路径影响代价函数。
+拍拍自己！如果这些都懂了，你已看到反向传播的核心——神经网络学习的主力。
 
-所以，要理解代价函数对这个神经元的敏感度，必须把每条路径上的影响加起来。也就是说，它一方面影响 $a_0^{(L)}$，而 $a_0^{(L)}$ 在代价函数中起作用；另一方面它也影响 $a_1^{(L)}$，而 $a_1^{(L)}$ 也在代价函数中起作用。
+用反向传播计算梯度的大部分数学都浓缩在这张图里。
 
-因为这个前一层神经元沿多条不同路径影响代价，所以代价对它（也就是 $\textcolor{red}{C_0}$ 对 $a_k^{(L-1)}$ 变化）的导数，要把对应每条影响路径的多个链式法则表达式加起来。
+这些链式表达式就是组成梯度向量的导数；梯度让我们反复下坡，最小化网络代价。坐下来想，这里面有很多层复杂度，需要时间消化。
 
-$$
-\frac{\textcolor{red}{\partial C_0}}{\partial a_k^{(L-1)}}
-=
-\underbrace{
-\sum_{j=0}^{n_L-1}
-\frac{\textcolor{green}{\partial z_j^{(L)}}}{\partial a_k^{(L-1)}}
-\frac{\partial a_j^{(L)}}{\textcolor{green}{\partial z_j^{(L)}}}
-\frac{\textcolor{red}{\partial C_0}}{\partial a_j^{(L)}}
-}_{\text{对第 }L\text{ 层求和}}
-$$
+这些公式通常会被整理成几个漂亮的向量表达式，杂乱的索引不会全露在外面。
 
-基本上就是这样。一旦知道代价函数对倒数第二层激活值有多敏感，就可以对喂入这一层的所有权重和偏置重复这个过程。
+实际实现通常交给库；这里最重要、最可推广的理解是：如何通过拆解依赖链，推理一个变量对另一个变量的敏感度。
 
-## 结语
+退一步，如果本系列只带走一个想法，我希望你反思：像矩阵乘法、导数这样相对简单的数学，在正确语境下能构建真正惊人的技术。
 
-给自己鼓个掌！如果这些都讲得通，你已经看到了反向传播的核心——神经网络学习背后的主力。
+想想矩阵乘法如何优雅地捕捉信息从一层神经元到下一层的传播；想想我们如何把“智能”这个模糊概念（至少是分类图像所需的那一小片智能）变成微积分——通过找精心定义的代价函数的最小值；想想导数和梯度如何给出找最小值的具体方法（好吧，局部最小值）；再想想链式法则——大多数微积分课里像“又一个做作业的工具”——在这里如何干净地分解一个极其复杂的影响网络，理解代价对每个权重和偏置的敏感度。
 
-![总结](assets/backpropagation-calculus/summary.jpg)
+## 更多资源
 
-*用反向传播计算梯度的大部分数学，都浓缩在这张图里。*
+本系列到此结束，但总有更多可学！想深入反向传播微积分，推荐这些资源：
 
-这些链式法则表达式就是组成梯度向量的导数；有了梯度向量，我们就能反复往山下走，最小化网络的代价。坐下来想想，这有许多层复杂度要消化，需要时间。
+想整体深入这个主题，强烈推荐 Michael Nielsen 的深度学习与神经网络书。书中有这个例子的代码和数据可下载，他一步步讲解代码在做什么。
 
-这些公式通常会被封装成几个漂亮的向量表达式，这样杂乱的下标就不用全部露在外面。
+很棒的是，这本书免费公开；如果对你有帮助，可以考虑和我一起向 Nielsen 的努力捐款。
 
-既然实际实现通常由库来处理，这里最重要、最可推广的理解是：如何通过拆解依赖链，推理一个变量对另一个变量的敏感度。
+也看看 Chris Olah 的博客。他关于神经网络与拓扑的文章尤其漂亮，其他内容也都很好。喜欢的话，你也会喜欢 Distill 的出版物。
 
-退后一步，如果这个系列只能带走一个想法，我希望你想想：像矩阵乘法和导数这样相对简单的数学，在合适的语境下，能让你构建真正了不起的技术。
+更多视频，Welch Labs 也有很棒的机器学习系列：
 
-想想矩阵乘法如何优雅地捕捉信息从一层神经元到下一层的传播；想想我们如何把「智能」这个有点模糊的概念——至少是正确分类图像所需的那一小条智能——通过寻找一个精心定义的代价函数的最小值，变成一段微积分；想想导数和梯度如何给了我们一种具体方法来找到这样的最小值（嗯，至少是局部最小值）；再想想链式法则——在大多数微积分课上，它看起来只是「又一件工具」，用来做更多作业题——在这个语境下，它如何让我们干净地拆解一个极其复杂的影响网络，理解代价函数对每个权重和偏置有多敏感。
+“但我已经狼吞虎咽地看完 Nielsen、Olah、Welch 了，”我听到你说。那你可真行。这样的话，推荐继续读 Goodfellow、Bengio、Courville 的《Deep Learning》。
 
-## 延伸资源
+## 致谢
 
-这标志着我们这个系列的结束，但总有更多可学！如果你想更深入地研究反向传播的微积分，我推荐这些资源：
+感谢支持本课制作的赞助者。
 
-- [http://neuralnetworksanddeeplearning.com/chap2.html](http://neuralnetworksanddeeplearning.com/chap2.html)
-- [https://github.com/mnielsen/neural-networks-and-deep-learning](https://github.com/mnielsen/neural-networks-and-deep-learning)
-- [http://colah.github.io/posts/2015-08-Backprop/](http://colah.github.io/posts/2015-08-Backprop/)
+## 原站插图
 
-如果你想整体深入这个主题，强烈推荐 Michael Nielsen 关于深度学习和神经网络的书。书里有可以下载的代码和数据，正好用来玩这个例子；他会一步步带你弄懂代码在做什么。
+以下 15 张图按原站 Read 页顺序保留。
 
-很棒的是，这本书免费公开；如果你从中受益，可以考虑和我一起给 Nielsen 的工作捐款。
+### 原站图注
 
-也去看看 Chris Olah 的博客。他关于「神经网络与拓扑」的文章尤其漂亮；说实话，那里所有内容都很棒。如果你喜欢，你一定会爱上 Distill 上的文章。
-
-想看更多视频，Welch Labs 也有很棒的机器学习系列：
-
-- [Learning to See](https://www.youtube.com/watch?v=i8D90DkCLhI)
-- [Neural Networks Demystified](https://www.youtube.com/watch?v=bxe2T-V8XRs)
-
-我听到你说：「但我已经如饥似渴地读完 Nielsen、Olah 和 Welch 的作品了。」哎呀，看看你。既然如此，我推荐你继续读 Goodfellow、Bengio 和 Courville 的《Deep Learning》。
+- 从非常简单的网络开始。
+- 这六个权重和偏置对代价函数影响多强？
+- 按所在层标记激活值，$L$ 是最后一层。
+- 单样本代价就是实际输出与期望输出之差的平方。
+- 这棵树显示网络中哪些值依赖哪些值。
+- 每个变量都有一个值，可放在自己的小数字线上。
+- 还需要处理上一层神经元的激活值。
+- 倒数第二层激活值由自己的权重和偏置决定。情节更复杂了。
+- 每个神经元的上标表示层，下标表示编号。
+- 用大图片捕捉反向传播梯度计算的大部分数学。
+![原站插图](assets/backpropagation-calculus/read-001.svg)
+![原站插图](assets/backpropagation-calculus/read-002.svg)
+![原站插图](assets/backpropagation-calculus/read-003.jpg)
+![原站插图](assets/backpropagation-calculus/read-004.jpg)
+![原站插图](assets/backpropagation-calculus/read-005.jpg)
+![原站插图](assets/backpropagation-calculus/read-006.jpg)
+![原站插图](assets/backpropagation-calculus/read-007.jpg)
+![原站插图](assets/backpropagation-calculus/read-008.svg)
+![原站插图](assets/backpropagation-calculus/read-009.jpg)
+![原站插图](assets/backpropagation-calculus/read-010.jpg)
+![原站插图](assets/backpropagation-calculus/read-011.jpg)
+![原站插图](assets/backpropagation-calculus/read-012.jpg)
+![原站插图](assets/backpropagation-calculus/read-013.jpg)
+![原站插图](assets/backpropagation-calculus/read-014.jpg)
+![原站插图](assets/backpropagation-calculus/read-015.jpg)
 
 ---
 
-**下一课：** [大语言模型简明介绍](https://www.3blue1brown.com/lessons/mini-llm)
-
----
-
-来源：[Backpropagation calculus | Deep Learning Chapter 5](https://www.3blue1brown.com/lessons/backpropagation-calculus) · 2017 年 11 月 3 日 · 讲解 Grant Sanderson · 文字改编 Josh Pullen
+来源：[The calculus of backpropagation](https://www.3blue1brown.com/lessons/backpropagation-calculus) · 3Blue1Brown · 中文翻译。
