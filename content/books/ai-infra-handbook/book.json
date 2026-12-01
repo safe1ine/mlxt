@@ -1,0 +1,811 @@
+{
+  "id": "ai-infra-handbook",
+  "title": "AI Infra Handbook",
+  "desc": "从数学基础、Transformer、推理引擎到分布式与芯片适配，共 6 章 21 篇 160 讲。内容整理自公开的 AI Infra Handbook 中文原课；公式、代码与运行输出保留，交互演示降级为静态说明。",
+  "order": 7,
+  "cover": "cover-ai-infra.webp",
+  "groups": [
+    {
+      "id": "c1",
+      "title": "第一章 数学基础",
+      "groups": [
+        {
+          "id": "p1",
+          "title": "第 1 篇 数学基础",
+          "chapters": [
+            {
+              "id": "001",
+              "file": "001-vector.md"
+            },
+            {
+              "id": "002",
+              "file": "002-dot-product.md"
+            },
+            {
+              "id": "003",
+              "file": "003-matrix-multiplication.md"
+            },
+            {
+              "id": "004",
+              "file": "004-linear-transformation.md"
+            },
+            {
+              "id": "005",
+              "file": "005-tensors-and-shapes.md"
+            },
+            {
+              "id": "006",
+              "file": "006-exp-log-softmax.md"
+            },
+            {
+              "id": "007",
+              "file": "007-probability-sampling.md"
+            },
+            {
+              "id": "008",
+              "file": "008-derivatives-chain-rule.md"
+            },
+            {
+              "id": "009",
+              "file": "009-trig-rotation.md"
+            },
+            {
+              "id": "010",
+              "file": "010-floating-point.md"
+            },
+            {
+              "id": "011",
+              "file": "011-flops.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "title": "第二章 大模型基础",
+      "groups": [
+        {
+          "id": "p2",
+          "title": "第 2 篇 神经网络基础",
+          "chapters": [
+            {
+              "id": "012",
+              "file": "012-perceptron.md"
+            },
+            {
+              "id": "013",
+              "file": "013-neuron-linear-layer.md"
+            },
+            {
+              "id": "014",
+              "file": "014-activation-functions.md"
+            },
+            {
+              "id": "015",
+              "file": "015-mlp.md"
+            },
+            {
+              "id": "016",
+              "file": "016-loss-functions.md"
+            },
+            {
+              "id": "017",
+              "file": "017-gradient-descent.md"
+            },
+            {
+              "id": "018",
+              "file": "018-backpropagation.md"
+            },
+            {
+              "id": "019",
+              "file": "019-optimizers.md"
+            },
+            {
+              "id": "020",
+              "file": "020-training-loop.md"
+            }
+          ]
+        },
+        {
+          "id": "p3",
+          "title": "第 3 篇 从文本到向量",
+          "chapters": [
+            {
+              "id": "021",
+              "file": "021-tokenization-bpe.md"
+            },
+            {
+              "id": "022",
+              "file": "022-embedding.md"
+            },
+            {
+              "id": "023",
+              "file": "023-next-token-prediction.md"
+            },
+            {
+              "id": "024",
+              "file": "024-autoregressive-generation.md"
+            }
+          ]
+        },
+        {
+          "id": "p4",
+          "title": "第 4 篇 Transformer 核心",
+          "chapters": [
+            {
+              "id": "025",
+              "file": "025-positional-encoding.md"
+            },
+            {
+              "id": "026",
+              "file": "026-self-attention.md"
+            },
+            {
+              "id": "027",
+              "file": "027-causal-mask.md"
+            },
+            {
+              "id": "028",
+              "file": "028-multi-head-attention.md"
+            },
+            {
+              "id": "029",
+              "file": "029-residual-connection.md"
+            },
+            {
+              "id": "030",
+              "file": "030-layernorm.md"
+            },
+            {
+              "id": "031",
+              "file": "031-ffn.md"
+            },
+            {
+              "id": "032",
+              "file": "032-transformer-block.md"
+            },
+            {
+              "id": "033",
+              "file": "033-output-layer.md"
+            },
+            {
+              "id": "034",
+              "file": "034-full-forward-pass.md"
+            },
+            {
+              "id": "035",
+              "file": "035-params-and-flops.md"
+            }
+          ]
+        },
+        {
+          "id": "p5",
+          "title": "第 5 篇 现代 LLM 架构",
+          "chapters": [
+            {
+              "id": "036",
+              "file": "036-prenorm-rmsnorm.md"
+            },
+            {
+              "id": "037",
+              "file": "037-rope.md"
+            },
+            {
+              "id": "038",
+              "file": "038-swiglu.md"
+            },
+            {
+              "id": "039",
+              "file": "039-mqa-gqa.md"
+            },
+            {
+              "id": "040",
+              "file": "040-mla.md"
+            },
+            {
+              "id": "041",
+              "file": "041-moe.md"
+            },
+            {
+              "id": "042",
+              "file": "042-long-context.md"
+            },
+            {
+              "id": "043",
+              "file": "043-architecture-evolution.md"
+            },
+            {
+              "id": "044",
+              "file": "044-linear-attention-hybrid.md"
+            }
+          ]
+        },
+        {
+          "id": "p6",
+          "title": "第 6 篇 训练全流程（选学）",
+          "chapters": [
+            {
+              "id": "045",
+              "file": "045-pretraining-data.md"
+            },
+            {
+              "id": "046",
+              "file": "046-scaling-laws.md"
+            },
+            {
+              "id": "047",
+              "file": "047-sft.md"
+            },
+            {
+              "id": "048",
+              "file": "048-rlhf-dpo.md"
+            },
+            {
+              "id": "049",
+              "file": "049-reasoning-rl.md"
+            },
+            {
+              "id": "050",
+              "file": "050-lora.md"
+            },
+            {
+              "id": "051",
+              "file": "051-evaluation.md"
+            }
+          ]
+        },
+        {
+          "id": "p7",
+          "title": "第 7 篇 从零实现一个 GPT 模型",
+          "chapters": [
+            {
+              "id": "052",
+              "file": "052-g0-corpus-tokenizer.md"
+            },
+            {
+              "id": "053",
+              "file": "053-g1-dataloader-embedding.md"
+            },
+            {
+              "id": "054",
+              "file": "054-g2-causal-attention.md"
+            },
+            {
+              "id": "055",
+              "file": "055-g3-assemble-gpt.md"
+            },
+            {
+              "id": "056",
+              "file": "056-g4-pretraining.md"
+            },
+            {
+              "id": "057",
+              "file": "057-g5-decoding-checkpoint.md"
+            },
+            {
+              "id": "058",
+              "file": "058-g6-load-gpt2.md"
+            },
+            {
+              "id": "059",
+              "file": "059-g7-instruction-tuning.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "title": "第三章 单机推理",
+      "groups": [
+        {
+          "id": "p8",
+          "title": "第 8 篇 硬件与性能基础",
+          "chapters": [
+            {
+              "id": "060",
+              "file": "060-gpu-architecture.md"
+            },
+            {
+              "id": "061",
+              "file": "061-memory-hierarchy.md"
+            },
+            {
+              "id": "062",
+              "file": "062-roofline.md"
+            },
+            {
+              "id": "063",
+              "file": "063-low-precision-compute.md"
+            },
+            {
+              "id": "064",
+              "file": "064-interconnect.md"
+            },
+            {
+              "id": "065",
+              "file": "065-scale-up-scale-out.md"
+            },
+            {
+              "id": "066",
+              "file": "066-profiling.md"
+            },
+            {
+              "id": "067",
+              "file": "067-theory-vs-measurement.md"
+            }
+          ]
+        },
+        {
+          "id": "p9",
+          "title": "第 9 篇 推理基础",
+          "chapters": [
+            {
+              "id": "068",
+              "file": "068-prefill-decode.md"
+            },
+            {
+              "id": "069",
+              "file": "069-kv-cache.md"
+            },
+            {
+              "id": "070",
+              "file": "070-ttft-tpot-throughput.md"
+            },
+            {
+              "id": "071",
+              "file": "071-memory-ledger.md"
+            },
+            {
+              "id": "072",
+              "file": "072-cost-model.md"
+            },
+            {
+              "id": "073",
+              "file": "073-decoding-strategies.md"
+            }
+          ]
+        },
+        {
+          "id": "p10",
+          "title": "第 10 篇 推理引擎与调度",
+          "chapters": [
+            {
+              "id": "074",
+              "file": "074-continuous-batching.md"
+            },
+            {
+              "id": "075",
+              "file": "075-paged-attention.md"
+            },
+            {
+              "id": "076",
+              "file": "076-prefix-cache.md"
+            },
+            {
+              "id": "077",
+              "file": "077-chunked-prefill.md"
+            },
+            {
+              "id": "078",
+              "file": "078-scheduling-preemption.md"
+            },
+            {
+              "id": "079",
+              "file": "079-multi-lora-serving.md"
+            },
+            {
+              "id": "080",
+              "file": "080-constrained-decoding.md"
+            },
+            {
+              "id": "081",
+              "file": "081-request-lifecycle.md"
+            },
+            {
+              "id": "082",
+              "file": "082-inference-benchmark.md"
+            }
+          ]
+        },
+        {
+          "id": "p11",
+          "title": "第 11 篇 算子与 Kernel",
+          "chapters": [
+            {
+              "id": "083",
+              "file": "083-kernel-fusion.md"
+            },
+            {
+              "id": "084",
+              "file": "084-flashattention.md"
+            },
+            {
+              "id": "085",
+              "file": "085-decode-attention-kernel.md"
+            },
+            {
+              "id": "086",
+              "file": "086-cuda-programming-model.md"
+            },
+            {
+              "id": "087",
+              "file": "087-gemm-tensor-core.md"
+            },
+            {
+              "id": "088",
+              "file": "088-triton-intro.md"
+            },
+            {
+              "id": "089",
+              "file": "089-cuda-graph.md"
+            }
+          ]
+        },
+        {
+          "id": "p12",
+          "title": "第 12 篇 模型压缩与加速",
+          "chapters": [
+            {
+              "id": "090",
+              "file": "090-quantization-basics.md"
+            },
+            {
+              "id": "091",
+              "file": "091-gptq-awq.md"
+            },
+            {
+              "id": "092",
+              "file": "092-smoothquant.md"
+            },
+            {
+              "id": "093",
+              "file": "093-fp8-fp4.md"
+            },
+            {
+              "id": "094",
+              "file": "094-kv-cache-quantization.md"
+            },
+            {
+              "id": "095",
+              "file": "095-kv-cache-eviction.md"
+            },
+            {
+              "id": "096",
+              "file": "096-speculative-decoding.md"
+            },
+            {
+              "id": "097",
+              "file": "097-eagle-medusa.md"
+            },
+            {
+              "id": "098",
+              "file": "098-distillation-pruning.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "title": "第四章 分布式推理",
+      "groups": [
+        {
+          "id": "p13",
+          "title": "第 13 篇 分布式与集合通信",
+          "chapters": [
+            {
+              "id": "099",
+              "file": "099-why-multi-gpu.md"
+            },
+            {
+              "id": "100",
+              "file": "100-collective-communication.md"
+            },
+            {
+              "id": "101",
+              "file": "101-ring-tree-allreduce.md"
+            },
+            {
+              "id": "102",
+              "file": "102-communication-cost-model.md"
+            },
+            {
+              "id": "103",
+              "file": "103-data-parallel-zero.md"
+            },
+            {
+              "id": "104",
+              "file": "104-mixed-precision-recompute.md"
+            },
+            {
+              "id": "105",
+              "file": "105-tensor-parallel.md"
+            },
+            {
+              "id": "106",
+              "file": "106-pipeline-parallel.md"
+            },
+            {
+              "id": "107",
+              "file": "107-sequence-context-parallel.md"
+            },
+            {
+              "id": "108",
+              "file": "108-expert-parallel.md"
+            },
+            {
+              "id": "109",
+              "file": "109-parallelism-topology.md"
+            }
+          ]
+        },
+        {
+          "id": "p14",
+          "title": "第 14 篇 分布式推理与集群",
+          "chapters": [
+            {
+              "id": "110",
+              "file": "110-tp-in-inference.md"
+            },
+            {
+              "id": "111",
+              "file": "111-moe-inference-ep.md"
+            },
+            {
+              "id": "112",
+              "file": "112-pd-disaggregation.md"
+            },
+            {
+              "id": "113",
+              "file": "113-kv-transfer-tiered-storage.md"
+            },
+            {
+              "id": "114",
+              "file": "114-cache-aware-routing.md"
+            },
+            {
+              "id": "115",
+              "file": "115-supernode-inference.md"
+            },
+            {
+              "id": "116",
+              "file": "116-slo-capacity-planning.md"
+            }
+          ]
+        },
+        {
+          "id": "p15",
+          "title": "第 15 篇 生产化部署与运维",
+          "chapters": [
+            {
+              "id": "117",
+              "file": "117-serving-streaming.md"
+            },
+            {
+              "id": "118",
+              "file": "118-model-loading-cold-start.md"
+            },
+            {
+              "id": "119",
+              "file": "119-observability-metrics.md"
+            },
+            {
+              "id": "120",
+              "file": "120-autoscaling.md"
+            },
+            {
+              "id": "121",
+              "file": "121-failover-canary.md"
+            },
+            {
+              "id": "122",
+              "file": "122-cost-hardware-selection.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "title": "第五章 推理引擎实践",
+      "groups": [
+        {
+          "id": "p16",
+          "title": "第 16 篇 手写迷你推理引擎",
+          "chapters": [
+            {
+              "id": "123",
+              "file": "123-engine-overview.md"
+            },
+            {
+              "id": "124",
+              "file": "124-v0-forward.md"
+            },
+            {
+              "id": "125",
+              "file": "125-v1-kv-cache.md"
+            },
+            {
+              "id": "126",
+              "file": "126-v2-continuous-batching.md"
+            },
+            {
+              "id": "127",
+              "file": "127-v3-paged-kv.md"
+            },
+            {
+              "id": "128",
+              "file": "128-v3-prefix-cache.md"
+            },
+            {
+              "id": "129",
+              "file": "129-v4-quantization.md"
+            },
+            {
+              "id": "130",
+              "file": "130-v5-speculative.md"
+            },
+            {
+              "id": "131",
+              "file": "131-review.md"
+            }
+          ]
+        },
+        {
+          "id": "p17",
+          "title": "第 17 篇 解读 nano-vllm",
+          "chapters": [
+            {
+              "id": "132",
+              "file": "132-nano-vllm-overview.md"
+            },
+            {
+              "id": "133",
+              "file": "133-nano-vllm-gpu.md"
+            },
+            {
+              "id": "134",
+              "file": "134-nano-vllm-spec.md"
+            }
+          ]
+        },
+        {
+          "id": "p18",
+          "title": "第 18 篇 主流推理引擎",
+          "chapters": [
+            {
+              "id": "135",
+              "file": "135-vllm-architecture.md"
+            },
+            {
+              "id": "136",
+              "file": "136-vllm-distributed-serving.md"
+            },
+            {
+              "id": "137",
+              "file": "137-sglang-architecture.md"
+            },
+            {
+              "id": "138",
+              "file": "138-other-engines-at-scale.md"
+            },
+            {
+              "id": "139",
+              "file": "139-reading-engine-source.md"
+            },
+            {
+              "id": "140",
+              "file": "140-engine-selection-comparison.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "title": "第六章 芯片适配与调优",
+      "groups": [
+        {
+          "id": "p19",
+          "title": "第 19 篇 适配原理：把模型跑通",
+          "chapters": [
+            {
+              "id": "141",
+              "file": "141-porting-overview.md"
+            },
+            {
+              "id": "142",
+              "file": "142-accelerator-differences.md"
+            },
+            {
+              "id": "143",
+              "file": "143-cuda-migration.md"
+            },
+            {
+              "id": "144",
+              "file": "144-framework-backend.md"
+            },
+            {
+              "id": "145",
+              "file": "145-graph-mode-compile.md"
+            },
+            {
+              "id": "146",
+              "file": "146-precision-alignment.md"
+            },
+            {
+              "id": "147",
+              "file": "147-operator-gap.md"
+            },
+            {
+              "id": "148",
+              "file": "148-port-miniinfer.md"
+            }
+          ]
+        },
+        {
+          "id": "p20",
+          "title": "第 20 篇 调优原理：把模型跑快",
+          "chapters": [
+            {
+              "id": "149",
+              "file": "149-profiling-new-hardware.md"
+            },
+            {
+              "id": "150",
+              "file": "150-gemm-attention-adaptation.md"
+            },
+            {
+              "id": "151",
+              "file": "151-writing-kernels.md"
+            },
+            {
+              "id": "152",
+              "file": "152-low-precision-tradeoffs.md"
+            },
+            {
+              "id": "153",
+              "file": "153-collective-libraries.md"
+            },
+            {
+              "id": "154",
+              "file": "154-engine-hardware-plugin.md"
+            }
+          ]
+        },
+        {
+          "id": "p21",
+          "title": "第 21 篇 案例：海光 DCU",
+          "chapters": [
+            {
+              "id": "155",
+              "file": "155-hygon-dcu-stack.md"
+            },
+            {
+              "id": "156",
+              "file": "156-cuda-to-dcu.md"
+            },
+            {
+              "id": "157",
+              "file": "157-reading-vllm-plugin-das.md"
+            },
+            {
+              "id": "158",
+              "file": "158-dcu-gemm-kernel.md"
+            },
+            {
+              "id": "159",
+              "file": "159-dcu-attention-quant-comm.md"
+            },
+            {
+              "id": "160",
+              "file": "160-dcu-launch-checklist.md"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
