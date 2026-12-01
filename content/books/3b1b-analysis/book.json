@@ -1,7 +1,7 @@
 {
   "id": "3b1b-analysis",
   "title": "分析学专题",
-  "desc": "3Blue1Brown 分析专题全 10 课。zeta、傅里叶变换、傅里叶级数三个 Read 页提供逐节中文翻译整理，保留公式和图注，69 张原图已本地化；7 个视频课为中文导读。",
+  "desc": "3Blue1Brown 分析专题的 3 个 Read 页：zeta 函数与黎曼猜想、傅里叶变换、傅里叶级数。逐段中文全文，保留全部公式、图注和 69 张原图。",
   "order": 2,
   "cover": "cover-analysis.webp",
   "chapters": [
@@ -11,39 +11,11 @@
     },
     {
       "id": "02",
-      "file": "02-print-gallery.md"
+      "file": "02-fourier-transforms.md"
     },
     {
       "id": "03",
-      "file": "03-fourier-transforms.md"
-    },
-    {
-      "id": "04",
-      "file": "04-uncertainty-principle.md"
-    },
-    {
-      "id": "05",
-      "file": "05-fourier-series.md"
-    },
-    {
-      "id": "06",
-      "file": "06-convolutions.md"
-    },
-    {
-      "id": "07",
-      "file": "07-borwein.md"
-    },
-    {
-      "id": "08",
-      "file": "08-winding-numbers.md"
-    },
-    {
-      "id": "09",
-      "file": "09-inventing-math.md"
-    },
-    {
-      "id": "10",
-      "file": "10-music-and-measure-theory.md"
+      "file": "03-fourier-series.md"
     }
   ]
 }
