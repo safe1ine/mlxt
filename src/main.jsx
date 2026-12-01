@@ -77,10 +77,20 @@ function BookCard({b}) {
 function Shelf({books}) {
   return <section aria-label="书架" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{books.map(b=><BookCard key={b.id} b={b}/>)}</section>;
 }
+function OtherReaders({names}) {
+  const [open,setOpen]=useState(false),tip=React.useId();
+  if(!Array.isArray(names)||!names.length)return null;
+  return <span className="relative z-10 inline-flex" onMouseEnter={()=>setOpen(true)} onMouseLeave={()=>setOpen(false)}>
+    <button type="button" className="inline-flex items-center gap-1 rounded text-xs text-base-content/70" aria-label={'查看其他已读读者，共 '+names.length+' 人'} aria-describedby={open?tip:undefined} onFocus={()=>setOpen(true)} onBlur={()=>setOpen(false)} onClick={()=>setOpen(true)} onKeyDown={e=>{if(e.key==='Escape')setOpen(false)}}>
+      <span aria-hidden="true" className="flex -space-x-1.5">{names.slice(0,5).map(name=>{const hue=Array.from(name).reduce((h,c)=>(31*h+c.codePointAt(0))>>>0,0)%360;return <span key={name} className="grid size-6 place-items-center rounded-full border-2 border-base-100 font-semibold text-white" style={{backgroundColor:'hsl('+hue+' 55% 35%)'}}>{Array.from(name)[0]}</span>})}</span><span>等人也看过</span>
+    </button>
+    {open&&<span id={tip} role="tooltip" className="absolute right-0 top-full z-20 w-max max-w-[min(75vw,24rem)] break-words rounded-box bg-neutral px-3 py-2 text-xs text-neutral-content shadow">{names.join('、')}</span>}
+  </span>;
+}
 function ChapterRow({b,item}) {
-  return <li><a className="list-row items-center hover:bg-base-200" href={href(b,item)}>
-    <span className="text-2xl font-light opacity-50">{item.id}</span><div><h3 className="font-semibold">{item.title}{b.readIds?.includes(item.id)&&<span className="badge badge-soft badge-success badge-xs ms-2">已读</span>}</h3><p className="mt-1 line-clamp-2 text-base-content/70">{item.preview}</p></div><ChevronRight size={16}/>
-  </a></li>;
+  return <li className="list-row relative items-center hover:bg-base-200">
+    <span className="text-2xl font-light opacity-50">{item.id}</span><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h3 className="me-auto font-semibold"><a className="after:absolute after:inset-0" href={href(b,item)}>{item.title}</a></h3>{b.readIds?.includes(item.id)&&<span className="badge badge-soft badge-success badge-xs">已读</span>}<OtherReaders names={b.otherReaders?.[item.id]}/></div><p className="mt-1 line-clamp-2 text-base-content/70">{item.preview}</p></div><ChevronRight size={16}/>
+  </li>;
 }
 function CatalogGroup({b,group,depth=0}) {
   const heading=depth?'text-base font-semibold':'text-lg font-bold';
