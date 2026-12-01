@@ -211,4 +211,4 @@ $$
 
 ---
 
-来源：[Matrix multiplication as composition](https://www.3blue1brown.com/lessons/matrix-multiplication) · 2016 年 8 月 8 日 · 讲解 Grant Sanderson · 文字改编 River Way
+来源：[Matrix multiplication as composition | Chapter 4](https://www.3blue1brown.com/lessons/matrix-multiplication) · 2016 年 8 月 8 日 · 讲解 Grant Sanderson · 文字改编 River Way

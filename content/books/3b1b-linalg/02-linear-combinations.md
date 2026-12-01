@@ -189,4 +189,4 @@ $$
 
 ---
 
-来源：[Linear combinations, span, and basis vectors](https://www.3blue1brown.com/lessons/span) · 2016 年 8 月 6 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss、River Way
+来源：[Linear combinations, span, and basis vectors | Chapter 2](https://www.3blue1brown.com/lessons/span) · 2016 年 8 月 6 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss、River Way

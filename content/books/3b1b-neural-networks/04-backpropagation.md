@@ -227,4 +227,4 @@ $13{,}002$ 维的方向？！
 
 ---
 
-来源：[Backpropagation, intuitively](https://www.3blue1brown.com/lessons/backpropagation) · 2017 年 11 月 3 日 · 讲解 Grant Sanderson · 文字改编 Josh Pullen
+来源：[Backpropagation, intuitively | Deep Learning Chapter 4](https://www.3blue1brown.com/lessons/backpropagation) · 2017 年 11 月 3 日 · 讲解 Grant Sanderson · 文字改编 Josh Pullen

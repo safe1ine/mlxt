@@ -259,4 +259,4 @@ $$
 
 ---
 
-来源：[A quick trick for computing eigenvalues](https://www.3blue1brown.com/lessons/quick-eigen) · 2021 年 5 月 7 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns
+来源：[A quick trick for computing eigenvalues | Chapter 15](https://www.3blue1brown.com/lessons/quick-eigen) · 2021 年 5 月 7 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns

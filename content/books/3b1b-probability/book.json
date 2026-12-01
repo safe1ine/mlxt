@@ -1,45 +1,13 @@
 {
   "id": "3b1b-probability",
   "title": "概率论",
-  "desc": "3Blue1Brown 概率专题全 9 课：贝叶斯定理、中心极限定理、高斯积分、卷积、高斯卷积、医学检验悖论、贝叶斯快速证明、二项分布与概率密度。公式统一为 KaTeX，插图本地化，按原课小节整理为中文精读版。",
+  "desc": "3Blue1Brown 概率专题的 1 个 Read 页：贝叶斯定理。逐段中文全文，保留全部公式、图注和原图。",
   "order": 6,
   "cover": "cover-probability.webp",
   "chapters": [
     {
       "id": "01",
       "file": "01-bayes-theorem.md"
-    },
-    {
-      "id": "02",
-      "file": "02-central-limit.md"
-    },
-    {
-      "id": "03",
-      "file": "03-gaussian-integral.md"
-    },
-    {
-      "id": "04",
-      "file": "04-convolutions.md"
-    },
-    {
-      "id": "05",
-      "file": "05-gaussian-convolution.md"
-    },
-    {
-      "id": "06",
-      "file": "06-better-bayes.md"
-    },
-    {
-      "id": "07",
-      "file": "07-bayes-quick.md"
-    },
-    {
-      "id": "08",
-      "file": "08-binomial.md"
-    },
-    {
-      "id": "09",
-      "file": "09-pdfs.md"
     }
   ]
 }

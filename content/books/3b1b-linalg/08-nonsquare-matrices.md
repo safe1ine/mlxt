@@ -64,4 +64,4 @@
 
 ---
 
-来源：[Nonsquare matrices as transformations between dimensions](https://www.3blue1brown.com/lessons/nonsquare-matrices) · 2016 年 8 月 16 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss
+来源：[Nonsquare matrices as transformations between dimensions | Chapter 8](https://www.3blue1brown.com/lessons/nonsquare-matrices) · 2016 年 8 月 16 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss

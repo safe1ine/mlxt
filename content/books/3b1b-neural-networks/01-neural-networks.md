@@ -320,4 +320,4 @@ $$
 
 ---
 
-来源：[But what is a Neural Network?](https://www.3blue1brown.com/lessons/neural-networks) · 2017 年 10 月 5 日 · 讲解 Grant Sanderson · 文字改编 Josh Pullen
+来源：[But what is a Neural Network? | Deep Learning Chapter 1](https://www.3blue1brown.com/lessons/neural-networks) · 2017 年 10 月 5 日 · 讲解 Grant Sanderson · 文字改编 Josh Pullen

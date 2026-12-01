@@ -188,4 +188,4 @@ $$
 
 ---
 
-来源：[Cross products in the light of linear transformations](https://www.3blue1brown.com/lessons/cross-products-extended) · 2016 年 9 月 1 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss
+来源：[Cross products in the light of linear transformations | Chapter 11](https://www.3blue1brown.com/lessons/cross-products-extended) · 2016 年 9 月 1 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss

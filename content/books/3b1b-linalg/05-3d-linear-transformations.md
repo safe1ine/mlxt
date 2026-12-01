@@ -112,4 +112,4 @@ $$
 
 ---
 
-来源：[Three-dimensional linear transformations](https://www.3blue1brown.com/lessons/3d-transformations) · 2016 年 8 月 9 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss
+来源：[Three-dimensional linear transformations | Chapter 5](https://www.3blue1brown.com/lessons/3d-transformations) · 2016 年 8 月 9 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss

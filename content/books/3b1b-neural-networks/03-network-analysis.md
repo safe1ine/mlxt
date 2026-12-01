@@ -88,4 +88,4 @@
 
 ---
 
-来源：[Analyzing our neural network](https://www.3blue1brown.com/lessons/neural-network-analysis) · 2017 年 10 月 16 日 · 讲解 Grant Sanderson · 文字改编 Josh Pullen
+来源：[Analyzing our neural network | Deep Learning Chapter 3](https://www.3blue1brown.com/lessons/neural-network-analysis) · 2017 年 10 月 16 日 · 讲解 Grant Sanderson · 文字改编 Josh Pullen

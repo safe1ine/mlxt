@@ -212,4 +212,4 @@ $$
 
 ---
 
-来源：[The determinant](https://www.3blue1brown.com/lessons/determinant) · 2016 年 8 月 10 日 · 讲解 Grant Sanderson · 文字改编 River Way
+来源：[The determinant | Chapter 6](https://www.3blue1brown.com/lessons/determinant) · 2016 年 8 月 10 日 · 讲解 Grant Sanderson · 文字改编 River Way

@@ -436,4 +436,4 @@ $$
 
 ---
 
-来源：[Eigenvectors and eigenvalues](https://www.3blue1brown.com/lessons/eigenvalues) · 2016 年 9 月 15 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss
+来源：[Eigenvectors and eigenvalues | Chapter 14](https://www.3blue1brown.com/lessons/eigenvalues) · 2016 年 9 月 15 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss

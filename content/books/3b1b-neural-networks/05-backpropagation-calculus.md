@@ -388,4 +388,4 @@ $$
 
 ---
 
-来源：[Backpropagation calculus](https://www.3blue1brown.com/lessons/backpropagation-calculus) · 2017 年 11 月 3 日 · 讲解 Grant Sanderson · 文字改编 Josh Pullen
+来源：[Backpropagation calculus | Deep Learning Chapter 5](https://www.3blue1brown.com/lessons/backpropagation-calculus) · 2017 年 11 月 3 日 · 讲解 Grant Sanderson · 文字改编 Josh Pullen

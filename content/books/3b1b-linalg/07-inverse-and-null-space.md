@@ -248,4 +248,4 @@ $$
 
 ---
 
-来源：[Inverse matrices, column space, and null space](https://www.3blue1brown.com/lessons/inverse-matrices) · 2016 年 8 月 15 日 · 讲解 Grant Sanderson · 文字改编 River Way
+来源：[Inverse matrices, column space, and null space | Chapter 7](https://www.3blue1brown.com/lessons/inverse-matrices) · 2016 年 8 月 15 日 · 讲解 Grant Sanderson · 文字改编 River Way

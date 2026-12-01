@@ -292,4 +292,4 @@ $$
 
 ---
 
-来源：[Dot products and duality](https://www.3blue1brown.com/lessons/dot-products) · 2016 年 8 月 24 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss
+来源：[Dot products and duality | Chapter 9](https://www.3blue1brown.com/lessons/dot-products) · 2016 年 8 月 24 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss

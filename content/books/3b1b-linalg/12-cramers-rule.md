@@ -218,4 +218,4 @@ $$
 
 ---
 
-来源：[Cramer's rule, explained geometrically](https://www.3blue1brown.com/lessons/cramers-rule) · 2019 年 3 月 17 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss
+来源：[Cramer’s rule, explained geometrically | Chapter 12](https://www.3blue1brown.com/lessons/cramers-rule) · 2019 年 3 月 17 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss

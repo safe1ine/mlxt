@@ -227,4 +227,4 @@ $$
 
 ---
 
-来源：[Gradient descent, how neural networks learn](https://www.3blue1brown.com/lessons/gradient-descent) · 2017 年 10 月 16 日 · 讲解 Grant Sanderson · 文字改编 Josh Pullen
+来源：[Gradient descent, how neural networks learn | Deep Learning Chapter 2](https://www.3blue1brown.com/lessons/gradient-descent) · 2017 年 10 月 16 日 · 讲解 Grant Sanderson · 文字改编 Josh Pullen

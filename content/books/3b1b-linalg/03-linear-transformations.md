@@ -235,4 +235,4 @@ $$
 
 ---
 
-来源：[Linear transformations and matrices](https://www.3blue1brown.com/lessons/linear-transformations) · 2016 年 8 月 7 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss、River Way
+来源：[Linear transformations and matrices | Chapter 3](https://www.3blue1brown.com/lessons/linear-transformations) · 2016 年 8 月 7 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss、River Way

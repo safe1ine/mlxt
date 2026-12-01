@@ -217,4 +217,4 @@ $$
 
 ---
 
-来源：[Change of basis](https://www.3blue1brown.com/lessons/change-of-basis) · 2016 年 9 月 11 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss
+来源：[Change of basis | Chapter 13](https://www.3blue1brown.com/lessons/change-of-basis) · 2016 年 9 月 11 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss

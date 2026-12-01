@@ -195,4 +195,4 @@ $$
 
 ---
 
-来源：[Vectors](https://www.3blue1brown.com/lessons/vectors) · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss、River Way · 中文译文
+来源：[Vectors, what even are they?](https://www.3blue1brown.com/lessons/vectors) · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss、River Way · 中文译文

@@ -206,4 +206,4 @@ $$
 
 ---
 
-来源：[Abstract vector spaces](https://www.3blue1brown.com/lessons/abstract-vector-spaces) · 2016 年 9 月 24 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss
+来源：[Abstract vector spaces | Chapter 16](https://www.3blue1brown.com/lessons/abstract-vector-spaces) · 2016 年 9 月 24 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss
