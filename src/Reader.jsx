@@ -1,6 +1,7 @@
 import React,{useState,useRef,useEffect} from 'react';
 import Markdown from 'react-markdown';
 import remarkMath from 'remark-math';
+import remarkGfm from 'remark-gfm';
 import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
 import 'katex/dist/katex.min.css';
@@ -73,7 +74,7 @@ function numberCodeLines(){
 }
 function Render({text,book,lineNumbers=false}) {
   return <div className="min-w-0 space-y-4 leading-relaxed break-words [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_blockquote]:rounded-r [&_blockquote]:bg-base-content/[0.05] [&_blockquote]:py-2 [&_blockquote]:pe-3">
-    <Markdown remarkPlugins={[remarkMath]} rehypePlugins={lineNumbers?[rehypeKatex,rehypeHighlight,numberCodeLines]:[rehypeKatex,rehypeHighlight]} components={{
+    <Markdown remarkPlugins={[remarkMath,remarkGfm]} rehypePlugins={lineNumbers?[rehypeKatex,rehypeHighlight,numberCodeLines]:[rehypeKatex,rehypeHighlight]} components={{
       h2:({children})=><h2 className="mt-6 text-xl font-bold">{children}</h2>,
       h3:({children})=><h3 className="font-semibold">{children}</h3>,
       blockquote:({children})=><Excerpt>{children}</Excerpt>,
