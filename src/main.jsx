@@ -9,10 +9,37 @@ import Reader from './Reader';
 import './style.css';
 
 const href = (b,ch) => '#/book/'+b.id+(ch?'/'+ch.id:'');
-function HeaderPicker({book,chapter,items}) {
+
+function PickerChapterLink({book,chapter,item,onPick}) {
+  return <li aria-current={item.id===chapter.id?'true':undefined}>
+    <a href={href(book,item)} className={item.id===chapter.id?'bg-base-200':''} onClick={onPick}>
+      <span className="flex w-full min-w-0 items-center gap-3 py-1">
+        <span className="badge badge-ghost badge-sm shrink-0">{item.id}</span>
+        <span className="min-w-0 flex-1"><span className="block font-semibold leading-snug">{item.title}</span>
+          <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-base-content/70">{item.preview}</span></span>
+        {item.id===chapter.id&&<Check size={15} className="shrink-0 text-primary" aria-hidden="true"/>}
+      </span>
+    </a>
+  </li>;
+}
+function PickerGroup({book,chapter,group,depth=0,onPick}) {
+  return <li className={depth?'ps-2':''}>
+    <div className="menu-title flex items-center justify-between gap-2 py-1">
+      <span className="truncate">{group.title}</span>
+      <span className="badge badge-ghost badge-xs shrink-0">{group.count}</span>
+    </div>
+    <ul className="menu w-full">
+      {group.groups?.length
+        ? group.groups.map(g=><PickerGroup key={g.id} {...{book,chapter,onPick}} group={g} depth={depth+1}/>)
+        : group.chapters.map(c=><PickerChapterLink key={c.id} {...{book,chapter,onPick}} item={c}/>)}
+    </ul>
+  </li>;
+}
+function HeaderPicker({book,chapter,items,groups}) {
   const trigger=useRef(null), panel=useRef(null);
   const label=chapter?'切换章节':'切换书籍', selected=chapter||book;
   const panelId=chapter?'chapter-picker':'book-picker';
+  const close=()=>panel.current?.hidePopover();
   useEffect(()=>{panel.current?.hidePopover()},[book.id,chapter?.id]);
   return <>
     <button type="button" ref={trigger} popoverTarget={panelId} aria-label={label+'：'+selected.title} title={label+'：'+selected.title}
@@ -23,16 +50,20 @@ function HeaderPicker({book,chapter,items}) {
       className="fixed inset-auto top-16 left-[clamp(1rem,var(--picker-left),calc(100%-min(24rem,100%-2rem)-1rem))] m-0 max-h-[min(30rem,calc(100dvh-5rem))] w-[min(24rem,calc(100%-2rem))] overflow-y-auto overscroll-contain rounded-box border border-base-300 bg-base-100 shadow-lg"
       onBeforeToggle={e=>{if(e.newState==='open')e.currentTarget.style.setProperty('--picker-left',trigger.current.getBoundingClientRect().left+'px')}}
       onToggle={e=>{if(e.newState==='open'){const item=e.currentTarget.querySelector('[aria-current]');if(item)item.scrollIntoView({block:'nearest'})}}}>
-      <ul className="menu w-full">{items.map(item=><li key={item.id} aria-current={item.id===selected.id?'true':undefined}>
-        <a href={chapter?href(book,item):href(item)} className={item.id===selected.id?'bg-base-200':''} onClick={()=>panel.current.hidePopover()}>
-          <span className="flex w-full min-w-0 items-center gap-3 py-1">
-            {chapter?<span className="badge badge-ghost badge-sm shrink-0">{item.id}</span>:<img className="h-11 w-16 shrink-0 rounded-field object-cover" src={item.cover} alt="" loading="lazy"/>}
-            <span className="min-w-0 flex-1"><span className="block font-semibold leading-snug">{item.title}</span>
-              <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-base-content/70">{chapter?item.preview:item.desc}</span></span>
-            {item.id===selected.id&&<Check size={15} className="shrink-0 text-primary" aria-hidden="true"/>}
-          </span>
-        </a>
-      </li>)}</ul>
+      <ul className="menu w-full">
+        {groups?.length
+          ? groups.map(g=><PickerGroup key={g.id} {...{book,chapter,onPick:close}} group={g}/>)
+          : items.map(item=><li key={item.id} aria-current={item.id===selected.id?'true':undefined}>
+            <a href={chapter?href(book,item):href(item)} className={item.id===selected.id?'bg-base-200':''} onClick={close}>
+              <span className="flex w-full min-w-0 items-center gap-3 py-1">
+                {chapter?<span className="badge badge-ghost badge-sm shrink-0">{item.id}</span>:<img className="h-11 w-16 shrink-0 rounded-field object-cover" src={item.cover} alt="" loading="lazy"/>}
+                <span className="min-w-0 flex-1"><span className="block font-semibold leading-snug">{item.title}</span>
+                  <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-base-content/70">{chapter?item.preview:item.desc}</span></span>
+                {item.id===selected.id&&<Check size={15} className="shrink-0 text-primary" aria-hidden="true"/>}
+              </span>
+            </a>
+          </li>)}
+      </ul>
     </nav>
   </>;
 }
@@ -45,12 +76,32 @@ function BookCard({b}) {
 function Shelf({books}) {
   return <section aria-label="书架" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{books.map(b=><BookCard key={b.id} b={b}/>)}</section>;
 }
+function ChapterRow({b,item}) {
+  return <li><a className="list-row items-center hover:bg-base-200" href={href(b,item)}>
+    <span className="text-2xl font-light opacity-50">{item.id}</span><div><h3 className="font-semibold">{item.title}</h3><p className="mt-1 line-clamp-2 text-base-content/70">{item.preview}</p></div><ChevronRight size={16}/>
+  </a></li>;
+}
+function CatalogGroup({b,group,depth=0}) {
+  const heading=depth?'text-base font-semibold':'text-lg font-bold';
+  return <section className="space-y-2">
+    <div className={'flex items-center gap-2 '+(depth?'ps-3':'')}>
+      <h3 className={heading}>{group.title}</h3><span className="badge badge-neutral badge-sm">{group.count}</span>
+    </div>
+    {group.groups?.length
+      ? <div className="space-y-4 border-s border-base-300 ps-3">{group.groups.map(g=><CatalogGroup key={g.id} b={b} group={g} depth={depth+1}/>)}</div>
+      : <ul className="list rounded-box bg-base-100 shadow-sm">{group.chapters.map(c=><ChapterRow key={c.id} b={b} item={c}/>)}</ul>}
+  </section>;
+}
+function Catalog({b}) {
+  if(!b.groups?.length) return <ul className="list rounded-box bg-base-100 shadow-sm">{b.chapters.map(c=><ChapterRow key={c.id} b={b} item={c}/>)}</ul>;
+  return <div className="space-y-5">{b.groups.map(g=><CatalogGroup key={g.id} b={b} group={g}/>)}</div>;
+}
 function Series({b}) { return <div className="space-y-5">
   <section className="card bg-base-100 shadow-sm md:card-side"><figure className="md:w-2/5"><img className="h-44 w-full object-cover md:h-full" src={b.cover} alt={b.title+'图版'}/></figure>
     <div className="card-body"><h1 className="card-title text-3xl">{b.title}</h1><p>{b.desc}</p>
       <div className="card-actions mt-2"><a className="btn btn-primary" href={href(b,b.chapters[0])}><BookOpen size={16}/>开始阅读</a></div>
     </div></section><h2 className="text-xl font-bold">章节目录 <span className="badge badge-neutral badge-sm">{b.chapters.length}</span></h2>
-    <ul className="list rounded-box bg-base-100 shadow-sm">{b.chapters.map(c=><li key={c.id}><a className="list-row items-center hover:bg-base-200" href={href(b,c)}><span className="text-2xl font-light opacity-50">{c.id}</span><div><h3 className="font-semibold">{c.title}</h3><p className="mt-1 line-clamp-2 text-base-content/70">{c.preview}</p></div><ChevronRight size={16}/></a></li>)}</ul>
+    <Catalog b={b}/>
   </div>; }
 function App() {
   const [user,setUser]=useState(undefined),[startup,setStartup]=useState('');
@@ -79,7 +130,7 @@ function Workspace({user,logout}){
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-5">
         <a className="shrink-0" href="#/shelf" aria-label="茉莉学堂，返回书架"><Brand/></a>
         {b&&<HeaderPicker book={b} items={books}/>}
-        {b&&ch&&<HeaderPicker book={b} chapter={ch} items={b.chapters}/>}
+        {b&&ch&&<HeaderPicker book={b} chapter={ch} items={b.chapters} groups={b.groups}/>} 
       </div>
 
       <div className="dropdown dropdown-end" onKeyDown={e=>{if(e.key==='Escape'){e.currentTarget.querySelector('button').focus();document.getElementById('profile-actions')?.hidePopover()}}}>

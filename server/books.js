@@ -12,7 +12,8 @@ function loadBook(base,books){
   const m=JSON.parse(fs.readFileSync(regular(path.join(base,'book.json')),'utf8'));
   if(!safeId.test(m.id))throw Error('书籍 ID 不合法');
   if(books.has(m.id))throw Error('书籍 ID 重复：'+m.id);
-  if(!Array.isArray(m.chapters)||!m.chapters.length)throw Error('章节清单为空');
+  const hasGroups=Array.isArray(m.groups)&&m.groups.length>0;
+  if(!hasGroups&&(!Array.isArray(m.chapters)||!m.chapters.length))throw Error('章节清单为空');
 
   const assets=new Map();
   function scan(folder,prefix){
@@ -32,23 +33,58 @@ function loadBook(base,books){
     desc:m.desc,
     cover:'/api/books/'+m.id+'/assets/'+m.cover.split('/').map(encodeURIComponent).join('/')
   };
-  const chapters=new Map();
-  for(const c of m.chapters){
+  const chapters=new Map(),ids=new Set();
+
+  function chapterEntry(c){
+    if(!c||typeof c!=='object')throw Error('章节配置无效');
     if(!safeId.test(c.id))throw Error('章节 ID 不合法：'+c.id);
-    if(chapters.has(c.id))throw Error('章节 ID 重复：'+c.id);
-    if(path.basename(c.file)!==c.file||!c.file.endsWith('.md'))throw Error('章节配置无效：'+c.file);
+    if(ids.has(c.id))throw Error('章节或分组 ID 重复：'+c.id);
+    if(typeof c.file!=='string'||path.basename(c.file)!==c.file||!c.file.endsWith('.md'))throw Error('章节配置无效：'+c.file);
     const raw=fs.readFileSync(regular(path.join(base,c.file)),'utf8').replaceAll('\r\n','\n');
     const [heading,...lines]=raw.split('\n');
     if(!heading.startsWith('# '))throw Error('章节缺少标题：'+c.file);
+    const title=heading.slice(2).trim();
+    if(!title)throw Error('章节标题为空：'+c.file);
     const body=lines.join('\n').trim();
-    chapters.set(c.id,{id:c.id,title:heading.slice(2),body,version:digest(raw)});
+    ids.add(c.id);
+    chapters.set(c.id,{id:c.id,title,body,version:digest(raw)});
+    return {id:c.id,title,preview:body.split('\n')[0].slice(0,120)};
   }
+
+  function groupEntry(g,depth){
+    if(!g||typeof g!=='object')throw Error('分组配置无效');
+    if(!safeId.test(g.id))throw Error('分组 ID 不合法：'+g.id);
+    if(ids.has(g.id))throw Error('章节或分组 ID 重复：'+g.id);
+    if(typeof g.title!=='string'||!g.title.trim()||/[\r\n]/.test(g.title))throw Error('分组标题不合法：'+g.id);
+    ids.add(g.id);
+    const hasChapters=Array.isArray(g.chapters)&&g.chapters.length>0;
+    const hasGroups=Array.isArray(g.groups)&&g.groups.length>0;
+    if(hasChapters===hasGroups)throw Error('分组必须且只能包含 chapters 或 groups：'+g.id);
+    if(hasGroups){
+      if(depth>=2)throw Error('最多支持两级分组：'+g.id);
+      const groups=g.groups.map(x=>groupEntry(x,depth+1));
+      return {id:g.id,title:g.title,groups,count:groups.reduce((n,x)=>n+x.count,0)};
+    }
+    const items=g.chapters.map(chapterEntry);
+    return {id:g.id,title:g.title,chapters:items,count:items.length};
+  }
+
+  let groups=[];
+  if(hasGroups){
+    if(Array.isArray(m.chapters)&&m.chapters.length)throw Error('chapters 与 groups 不能同时配置');
+    groups=m.groups.map(g=>groupEntry(g,1));
+  }else{
+    m.chapters.forEach(chapterEntry);
+  }
+  if(!chapters.size)throw Error('章节清单为空');
+
+  const flat=[...chapters.values()].map(({id,title,body})=>({id,title,preview:body.split('\n')[0].slice(0,120)}));
   books.set(m.id,{
     summary,
     order:Number.isFinite(m.order)?m.order:books.size,
     assets,
     chapters,
-    detail:{...summary,chapters:[...chapters.values()].map(({id,title,body})=>({id,title,preview:body.split('\n')[0].slice(0,120)}))}
+    detail:{...summary,chapters:flat,...(groups.length?{groups}:{})}
   });
 }
 
