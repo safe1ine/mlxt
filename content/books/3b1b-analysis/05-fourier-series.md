@@ -62,7 +62,7 @@ $$
 
 例如，把两根温度均匀的杆接在一起：左杆 $1^\circ$，右杆 $-1^\circ$，总长度 $L=1$。
 
-初始温度是一个阶跃函数：大部分平坦，完全不波，甚至在中间不连续。
+初始温度是一个阶跃函数：大部分平坦，完全不呈波浪形，甚至在中间不连续。
 
 傅里叶却问了一个看似荒谬的问题：怎样把它写成正弦波之和？更大胆地说，怎样把任意初始温度分布写成正弦波之和？
 
@@ -108,6 +108,8 @@ $$
 结论是：把与这些余弦波对应的热方程解全部加起来，确实能得到描述阶跃函数随时间演化的精确解。
 
 ### 如何计算系数？
+
+系数可以通过正交性投影得到；下面从复向量角度推导。
 
 ### 推广
 
@@ -292,6 +294,10 @@ Gibbs 过冲的峰值约为跳变高度的 9%；增加项数只会让过冲更�
 ![原站插图](assets/fourier-series/read-008.jpeg)
 ![原站插图](assets/fourier-series/read-009.jpeg)
 ![原站插图](assets/fourier-series/read-010.jpeg)
+![原站插图](assets/fourier-series/read-011.jpg)
+![原站插图](assets/fourier-series/read-012.jpg)
+![原站插图](assets/fourier-series/read-013.jpg)
+![原站插图](assets/fourier-series/read-014.jpg)
 ![原站插图](assets/fourier-series/read-015.jpeg)
 ![原站插图](assets/fourier-series/read-016.jpeg)
 ![原站插图](assets/fourier-series/read-017.jpeg)
@@ -300,10 +306,6 @@ Gibbs 过冲的峰值约为跳变高度的 9%；增加项数只会让过冲更�
 ![原站插图](assets/fourier-series/read-020.jpeg)
 ![原站插图](assets/fourier-series/read-021.jpeg)
 ![原站插图](assets/fourier-series/read-022.jpeg)
-![原站插图](assets/fourier-series/read-011.jpg)
-![原站插图](assets/fourier-series/read-012.jpg)
-![原站插图](assets/fourier-series/read-013.jpg)
-![原站插图](assets/fourier-series/read-014.jpg)
 
 ---
 
