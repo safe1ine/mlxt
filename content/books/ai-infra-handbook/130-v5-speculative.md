@@ -2,13 +2,13 @@
 
 本讲要解决的问题：一次前向验证多个 token。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 到 v4 为止，每个请求每一步 decode 只出一个 token。第 125 讲测过，decode 一个 token 要 63 ms，而 prefill 199 个 token 只要 357 ms：一次前向多算几个 token，时间涨得很少，因为大头是把权重读一遍。
 
 第 96 讲的投机解码就是利用这一点：先用一个很便宜的办法**猜**接下来的几个 token（草稿），再让模型一次前向把它们全部**验证**一遍。猜对了几个，这一步就多出几个 token；猜错了，最多只损失这一步多算的那几个位置。在贪心采样下，它生成的结果和不投机时**完全一样**。
 
-> **交互演示 / 图**：miniinfer 的架构
+![miniinfer 的架构](assets/figures/130-0.png)
 
 ## 设计：草稿从哪里来
 
@@ -219,4 +219,4 @@ v5 新增 spec.py：`propose` 用 n-gram 在已有 token 里找草稿，`verify`
 
 ---
 
-来源：[第130讲 投机解码](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/130/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第130讲 投机解码](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/130/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

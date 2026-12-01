@@ -149,4 +149,4 @@ prefill 1000 个 token：15.0 TFLOP → H100 满算力 15.2 ms
 
 ---
 
-来源：[第11讲 计算量与 FLOPs](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/11/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第11讲 计算量与 FLOPs](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/11/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

@@ -2,7 +2,7 @@
 
 本讲要解决的问题：PyTorch 怎么认识一块新卡，算子怎么分发、缺了怎么回退。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 miniinfer 的模型文件里有一句 `x @ w[p + "q_proj.weight"].T`（第 124 讲）。这一句在 CPU 上能跑，在 Apple MPS 上能跑，换成一块国产加速器也应该能跑——前提是 PyTorch “认识”这块卡。
 
@@ -10,7 +10,7 @@ miniinfer 的模型文件里有一句 `x @ w[p + "q_proj.weight"].T`（第 124 �
 
 ## x @ w 的六站
 
-> **交互演示 / 图**：一次 x @ w 走过哪些站
+![一次 x @ w 走过哪些站](assets/figures/144-0.png)
 
 关键的一站是第三站：**分发器**（dispatcher）。PyTorch 的每个算子（`aten::mm`、`aten::add`、`aten::_softmax` 等几千个）都有一张表，表的行是**分发键**（dispatch key）。键有三类：设备键（CPU、CUDA、MPS、XPU、PrivateUse1……）、功能键（Autograd、Autocast、量化、稀疏……）、以及兜底的复合键。一次调用进来，分发器按张量的设备和当前打开的功能算出要走哪一行，然后调用那一行注册的函数。
 
@@ -20,7 +20,7 @@ miniinfer 的模型文件里有一句 `x @ w[p + "q_proj.weight"].T`（第 124 �
 
 **注册新设备（PrivateUse1）**。PyTorch 预留了一个叫 `PrivateUse1` 的键给第三方后端用。厂商把它改名（`torch.utils.rename_privateuse1_backend("npu")`），自动生成 `Tensor.npu()`、`Tensor.is_npu`、`Module.npu()` 这些接口，然后把自己的算子实现逐个注册到这个键上。PyTorch 官方教程里给的步骤就是这几步，外加一句重要的提醒：注册算子的同时**要注册回退**，否则没实现的算子会直接报错。
 
-> **交互演示 / 图**：一次 x @ w 走过哪些站
+![一次 x @ w 走过哪些站](assets/figures/144-1.png)
 
 两种接法的取舍：
 
@@ -87,7 +87,7 @@ miniinfer 的模型文件里有一句 `x @ w[p + "q_proj.weight"].T`（第 124 �
 
 适配中最常见的状况不是“这块卡不行”，而是“这块卡的第 731 个算子没有”。
 
-> **交互演示 / 图**：一次 x @ w 走过哪些站
+![一次 x @ w 走过哪些站](assets/figures/144-2.png)
 
 **报错**是默认行为，也是最该保留的行为：问题暴露在当场，不会悄悄变慢或变错。
 
@@ -121,4 +121,4 @@ PyTorch 认识一块新卡，技术上是在每个算子的分发表里填出一
 
 ---
 
-来源：[第144讲 框架怎么接入新硬件](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/144/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第144讲 框架怎么接入新硬件](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/144/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

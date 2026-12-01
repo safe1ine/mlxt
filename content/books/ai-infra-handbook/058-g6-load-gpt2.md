@@ -2,7 +2,7 @@
 
 本讲要解决的问题：同一份代码换上公开的权重，怎么确认装对了。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 我们的模型在 30 万个 token 上训练，十分钟就背下了训练集。OpenAI 的 GPT-2 small 是在约 40 GB 的网页文本（WebText）上训练的，参数是我们的 23 倍，训练用的 token 是我们的几万倍。我们没有条件训练它，但它的权重是公开的。
 
@@ -10,7 +10,7 @@
 
 这也是所有推理引擎都要做的事。第五章 miniinfer 的 `weights.py`（第 124 讲）、vLLM 里每个模型文件的 `load_weights`，做的都是同一件事：把别人训练好的权重文件，按名字对应到自己写的模型里。
 
-> **交互演示 / 图**：minigpt 的结构
+![minigpt 的结构](assets/figures/058-0.png)
 
 ## 名字对上，形状对上
 
@@ -201,4 +201,4 @@ g6 加了 45 行的 `gpt2.py`：把 GPT-2 的 149 个张量改名，`c_attn` 按
 
 ---
 
-来源：[第58讲 g6 · 装进 GPT-2 的权重](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/58/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第58讲 g6 · 装进 GPT-2 的权重](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/58/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

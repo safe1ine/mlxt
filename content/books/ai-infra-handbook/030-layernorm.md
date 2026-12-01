@@ -2,7 +2,7 @@
 
 本讲要解决的问题：为什么要把每层输出拉回统一尺度。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 上一讲的残差连接让梯度能穿过很多层，但也留下了一个麻烦：每一层都往残差流里“加”东西（*x* + *F*1 + *F*2 + …），每加一次方差就跟着往上涨，数值越叠越大。下面的代码里，一个 30 层的残差网络，第 1 层输出的向量长度是 3.4，第 10 层是 42.9，第 20 层是 2006.4，第 30 层飙到了 82441.6。数值这样失控，后面的层根本没法工作：激活函数会饱和，softmax 会一边倒，甚至超出浮点数范围溢出。
 
@@ -34,7 +34,7 @@ $$\mathrm{LN}(\mathbf{x}) = \frac{\mathbf{x} - \mu}{\sqrt{\sigma^2 + \epsilon}}$
 
 下面的演示从 TinyLM 第 1 层的注意力输出开始，经过残差相加，到 LayerNorm。点 LayerNorm 那一站，再点表格里的某个词，下方会逐步写出均值、方差和归一化的结果。
 
-> **交互演示 / 图**：残差相加，再做 LayerNorm
+![残差相加，再做 LayerNorm](assets/figures/030-0.png)
 
 ## 缩放和平移：γ 和 β
 
@@ -142,4 +142,4 @@ Llama-3-8B 一个归一化层的参数： 4096 个（RMSNorm 只有 γ）；每�
 
 ---
 
-来源：[第30讲 LayerNorm](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/30/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第30讲 LayerNorm](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/30/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

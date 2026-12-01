@@ -2,7 +2,7 @@
 
 本讲要解决的问题：小算子多时 CPU 为什么成了瓶颈。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 到目前为止，我们估算 decode 一步的时间，只看 GPU：读一遍权重、读一遍 KV Cache，除以带宽（第 68 讲）。可 GPU 上的每个 kernel，都是 CPU 一个一个发射过去的。第 83 讲数过，一层 Transformer 里有十几个 kernel，32 层加起来就是好几百个。如果 CPU 发射一个 kernel 要几微秒，几百个就是好几毫秒，和 GPU 真正计算的时间差不多了。
 
@@ -39,7 +39,7 @@ decode 的每一步，执行的 kernel 序列几乎一模一样：同样的几�
 
 下面的时间线把 CPU 和 GPU 画成两条线。eager 模式下，CPU 那条线上每一小段是发射一个 kernel，GPU 那条线上每一小段是执行一个 kernel；GPU 线上的空白就是在等 CPU。换一换模型，调一调 CPU 发射的时间看看。
 
-> **交互演示 / 图**：CPU 发射，GPU 执行：谁在等谁
+![CPU 发射，GPU 执行：谁在等谁](assets/figures/089-0.png)
 
 > **要点**
 > eager 模式下，CPU 逐个发射 kernel，每个要几微秒。GPU 的 kernel 很短时（小模型、多卡并行、小批量的 decode），CPU 发射不过来，GPU 就在 kernel 之间空等。CUDA Graph 把一整步的 kernel 序列录成一张图，之后每步只发射一次，GPU 连续执行，启动开销几乎消失。
@@ -69,7 +69,7 @@ CUDA Graph 录下的是具体的 kernel 和具体的显存地址。回放时不�
 
 省下的主机时间是固定的 15 μs，拷贝时间却随输入变大。两者相等时 2X ÷ B = 15 μs，临界输入 X ≈ **12.8 MiB**。所以选哪些操作放进一张图，要同时比较省下的提交时间和多出来的拷贝时间。更好的做法是让上游算子直接写进图的固定缓冲，这次拷贝就没了。
 
-> **交互演示 / 图**：图重放省下的时间，会不会被输入复制吃掉
+![图重放省下的时间，会不会被输入复制吃掉](assets/figures/089-1.png)
 
 ## GPU 越快，越要看主机
 
@@ -200,4 +200,4 @@ GPU 上的每个 kernel 都由 CPU 发射。eager 模式下，每发射一个要
 
 ---
 
-来源：[第89讲 CUDA Graph 与调度开销](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/89/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第89讲 CUDA Graph 与调度开销](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/89/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

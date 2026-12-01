@@ -2,13 +2,13 @@
 
 本讲要解决的问题：把我们的投机解码移植过去。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 前两讲读完了 nano-vllm。读懂一个引擎最好的检验，是往里面加一个它没有的功能。这一讲把第 130 讲的 n-gram 投机解码移植进去。
 
 在 miniinfer 里，投机解码新增了 spec.py，另外改了 4 个文件：引擎里起草和验证，模型多返回几个位置的打分，调度器和块管理器多留几个位置。到了 nano-vllm，同样的想法要穿过调度器、块管理器、请求的序列化、执行器、Context、输出层、CUDA Graph 的判断：新增 spec.py，另外改 7 个文件。这一讲的重点不在代码量，而在**每一处为什么要改**：一个功能在真实引擎里碰到的，往往是你没想到的那些地方。
 
-> **交互演示 / 图**：nano-vllm 的架构
+![nano-vllm 的架构](assets/figures/134-0.png)
 
 > **注意**
 > 本站没有 GPU，这一讲的修改
@@ -402,4 +402,4 @@ python check_spec.py ~/huggingface/Qwen3-0.6B 4
 
 ---
 
-来源：[第134讲 动手改 nano-vllm](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/134/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第134讲 动手改 nano-vllm](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/134/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

@@ -2,7 +2,7 @@
 
 本讲要解决的问题：为什么第一个词和后面的词瓶颈不同。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 从这一篇开始，我们正式进入推理优化。第一个要建立的认识是：**一次推理请求分成两个性质截然不同的阶段**。
 
@@ -45,7 +45,7 @@ decode 一步只处理 1 个新 token。矩阵乘法变成了 [1, 4096] 乘 [409
 
 下面的演示画出了一个请求的时间线（理想情况，假设硬件跑满）。绿色是 prefill，琥珀色的细格是一步步的 decode。拖动提示长度和生成长度，看两个阶段各占多少时间、各自卡在哪里。
 
-> **交互演示 / 图**：一个请求的时间线：prefill 一次，decode 一步一步
+![一个请求的时间线：prefill 一次，decode 一步一步](assets/figures/068-0.png)
 
 几个值得试的操作：
 
@@ -136,4 +136,4 @@ decode 每一步都要读这个请求的 KV Cache。可如果没有 KV Cache，�
 
 ---
 
-来源：[第68讲 Prefill 与 Decode](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/68/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第68讲 Prefill 与 Decode](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/68/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

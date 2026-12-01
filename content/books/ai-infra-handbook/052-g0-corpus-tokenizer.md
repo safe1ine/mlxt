@@ -2,7 +2,7 @@
 
 本讲要解决的问题：把一门课的讲义变成模型能读的编号。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 2–5 篇把 GPT 拆成了零件：分词、嵌入、注意力、掩码、LayerNorm、残差、FFN、输出层，第 6 篇又讲了预训练和微调在做什么。每个零件我们都手算过、拖动过，但还没有把它们装在一起，真正训练出一个会写字的模型。
 
@@ -21,7 +21,7 @@
 
 先看最后的样子。下面这张图是 minigpt 的全部结构，左边是数据，中间是模型，右边是用模型的几种方式。上面的按钮可以切换版本，强调色是这一版新增或改动的部分；点任何一个模块，下面会说明它在哪个文件、哪一讲写。
 
-> **交互演示 / 图**：minigpt 的结构
+![minigpt 的结构](assets/figures/052-0.png)
 
 8 个版本是这样安排的：
 
@@ -65,7 +65,7 @@ def clean(s: str) -> str:
     s = re.sub(r"^---\n.*?\n---\n", "", s, flags=re.S)           # 元数据
     s = re.sub(r"^import .*$", "", s, flags=re.M)                # import 行
     s = re.sub(r"```.*?```", "", s, flags=re.S)                  # 代码块
-    s = re.sub(r"\$\$.*?\$\$", "", s, flags=re.S)                # 公式
+    s = re.sub(r"\$$.*?$\$", "", s, flags=re.S)                # 公式
     s = re.sub(r"<([A-Z]\w*)\b[^>]*?/>", "", s, flags=re.S)      # 自闭合组件 <X ... />
     s = re.sub(r"<([A-Z]\w*)\b.*?</\1>", "", s, flags=re.S)      # 成对组件 <X>...</X>（Note 等）
     s = re.sub(r"<[^>]+>", "", s)                                # 剩下的 HTML 标签
@@ -420,4 +420,4 @@ g0 做了两件事：`data/prepare.py` 把 121 讲的 MDX 清理成 499,220 个�
 
 ---
 
-来源：[第52讲 g0 · 语料与分词器](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/52/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第52讲 g0 · 语料与分词器](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/52/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

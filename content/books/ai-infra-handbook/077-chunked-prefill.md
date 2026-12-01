@@ -2,7 +2,7 @@
 
 本讲要解决的问题：长 prompt 怎么不卡住其他请求。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 74 讲最后留了一个问题：连续批处理让新请求随时加入，可新请求要先做 prefill。假设 32 个用户正在流畅地接收回答，每 6 ms 左右蹦出一个字；这时来了一个新请求，带着一份 8000 token 的长文档。它的 prefill 被塞进下一步，这一步要算 8000 多个 token，耗时一下子变成了一百多毫秒。这一百多毫秒里，那 32 个用户的回答全都停住了。
 
@@ -36,7 +36,7 @@
 
 下面的时间线画出了这两种安排。每一格是一步，宽度是这一步的耗时，琥珀色的步里带着 prefill。下面的小竖线是某个 decode 请求每出一个 token 的时刻，竖线之间的间隔就是它的 TPOT。换一换预算、拖一拖提示长度看看。
 
-> **交互演示 / 图**：长提示插进来：切块前后
+![长提示插进来：切块前后](assets/figures/077-0.png)
 
 > **要点**
 > Chunked Prefill 给每一步设一个 token 预算：先保证每个 decode 请求的 1 个 token，剩下的预算给 prefill，长提示被切成若干块分几步做完。每一步的耗时有了上限，decode 不再被长提示卡住。
@@ -135,4 +135,4 @@ token 预算 | prefill 分几步 | 长提示的 TTFT | 这期间 decode 请求�
 
 ---
 
-来源：[第77讲 Chunked Prefill](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/77/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第77讲 Chunked Prefill](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/77/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

@@ -2,7 +2,7 @@
 
 本讲要解决的问题：这些部件怎么组合成一层。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 25 到 31 讲，我们一个一个地造好了 Transformer 的零件：位置编码、自注意力、因果掩码、多头、残差连接、LayerNorm、前馈网络。这一讲把它们组装起来：先拼成**一层**，叫一个 **Transformer Block**（Transformer 块）；再把很多层叠起来，加上入口和出口，就是一个完整的大语言模型。
 
@@ -30,7 +30,7 @@
 
 下面的结构图可以点任意一个部件，看它做什么、形状怎么变、有多少参数，以及讲它的是哪一讲。上面的按钮可以切换到 Llama-3-8B，看现代大模型的结构有哪些不同。
 
-> **交互演示 / 图**：Transformer 的结构：点一个部件看看
+![Transformer 的结构：点一个部件看看](assets/figures/032-0.png)
 
 ## 数一数参数
 
@@ -156,4 +156,4 @@ Transformer Block 由两个子层组成：多头注意力负责词与词交换�
 
 ---
 
-来源：[第32讲 Transformer Block](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/32/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第32讲 Transformer Block](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/32/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

@@ -2,7 +2,7 @@
 
 本讲要解决的问题：FlashAttention、CUDA Graph、张量并行怎么接进来。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 131 讲测过，miniinfer 在 CPU 上的时间 76% 花在线性层、24% 在注意力；同时也指出，换到 GPU 上，注意力里“逐请求循环 + 复制 KV”的写法、每个运算一次的 kernel 发射，会变成主要矛盾。上一讲看到，nano-vllm 比 miniinfer 多出来的约 800 行，几乎都在执行一侧。这一讲逐项读这部分：
 
@@ -13,7 +13,7 @@
 5. **张量并行**：每种线性层怎么切，进程之间怎么同步；
 6. 几个小的优化：合并矩阵、融合逐元素运算、在 GPU 上采样。
 
-> **交互演示 / 图**：nano-vllm 的架构
+![nano-vllm 的架构](assets/figures/133-0.png)
 
 > **注意**
 > 和上一讲一样，本站没有 GPU，这一讲只读源码、没有运行 nano-vllm（提交
@@ -264,7 +264,7 @@ miniinfer 的注意力是“按请求循环”的：`segs` 记下每个请求占
 - `block_tables`：每个请求的块表，补齐成一个矩形（短的行补 −1）。
 - `context_lens`：decode 时每个请求有多少个位置的 K、V。
 
-> **交互演示 / 图**：一步的输入：slot_mapping、cu_seqlens 和块表
+![一步的输入：slot_mapping、cu_seqlens 和块表](assets/figures/133-1.png)
 
 **代码走读：`third_party/nano-vllm/nanovllm/engine/model_runner.py`**
 
@@ -499,7 +499,7 @@ class Attention(nn.Module):
 
 图有一个硬限制：录的时候张量的形状、地址都固定了，重放时只能换内容，不能换形状。而 decode 每一步的 batch 大小都在变。nano-vllm 的办法是**分档**：为几个固定的 batch 大小各录一张图，运行时挑不小于实际 batch 的最小那一档，多出来的行补成空位。
 
-> **交互演示 / 图**：decode 用哪一张图
+![decode 用哪一张图](assets/figures/133-2.png)
 
 **代码走读：`third_party/nano-vllm/nanovllm/engine/model_runner.py`**
 
@@ -607,7 +607,7 @@ class Attention(nn.Module):
 
 第 105 讲的 Megatron 切法：一对线性层，第一个**按列切**（每张卡算一部分输出），第二个**按行切**（每张卡用自己那部分输入算出一个部分和），最后 All-Reduce 把部分和加起来。中间的逐元素运算（激活函数）各卡独立做，不用通信。
 
-> **交互演示 / 图**：一个 FFN 拆到两张卡上
+![一个 FFN 拆到两张卡上](assets/figures/133-3.png)
 
 nano-vllm 的 `layers/linear.py` 和 `layers/embed_head.py` 正好把这几种情况各写成一个类：
 
@@ -861,4 +861,4 @@ nano-vllm 不允许温度为 0（`SamplingParams` 里有 assert），也就不�
 
 ---
 
-来源：[第133讲 nano-vllm 多做了什么](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/133/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第133讲 nano-vllm 多做了什么](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/133/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

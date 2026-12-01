@@ -166,4 +166,4 @@ Triton 常被当成“写一次、到处跑”的答案，这个期待要打两�
 
 ---
 
-来源：[第151讲 用 Triton 与厂商语言写 kernel](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/151/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第151讲 用 Triton 与厂商语言写 kernel](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/151/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

@@ -2,7 +2,7 @@
 
 本讲要解决的问题：海光的 vLLM 插件是怎么组织的。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 154 讲讲了插件机制该长什么样，这一讲读一份真的。
 
@@ -195,7 +195,7 @@ def hcu_platform_plugin() -> str:
 
 ## 平台类：七行声明替引擎回答七个问题
 
-> **交互演示 / 图**：一个硬件插件要实现哪些接口
+![一个硬件插件要实现哪些接口](assets/figures/157-0.png)
 
 **代码走读：`third_party/vllm-plugin-das/vllm_hcu/platforms/hcu.py`**
 
@@ -514,4 +514,4 @@ def ensure_vllm_compatible() -> VllmCompatibility:
 
 ---
 
-来源：[第157讲 读 vllm-plugin-das：平台与运行时补丁](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/157/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第157讲 读 vllm-plugin-das：平台与运行时补丁](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/157/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

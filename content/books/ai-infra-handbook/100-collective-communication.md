@@ -2,7 +2,7 @@
 
 本讲要解决的问题：All-Reduce、All-Gather、Reduce-Scatter、All-to-All 是什么。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 上一讲说，大模型要切到多张卡上。切开以后，几张卡要合作完成一次计算，就得交换数据。好在这些交换的“形状”很固定，归纳起来只有几种：大家的结果要加起来，大家的一块要拼起来，大家要互相交换一部分……这几种模式叫**集合通信**（collective communication），每一种叫一个**原语**。
 
@@ -47,7 +47,7 @@ NVIDIA 的 NCCL、AMD 的 RCCL、华为的 HCCL 等通信库，提供的就是�
 
 下面的演示可以切换六种原语，对比通信前后每张卡手里的数据。颜色表示数据来自哪张卡，深色的格子是相加的结果。
 
-> **交互演示 / 图**：六种集合通信
+![六种集合通信](assets/figures/100-0.png)
 
 > **要点**
 > 集合通信有几种固定的模式：Broadcast 一对多复制，Reduce 多对一求和，All-Reduce 求和后人人都有，Reduce-Scatter 求和后每人一段，All-Gather 每人一段拼成完整，All-to-All 每对卡交换不同的数据。All-Reduce = Reduce-Scatter + All-Gather。
@@ -129,4 +129,4 @@ Reduce-Scatter 之后再 All-Gather，结果和 All-Reduce 相同： True
 
 ---
 
-来源：[第100讲 集合通信原语](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/100/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第100讲 集合通信原语](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/100/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

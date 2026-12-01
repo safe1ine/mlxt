@@ -2,7 +2,7 @@
 
 本讲要解决的问题：一条请求在多节点、多副本的 vLLM 里怎么走一圈。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 135 讲读的是“一个 EngineCore”：一个调度器、一个执行器、几张卡。真实的线上服务往往大得多：模型要跨好几张卡做张量并行；为了吞吐，同一个模型要部署好几个副本，分布在多台机器上；做 PD 分离时，prefill 和 decode 还是两组不同的实例，KV 要在它们之间搬运。
 
@@ -135,7 +135,7 @@ vllm serve <model> --tensor-parallel-size 4 --data-parallel-size 4 --data-parall
   --data-parallel-start-rank 2 --data-parallel-address <节点 A 的 IP> --data-parallel-rpc-port 13345 --headless
 ```
 
-> **交互演示 / 图**：两个节点、4 个数据并行副本：一个请求怎么找到它的引擎
+![两个节点、4 个数据并行副本：一个请求怎么找到它的引擎](assets/figures/136-0.png)
 
 ### 非 MoE 和 MoE 是两回事
 
@@ -380,7 +380,7 @@ class DPCoordinator:
 
 这几条规则各自防的是什么，用一个小模型看得最清楚：
 
-> **交互演示 / 图**：前端怎么在 4 个副本之间分请求
+![前端怎么在 4 个副本之间分请求](assets/figures/136-1.png)
 
 在这个模型里，作用最大的是**本地计数**：它消除了“一份旧快照被用很多次”带来的扎堆。在途下限和 KV 罚分的作用在这里不明显，因为模型只有一个前端、快照从不被重置，各副本的请求组成也差不多；它们针对的是多个前端同时分请求、快照和路由决策互相赛跑、个别副本 KV 吃紧这些真实部署里的情况。这也是读这类代码的一个经验：每一条看起来多余的规则，背后往往对应一个线上出过的问题，去翻它的提交记录（第 139 讲）就能找到。
 
@@ -616,7 +616,7 @@ The class provides the following primitives:
    - `save_kv_layer` / `wait_for_save`：把本地算出的 KV 发出去，同样可以逐层流水。
    - `get_transfer_results`：哪些请求的发送、接收已经完成，哪些失败了，汇报给调度器一侧。
 
-> **交互演示 / 图**：PD 分离：KV 怎么从 prefill 实例到 decode 实例
+![PD 分离：KV 怎么从 prefill 实例到 decode 实例](assets/figures/136-2.png)
 
 调度器一侧的调用点在 `scheduler.py` 里，等待队列放一个新请求进来时：
 
@@ -809,4 +809,4 @@ class ActiveKVConnector(KVConnector):
 
 ---
 
-来源：[第136讲 vLLM 的分布式服务](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/136/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第136讲 vLLM 的分布式服务](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/136/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

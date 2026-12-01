@@ -2,7 +2,7 @@
 
 本讲要解决的问题：一个一千多行的引擎是怎么组织的。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 16 篇的 miniinfer 是为了讲清楚而写的：只用 torch 的基本运算，在 CPU 上逐 token 对得上 HuggingFace。它和真正能用的引擎差在哪里，第 131 讲列了一张表。这一篇换个方向：读一个**真实可用、又小到能一口气读完**的开源引擎，看它怎么把那张表上的几项补上。
 
@@ -26,7 +26,7 @@ cd third_party/nano-vllm && git checkout bb823b3
 
 ## 全局：三块，两个进程边界
 
-> **交互演示 / 图**：nano-vllm 的架构
+![nano-vllm 的架构](assets/figures/132-0.png)
 
 和 miniinfer 比，最大的结构差别是**调度和执行分开了**。miniinfer 的 `engine.step()` 一个函数里既问调度器、又拼 batch、又跑模型；nano-vllm 把它拆成三段：
 
@@ -680,4 +680,4 @@ nano-vllm 约 1200 行，调度一侧（请求状态、调度器、块管理器�
 
 ---
 
-来源：[第132讲 nano-vllm 的整体结构](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/132/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第132讲 nano-vllm 的整体结构](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/132/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

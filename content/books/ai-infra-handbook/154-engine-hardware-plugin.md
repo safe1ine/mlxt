@@ -2,7 +2,7 @@
 
 本讲要解决的问题：不改上游代码，怎么把一块新卡接进推理引擎。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 前面几讲攒下了一堆与硬件相关的决定：用哪个注意力后端、矩阵乘走库还是走专用 kernel、支持哪些量化方法、All-Reduce 走库还是走自定义实现、块大小取多少、要不要开图捕获。现在的问题是：**怎么把这些决定告诉 vLLM，而又不改它的代码**。
 
@@ -21,7 +21,7 @@ vLLM 用 Python 标准的 entry point 机制。插件在自己的 `setup.py` 里
 
 ## 插件要实现什么
 
-> **交互演示 / 图**：一个硬件插件要实现哪些接口
+![一个硬件插件要实现哪些接口](assets/figures/154-0.png)
 
 四层的分工可以这样理解：
 
@@ -145,4 +145,4 @@ supported_quantization：启用 23 种，注释掉 4 种（mxfp4、bitsandbytes�
 
 ---
 
-来源：[第154讲 推理引擎的硬件插件](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/154/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第154讲 推理引擎的硬件插件](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/154/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

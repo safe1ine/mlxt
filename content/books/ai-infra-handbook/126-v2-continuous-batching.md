@@ -2,13 +2,13 @@
 
 本讲要解决的问题：让多个请求共享一次前向，随到随走。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 v1 的 decode 每步约 65 ms，几乎全花在把 3 GB 的权重从内存读一遍上，而这一遍读取只为一个请求算出一个 token。第 70 讲算过：decode 是读内存受限的，batch 里多放几个请求，读一遍权重就能同时为它们各算一个 token，每步的耗时增加得很少。
 
 v1 的 `generate(prompt)` 一次只能接一个请求。这一讲把引擎改成真正的“服务”：请求随时进队列，引擎一步一步地跑，**每一步由调度器决定 batch 里有谁**；生成完的请求立刻离开，空出的位置马上给等着的请求，这就是第 74 讲的 continuous batching。
 
-> **交互演示 / 图**：miniinfer 的架构
+![miniinfer 的架构](assets/figures/126-0.png)
 
 ## 设计：从“一个循环”到“一步一步”
 
@@ -324,7 +324,7 @@ continuous batching（8 个槽）： 28.8 s， 27.5 token/s，160 步，平均�
 
 下面是两种批处理每一步 batch 里实际有谁（来自同一次运行的记录）：
 
-> **交互演示 / 图**：每一步 batch 里有谁
+![每一步 batch 里有谁](assets/figures/126-1.png)
 
 切换两种运行对比：静态批处理 192 步 × 8 个槽里，空着 48%；continuous batching 空着 38%。continuous batching 还有不少空槽，是因为 16 个请求很快全都进了 batch，最后只剩几个长请求在跑，没有新请求可以补。真实的服务里请求源源不断地到来，这部分空槽会被填上。
 
@@ -343,4 +343,4 @@ v2 把引擎拆成三部分：Sequence 记每个请求的状态（关键是 `num
 
 ---
 
-来源：[第126讲 Continuous Batching](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/126/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第126讲 Continuous Batching](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/126/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

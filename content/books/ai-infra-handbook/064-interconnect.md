@@ -2,7 +2,7 @@
 
 本讲要解决的问题：卡与卡、机与机之间怎么通信。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 前几讲只看一张卡：算力、显存、带宽。可大模型的推理和训练常常要用到好几张卡，甚至成千上万张（第 99 讲）。卡与卡之间要交换数据：张量并行每层要把部分和加起来，专家并行要把 token 送到别的卡上，PD 分离要把 KV Cache 从一台机器传到另一台。
 
@@ -56,7 +56,7 @@ NVLink 还有一个特点：它支持 GPU 直接读写另一张卡的显存（�
 
 下面的演示画出了两台 8 卡服务器的连接。选一条路径、调消息大小，看瓶颈和时间。
 
-> **交互演示 / 图**：数据从一张卡到另一张卡走哪条路
+![数据从一张卡到另一张卡走哪条路](assets/figures/064-0.png)
 
 > **要点**
 > 机内：GPU 之间用 NVLink（经 NVSwitch 全连），H100 每卡单向约 450 GB/s；GPU 和 CPU、网卡之间用 PCIe 5.0，约 64 GB/s。机间：用 InfiniBand 或 RoCE 网络，都基于 RDMA，H100 服务器每卡配一张 400 Gb/s（约 50 GB/s）的网卡。一条路径的带宽由最慢的一段决定，机内比机间快约 9 倍。
@@ -142,4 +142,4 @@ GPU 之间、GPU 和外部之间有几种互联：PCIe 是通用总线，PCIe 5.
 
 ---
 
-来源：[第64讲 互联：PCIe、NVLink、InfiniBand、RoCE](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/64/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第64讲 互联：PCIe、NVLink、InfiniBand、RoCE](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/64/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

@@ -2,13 +2,13 @@
 
 本讲要解决的问题：LayerNorm、GELU、FFN、残差拼成一个能生成文字的模型。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 零件已经有了三样：分词器、嵌入、注意力。这一讲把剩下的零件补齐，组装成一个完整的 GPT：输入一串编号，输出每个位置对下一个 token 的打分。然后写一个最简单的生成循环，让它说出第一句话。
 
 它说出来的会是一串乱码，因为还没有训练。但这一讲结束时，模型的结构就定型了：后面四讲的预训练、解码、装 GPT-2 权重、指令微调，用的都是这一讲的 `GPT` 类，一行都不再改。
 
-> **交互演示 / 图**：minigpt 的结构
+![minigpt 的结构](assets/figures/055-0.png)
 
 ## 还差哪几个零件
 
@@ -270,4 +270,4 @@ g3 补齐了 LayerNorm（γ、β，方差除以 d）、GELU（tanh 近似）、F
 
 ---
 
-来源：[第55讲 g3 · 组装 GPT](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/55/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第55讲 g3 · 组装 GPT](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/55/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

@@ -2,13 +2,13 @@
 
 本讲要解决的问题：不借助任何框架，自己写出 Qwen3 的前向。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 我们手里有一个 1.5 GB 的文件 `model.safetensors`，和一句提示 “The capital of France is”。这一讲的目标只有一个：**不用 transformers，自己写代码，让这个文件算出下一个词是 “Paris”**，而且接下来生成的 32 个 token 和 HuggingFace 一个不差。
 
 这就是 v0。它很慢（下一讲就会看到慢在哪里），但它是后面所有版本的地基：模型前向写对了，之后的 KV Cache、批处理、分页都只是在“怎么组织调用”上做文章。
 
-> **交互演示 / 图**：miniinfer 的架构
+![miniinfer 的架构](assets/figures/124-0.png)
 
 ## 权重文件里有什么
 
@@ -349,4 +349,4 @@ v0 用四个文件让 Qwen3-0.6B 跑了起来：config.py 读模型的 10 个尺
 
 ---
 
-来源：[第124讲 从权重文件到第一个 token](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/124/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第124讲 从权重文件到第一个 token](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/124/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

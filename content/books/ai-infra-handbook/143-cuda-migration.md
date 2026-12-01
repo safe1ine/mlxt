@@ -2,7 +2,7 @@
 
 本讲要解决的问题：CUDA 代码哪些能自动迁、哪些必须手改。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 上一讲的结论里有一条很具体：这块卡的波前是 64 条通道，不是 32 条。现在把这条结论放回代码里。手上是一个推理引擎，里面有几十个 `.cu` 文件，几千行 kernel，到处是 `threadIdx`、`__shfl_xor_sync`、`cublasGemmEx`，还有几段 PTX 内联汇编。
 
@@ -26,7 +26,7 @@
 
 工具翻完不等于可用。HIPIFY 的文档自己也写了这一点：迁移之后要做代码审查，把不支持的库和写法换掉，再测正确性和性能。下面逐行看一段 kernel，每行标出属于哪一类处理。
 
-> **交互演示 / 图**：一段 CUDA kernel 逐行翻译
+![一段 CUDA kernel 逐行翻译](assets/figures/143-0.png)
 
 挑三行细说。
 
@@ -157,4 +157,4 @@ kernel 的事先放一放。往上一层：就算 kernel 都有了，PyTorch 怎
 
 ---
 
-来源：[第143讲 编程模型与 CUDA 迁移](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/143/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第143讲 编程模型与 CUDA 迁移](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/143/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

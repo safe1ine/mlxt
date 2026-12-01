@@ -2,7 +2,7 @@
 
 本讲要解决的问题：TensorRT-LLM、LMDeploy、llama.cpp；大规模 EP 怎么落地。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 135、137 讲读了 vLLM 和 SGLang 的单机结构，第 136 讲读了 vLLM 怎么组成一个多节点的在线服务。这一讲做两件事：一是看看其他几个常见引擎各自的定位，知道什么场景该选什么；二是看第 14 篇讲过的大规模专家并行在真实的引擎里由哪几样东西拼起来（PD 分离和多副本服务在第 136 讲已经读过）。
 
@@ -11,7 +11,7 @@
 
 ## 几个常见的引擎
 
-> **交互演示 / 图**：按场景看引擎
+![按场景看引擎](assets/figures/138-0.png)
 
 按“它们在第 131 讲那张差距表上各自押注在哪一行”来理解，比记功能列表更有用：
 
@@ -59,4 +59,4 @@ TensorRT-LLM、LMDeploy、llama.cpp、MLC-LLM 和 vLLM、SGLang 的调度骨架�
 
 ---
 
-来源：[第138讲 其他引擎与规模化部署](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/138/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第138讲 其他引擎与规模化部署](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/138/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

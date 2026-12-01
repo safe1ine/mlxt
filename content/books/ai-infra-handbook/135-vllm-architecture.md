@@ -2,7 +2,7 @@
 
 本讲要解决的问题：一个请求在 vLLM V1 里怎么走一圈。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 17 篇读的 nano-vllm 约 1200 行，是 vLLM 核心思想的一个小样。这一讲读 vLLM 本身。规模先摆出来：
 
@@ -41,7 +41,7 @@ git checkout 821851e && git sparse-checkout set --no-cone '/vllm/v1/' '/vllm/eng
 
 ## 三个进程
 
-> **交互演示 / 图**：vLLM V1：一个请求经过的三个进程
+![vLLM V1：一个请求经过的三个进程](assets/figures/135-0.png)
 
 nano-vllm 只有一个主进程（张量并行时再加几个 worker），调度、分词、执行模型都在主进程里轮流做。vLLM V1 把它们拆到三类进程里：
 
@@ -414,7 +414,7 @@ nano-vllm 只有一个主进程（张量并行时再加几个 worker），调度
 
    `num_scheduled_tokens`：每个请求这一步分到几个 token。`token_budget`：这一步总共能算多少个 token（`max_num_batched_tokens`）。还有新分配的块、草稿、被抢占的请求。最后这些打包成 SchedulerOutput。
 
-> **交互演示 / 图**：一步的 token 预算怎么分
+![一步的 token 预算怎么分](assets/figures/135-1.png)
 
 一步的调度分两轮。第一轮是运行中的请求：
 
@@ -972,7 +972,7 @@ vLLM 的投机解码有十几种起草方式（n-gram、EAGLE、MTP、独立的�
 
 即使拆成了多个进程，EngineCore 里“调度 → 等 GPU → 处理结果”仍然是串行的：GPU 算的时候 CPU 在等，CPU 调度的时候 GPU 在等。decode 一步只有几毫秒时，调度和处理结果的那一两毫秒就占了可观的比例。
 
-> **交互演示 / 图**：让 CPU 的调度藏在 GPU 计算的后面
+![让 CPU 的调度藏在 GPU 计算的后面](assets/figures/135-2.png)
 
 异步调度（`SchedulerConfig.async_scheduling`，这个提交里默认打开，设成 False 才关掉）时，调度器在不知道上一步采样结果的情况下就开始调度下一步。难点是：下一步要送进模型的 token 正是上一步刚采样出来的，调度器还不知道它是什么。vLLM 的办法是**占位**：
 
@@ -1057,4 +1057,4 @@ worker 里的 `GPUModelRunner` 维护一个**持久的 batch**：每个请求在
 
 ---
 
-来源：[第135讲 vLLM 的架构](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/135/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第135讲 vLLM 的架构](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/135/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

@@ -2,7 +2,7 @@
 
 本讲要解决的问题：从输入文字到输出文字，经过哪些模块。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 前四章把推理引擎拆成了一个个零件来讲：KV Cache（第 69 讲）、continuous batching（第 74 讲）、PagedAttention（第 75 讲）、量化（第 90 讲）、投机解码（第 96 讲）。每个零件都讲清楚了原理和收益，可它们拼在一起是什么样子，第 81 讲只画了一张模块图。
 
@@ -29,7 +29,7 @@
 
 把上面的八步按“谁负责”归类，推理引擎可以分成五个部分。下图是 miniinfer 最后一版的样子，切换版本按钮可以看它是怎么一步步长出来的，点模块看它在哪个文件、做什么。
 
-> **交互演示 / 图**：miniinfer 的架构
+![miniinfer 的架构](assets/figures/123-0.png)
 
 **模型执行**（model.py、weights.py、config.py）：把权重文件读进来，按 Qwen3 的结构一层一层地算。这是唯一碰矩阵运算的地方，其余部分都是“组织工作”。
 
@@ -125,4 +125,4 @@ v5：4/4 条与 HuggingFace 逐 token 一致
 
 ---
 
-来源：[第123讲 一个推理引擎的组成](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/123/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第123讲 一个推理引擎的组成](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/123/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

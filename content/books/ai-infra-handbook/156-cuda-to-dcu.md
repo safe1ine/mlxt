@@ -2,7 +2,7 @@
 
 本讲要解决的问题：HIP、PyTorch DCU 版和版本对应。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 接着上一讲往下一层。手上有一份 CUDA 代码，或者一个装满 `torch.cuda` 调用的推理引擎，怎么搬到 DCU 上？搬完之后为什么 `torch.cuda.is_available()` 还返回真？以及一个更现实的问题：驱动、DTK、PyTorch、引擎、插件、算子库这六层的版本，怎么才能对上。
 
@@ -10,7 +10,7 @@
 
 DCU 走的是兼容路线，所以第 143 讲那张逐行表直接适用：
 
-> **交互演示 / 图**：一段 CUDA kernel 逐行翻译
+![一段 CUDA kernel 逐行翻译](assets/figures/156-0.png)
 
 对 DCU 这块卡，三类里各挑最该留意的：
 
@@ -62,7 +62,7 @@ device_control_env_var: str = "CUDA_VISIBLE_DEVICES"
 
 迁移之外，DCU 适配中最耗时间的其实是版本。六层各有自己的节奏，而它们必须成套。
 
-> **交互演示 / 图**：这套版本组合能起来吗
+![这套版本组合能起来吗](assets/figures/156-1.png)
 
 从源码里能读到的真实规则（提交 81cbe8f）：
 
@@ -104,4 +104,4 @@ device_control_env_var: str = "CUDA_VISIBLE_DEVICES"
 
 ---
 
-来源：[第156讲 从 CUDA 到 DCU：迁移与版本矩阵](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/156/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第156讲 从 CUDA 到 DCU：迁移与版本矩阵](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/156/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

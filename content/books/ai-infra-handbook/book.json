@@ -1,7 +1,7 @@
 {
   "id": "ai-infra-handbook",
   "title": "AI Infra Handbook",
-  "desc": "从数学基础、Transformer、推理引擎到分布式与芯片适配，共 6 章 21 篇 160 讲。内容整理自公开的 AI Infra Handbook 中文原课；公式、代码与运行输出保留，交互演示降级为静态说明。",
+  "desc": "从数学基础、Transformer、推理引擎到分布式与芯片适配，共 6 章 21 篇 160 讲。内容整理自公开的 AI Infra Handbook 中文原课；公式、代码与运行输出保留，交互演示提供静态截图。",
   "order": 7,
   "cover": "cover-ai-infra.webp",
   "groups": [

@@ -2,7 +2,7 @@
 
 本讲要解决的问题：推理引擎怎么变成高可用的线上 API 服务。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 116 讲我们算清了一个推理集群在稳态下需要多少张卡。但一台跑着推理引擎的机器，离真正能接线上流量的“服务”还差很远。
 
@@ -17,7 +17,7 @@
 1. **反向代理 / API 网关**（如 Envoy、Nginx 或自研网关）：负责 TLS 加密终止、鉴权（API Key 校验）、限流（Rate Limiting）和把请求路由到健康的推理副本。
 2. **异步 HTTP 服务层**（如 vLLM 里跑在 `uvicorn` + `FastAPI` 上的 `OpenAIServingChat`）：负责把 JSON 请求解析成内部数据结构，调用分词器，把请求塞进引擎的异步队列，再把引擎吐出来的 token 打包成 SSE 帧写回 socket。
 
-> **交互演示 / 图**：图 117-1 线上推理服务的请求与取消路径
+![图 117-1 线上推理服务的请求与取消路径](assets/figures/117-0.png)
 
 看到这里你可能会想：FastAPI 和推理循环如果跑在同一个 Python 进程里，Python 不是有全局解释器锁（GIL）吗，HTTP 处理和分词会不会把 GPU 调度卡住？答案是**会的**。当并发上来后，哪怕每次 JSON 序列化和正则分词只花 1 ms，100 个并发请求就能把主线程的 CPU 占满，导致 GPU 在两步 decode 之间干等。所以主流引擎（vLLM V1、SGLang）都会把**独立进程**作为默认模式：HTTP 服务与分词在一个进程里跑，GPU 调度与前向循环在另一个独立进程里跑，两者之间用 ZeroMQ 或共享内存传控制消息和生成的 token ID。
 
@@ -46,7 +46,7 @@ data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1700000000,"
 
 下面的模拟器可以直观调节 TPOT、输出长度、SSE 合包数和断连取消策略，看到首字时间、协议开销和空跑浪费的变化。
 
-> **交互演示 / 图**：流式输出与断连取消模拟器
+![流式输出与断连取消模拟器](assets/figures/117-1.png)
 
 ## 背压、断连与取消传播
 
@@ -126,4 +126,4 @@ print(f"\n第 {cancel_at} 步断开且未传播取消：GPU 空跑浪费 {wasted
 
 ---
 
-来源：[第117讲 服务化与流式输出](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/117/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第117讲 服务化与流式输出](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/117/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

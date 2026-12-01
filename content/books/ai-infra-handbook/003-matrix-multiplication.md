@@ -235,4 +235,4 @@ token 数 s输入维度 k输出维度 n权重精度
 
 ---
 
-来源：[第3讲 矩阵与矩阵乘法](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/3/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第3讲 矩阵与矩阵乘法](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/3/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

@@ -2,7 +2,7 @@
 
 本讲要解决的问题：为什么要把更多卡放进一个高带宽域。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 上一讲算出，一台 8 卡的 H100 服务器里，卡与卡之间每卡有约 450 GB/s 的 NVLink；出了这台机器，每卡只剩 50 GB/s 的网络。差了 9 倍。
 
@@ -58,7 +58,7 @@
 
 下面的演示可以切换集合通信、调数据量。
 
-> **交互演示 / 图**：scale-out 与 scale-up：同一次通信
+![scale-out 与 scale-up：同一次通信](assets/figures/065-0.png)
 
 > **要点**
 > scale-up 用 NVLink 一类的专用互联把卡直接相连，带宽高、延迟低、能直接读写对方显存，但受距离、交换芯片和功耗限制，传统上只有 8 张卡；scale-out 用网络连接任意多台机器，带宽低一个数量级。超节点把 scale-up 域扩大到几十上百张卡。能分层的通信（All-Reduce）受益有限，不能分层的（All-to-All）受益最大。
@@ -141,4 +141,4 @@ All-to-All 每卡发  1000 MB：A  17.79 ms；B   1.12 ms，快 16 倍
 
 ---
 
-来源：[第65讲 scale-up、scale-out 与超节点](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/65/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第65讲 scale-up、scale-out 与超节点](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/65/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

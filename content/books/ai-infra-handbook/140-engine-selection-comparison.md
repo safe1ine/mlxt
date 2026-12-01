@@ -2,7 +2,7 @@
 
 本讲要解决的问题：vLLM、SGLang、TensorRT-LLM 怎么选，各自的核心优势与代价是什么。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 135 到 138 讲，我们把 vLLM、SGLang 的源码拆开读过，也概览了 TensorRT-LLM 等其他引擎的定位。可真到给新业务拍板技术栈时，架构师往往还是会在三个名字之间反复犹豫：**vLLM、SGLang、TensorRT-LLM**。
 
@@ -15,7 +15,7 @@
 
 把第 135–138 讲读过的核心设计浓缩成一句话：**它们解决的是同一个问题（把算子和调度压到极限），但各自把筹码押在了不同的一层。**
 
-> **交互演示 / 图**：图 140-1 vLLM、SGLang、TensorRT-LLM 的技术路线与取舍对比
+![图 140-1 vLLM、SGLang、TensorRT-LLM 的技术路线与取舍对比](assets/figures/140-0.png)
 
 ### 1. vLLM：大模型界的“通用标准底座”
 
@@ -38,7 +38,7 @@
 
 下面的交互矩阵可以按不同业务场景切换，查看六个主流引擎的适配定位。
 
-> **交互演示 / 图**：按场景看引擎
+![按场景看引擎](assets/figures/140-1.png)
 
 ## 四维硬指标横向对比
 
@@ -142,4 +142,4 @@ vLLM、SGLang、TensorRT-LLM 代表了推理引擎设计的三种重心：vLLM �
 
 ---
 
-来源：[第140讲 主流引擎选型对比](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/140/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第140讲 主流引擎选型对比](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/140/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

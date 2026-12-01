@@ -2,7 +2,7 @@
 
 本讲要解决的问题：GPU 为什么比 CPU 适合矩阵运算。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第二章算过，一个大模型每生成一个 token，要做约 2N 次浮点运算（第 35 讲）：Llama-3-8B 是 160 亿次。这些运算几乎全是矩阵乘法（第 3、13 讲）。从这一讲开始的第三章讲单机推理，第一步要弄清楚承担这些运算的硬件：**GPU 为什么比 CPU 适合做矩阵运算？它的算力从哪里来？**
 
@@ -29,7 +29,7 @@ GPU 由很多个相同的 **SM**（流式多处理器，streaming multiprocessor
 
 下面的结构图可以点开看每个部件。
 
-> **交互演示 / 图**：一张 GPU 里有什么
+![一张 GPU 里有什么](assets/figures/060-0.png)
 
 ## Tensor Core：专门做矩阵乘法的单元
 
@@ -123,4 +123,4 @@ Tensor Core 一个周期吃进去很多数据，这些数据从哪里来？显�
 
 ---
 
-来源：[第60讲 GPU 架构：SM 与 Tensor Core](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/60/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第60讲 GPU 架构：SM 与 Tensor Core](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/60/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

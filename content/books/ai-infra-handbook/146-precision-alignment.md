@@ -2,7 +2,7 @@
 
 本讲要解决的问题：换卡后输出不一致怎么查。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 模型在新卡上跑起来了，第一次生成的文本是这样的：
 
@@ -85,7 +85,7 @@ mps float16 fixed：逐 token 生成 32 个，前 32 个和参考一致；下一
 
 把它画成曲线更容易读：
 
-> **交互演示 / 图**：哪一层开始偏离
+![哪一层开始偏离](assets/figures/146-0.png)
 
 读这张图的四个结论：
 
@@ -189,4 +189,4 @@ def rms_norm(x, weight, eps):
 
 ---
 
-来源：[第146讲 精度对齐](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/146/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第146讲 精度对齐](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/146/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

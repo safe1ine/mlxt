@@ -2,7 +2,7 @@
 
 本讲要解决的问题：SGD、Momentum、Adam 有什么区别。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 有了反向传播，任何网络的梯度都能高效地算出来了。接下来要决定的是：**拿到梯度之后，参数具体怎么改？**第 17 讲的答案是最朴素的一种：沿着梯度的反方向走一步，步长是“学习率 × 梯度”。
 
@@ -80,7 +80,7 @@ $$\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} - \eta\cdot\frac{\hat{m}}{\
 
 下面的演示把三种优化器放在同一个窄谷里，从同一个起点 (−0.5, 2) 出发。琥珀色是 SGD，绿色是 Momentum，黑色虚线是 Adam。SGD 和 Momentum 共用上面的学习率，Adam 有自己的学习率（三者的学习率含义不同，不能直接比大小）。点“连续走”看它们的轨迹。
 
-> **交互演示 / 图**：同一个曲面，三种优化器
+![同一个曲面，三种优化器](assets/figures/019-0.png)
 
 几个值得仔细观察的现象：
 
@@ -199,4 +199,4 @@ Llama-3-8B 约 80.3 亿个参数，乘以 16 字节，约 128.5 GB，这还没�
 
 ---
 
-来源：[第19讲 优化器](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/19/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第19讲 优化器](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/19/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

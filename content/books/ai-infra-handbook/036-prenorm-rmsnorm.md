@@ -2,7 +2,7 @@
 
 本讲要解决的问题：现代模型为什么换了归一化的位置和方式。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 4 篇用 TinyLM 搭的是 2017 年的原始 Transformer。之后的几年里，研究者在这个骨架上做了一连串改进，今天的 Llama、DeepSeek、Qwen 等模型几乎都采用了同一套“现代配置”。第 5 篇逐个讲这些改进，每一个都对应着一个具体的问题。
 
@@ -56,7 +56,7 @@ $$\mathrm{RMSNorm}(\mathbf{x}) = \gamma \odot \frac{\mathbf{x}}{\sqrt{\mathrm{me
 
 下面的演示把两种算法并排列了出来，可以改输入的 4 个数。拖动“整体平移”滑块，给每个数都加上同一个常数：LayerNorm 第一步就把均值减掉了，所以结果纹丝不动；RMSNorm 没有这一步，结果会跟着变。
 
-> **交互演示 / 图**：LayerNorm 和 RMSNorm：同一组数，两种算法
+![LayerNorm 和 RMSNorm：同一组数，两种算法](assets/figures/036-0.png)
 
 ## 为什么可以去掉与算子底层实现
 
@@ -122,11 +122,11 @@ Llama-3-8B（32 层，d = 4096）：
   RMSNorm  ：32 层 × 2 个 × 1 组 (γ)    × 4096 = 262,144 个参数（1.0 MiB，FP32）
 ```
 
-第一、二行展示了单行向量经过两种归一化后的输出；第三行印证了 LayerNorm 对整体平移的绝对不变性，而 RMSNorm 则随平移变化。接下来的梯度测试印证了为什么深层网络必须使用 Pre-Norm（96 层下 Post-Norm 梯度膨胀到了 5508，而 Pre-Norm 稳定在 21）。最后展示了 Llama-3-8B 的参数量：RMSNorm 没有 \$\beta\$ 偏置，参数量正好减半。
+第一、二行展示了单行向量经过两种归一化后的输出；第三行印证了 LayerNorm 对整体平移的绝对不变性，而 RMSNorm 则随平移变化。接下来的梯度测试印证了为什么深层网络必须使用 Pre-Norm（96 层下 Post-Norm 梯度膨胀到了 5508，而 Pre-Norm 稳定在 21）。最后展示了 Llama-3-8B 的参数量：RMSNorm 没有 $\beta$ 偏置，参数量正好减半。
 
 ## 到了大模型里
 
-**参数只占极小一部分。**虽然 RMSNorm 在每一层出现两次（自注意力前一次，FFN 前一次），但它只有一组缩放向量 \$\gamma\$。Llama-3-8B 的所有 RMSNorm 权重加起来只有约 1 MiB，和几十亿参数的权重矩阵相比几乎可以忽略。
+**参数只占极小一部分。**虽然 RMSNorm 在每一层出现两次（自注意力前一次，FFN 前一次），但它只有一组缩放向量 $\gamma$。Llama-3-8B 的所有 RMSNorm 权重加起来只有约 1 MiB，和几十亿参数的权重矩阵相比几乎可以忽略。
 
 **Gemma 的权重偏置变体。**大多数模型（Llama、Qwen、DeepSeek）的 RMSNorm 初始化为全 1；而 Google 的 Gemma 模型在底层实现中采用的是 `x * (1 + gamma)` 的形式，其权重 `gamma` 初始化为全 0。在跨框架加载第三方开源权重时，如果不注意这个底层实现的细微差异，模型前向输出会完全错乱。
 
@@ -143,4 +143,4 @@ Llama-3-8B（32 层，d = 4096）：
 
 ---
 
-来源：[第36讲 Pre-Norm 与 RMSNorm](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/36/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第36讲 Pre-Norm 与 RMSNorm](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/36/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

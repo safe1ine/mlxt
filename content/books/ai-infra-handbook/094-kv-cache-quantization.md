@@ -2,7 +2,7 @@
 
 本讲要解决的问题：怎么压缩缓存来提升并发。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 71 讲的显存账本说：一张 80 GB 的卡跑 Llama-3-8B，权重占 16 GB，留给 KV Cache 的约 49 GiB，能放约 40 万个 token。每个 token 的 KV Cache 是 128 KiB（BF16）。如果每个请求有 4096 个 token，最多只能同时服务 98 个请求。
 
@@ -22,7 +22,7 @@ KV Cache 的大小 = token 数 × 每个 token 的字节数。池子的大小固
 
 下面的计算器可以调请求长度，看每种精度能放多少个请求，以及满载时的 TPOT 和吞吐。
 
-> **交互演示 / 图**：同样的显存，压缩 KV 能放多少请求
+![同样的显存，压缩 KV 能放多少请求](assets/figures/094-0.png)
 
 > **要点**
 > KV Cache 量化让每个 token 的 KV 字节数变小，同样的显存能放更多 token、服务更多请求。满载的 decode 主要花在读 KV 上，所以字节减半时 TPOT 几乎不变、吞吐翻倍。它对长上下文、高并发的场景收益最大。
@@ -128,4 +128,4 @@ INT4，K 每个通道一个 scale、V 每个 token 一个 scale：18.84%
 
 ---
 
-来源：[第94讲 KV Cache 量化](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/94/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第94讲 KV Cache 量化](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/94/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

@@ -2,7 +2,7 @@
 
 本讲要解决的问题：RadixAttention、零开销调度、约束解码。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 SGLang 和 vLLM 是今天用得最多的两个开源推理引擎。它最初来自一篇论文（Zheng 等，*SGLang: Efficient Execution of Structured Language Model Programs*），要解决的问题是：一个 LLM 应用往往不是一次调用，而是一串调用（多轮对话、思维链、先生成再检查、按 JSON 格式输出），这些调用之间共享大量的前缀，输出还要满足格式约束。论文提出了两样东西：**RadixAttention**（用一棵基数树做前缀缓存，自动复用任意请求之间的公共前缀）和**压缩的有限状态机**（加速约束解码）。后来的版本又加上了**零开销调度**（CPU 调度和 GPU 计算重叠）。
 
@@ -10,7 +10,7 @@ SGLang 和 vLLM 是今天用得最多的两个开源推理引擎。它最初来�
 
 ## 三个进程
 
-> **交互演示 / 图**：SGLang：一个请求经过的三个进程
+![SGLang：一个请求经过的三个进程](assets/figures/137-0.png)
 
 和 vLLM 一样，SGLang 也把分词、调度、反分词放在不同的进程里。最大的不同在中间：vLLM 的 EngineCore 只有一份，调度结果广播给各个 worker 进程；SGLang 是**每张卡一个调度器进程**，调度器和执行模型的 `TpModelWorker` 在同一个进程里。rank 0 从 ZMQ 收到请求后，用 `broadcast_pyobj` 发给其余的 rank（`managers/scheduler_components/request_receiver.py`），每个 rank 各自跑一遍同样的调度，得到同样的结果，然后各自执行。
 
@@ -24,7 +24,7 @@ SGLang 和 vLLM 是今天用得最多的两个开源推理引擎。它最初来�
 - 从根到某个节点的路径，拼起来就是一段完整的前缀。
 - 一个节点的孩子按第一个 token 区分，同一段公共前缀只存一次。
 
-> **交互演示 / 图**：前缀缓存是一棵基数树
+![前缀缓存是一棵基数树](assets/figures/137-1.png)
 
 **代码走读：`third_party/sglang/python/sglang/srt/mem_cache/radix_cache.py`**
 
@@ -491,7 +491,7 @@ class SchedulePolicy:
 
 第 135 讲看到，vLLM 用占位的办法让调度和执行重叠。SGLang 的调度循环更直接地体现了这个思路：
 
-> **交互演示 / 图**：让 CPU 的调度藏在 GPU 计算的后面
+![让 CPU 的调度藏在 GPU 计算的后面](assets/figures/137-2.png)
 
 **代码走读：`third_party/sglang/python/sglang/srt/managers/scheduler.py`**
 
@@ -799,4 +799,4 @@ SGLang 和 vLLM 走到了相近的地方：都分了进程、都有分页（或�
 
 ---
 
-来源：[第137讲 SGLang 的架构](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/137/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第137讲 SGLang 的架构](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/137/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

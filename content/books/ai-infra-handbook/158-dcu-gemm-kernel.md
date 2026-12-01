@@ -2,7 +2,7 @@
 
 本讲要解决的问题：为什么库选的分块不适合 decode，专用 kernel 怎么写。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 150 讲用海光插件注释里的数字算过一笔账：decode 时 M ≤ 64，`hipBLASLt` 选 256 × 256 的宏块，lm_head 那个形状上实际带宽只有 0.93 TB/s，而只沿 N 分块的专用 kernel 能跑到 1.73 TB/s。这一讲把那个专用 kernel 打开，逐行看它是怎么写的。
 
@@ -243,7 +243,7 @@ __global__ void gemm_nt_bf16_fp32(
 
    输出是 FP32 而不是 BF16：这个 kernel 的用途是压缩投影，后面还要接别的运算，保留 FP32 可以少一次精度损失（文件名里的 `bf16_fp32` 就是这个意思）。
 
-> **交互演示 / 图**：线程组宽度和片上缓冲怎么限制分块
+![线程组宽度和片上缓冲怎么限制分块](assets/figures/158-0.png)
 
 ## 一个被关掉的优化，和它的注释
 
@@ -462,4 +462,4 @@ def linear_bf16_fp32_mmac(x: torch.Tensor, weight: torch.Tensor) -> torch.Tensor
 
 ---
 
-来源：[第158讲 DCU 上的矩阵乘：hipBLASLt 与小 M kernel](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/158/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第158讲 DCU 上的矩阵乘：hipBLASLt 与小 M kernel](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/158/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

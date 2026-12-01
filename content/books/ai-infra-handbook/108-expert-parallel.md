@@ -2,7 +2,7 @@
 
 本讲要解决的问题：MoE 的专家怎么分布、token 怎么分发。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 第 41 讲的 MoE（混合专家）让每个 token 只经过少数几个专家：DeepSeek-V3 每层有 256 个路由专家，每个 token 选 8 个。总参数 6710 亿，每个 token 只用到约 370 亿。
 
@@ -33,7 +33,7 @@
 
 下面的演示可以调 top-k 和路由的偏斜程度，看每个 token 去了哪里、分发矩阵和每张卡的负载。
 
-> **交互演示 / 图**：token 去找它的专家
+![token 去找它的专家](assets/figures/108-0.png)
 
 > **要点**
 > 专家并行把不同的专家放到不同的卡上，每个 MoE 层用两次 All-to-All：分发把 token 副本发到专家所在的卡，合并把结果送回原来的卡加权求和。每对卡之间传的数据都不一样，量取决于路由；最忙的卡决定整层的速度，所以负载均衡至关重要。
@@ -145,4 +145,4 @@ MoE 每个 token 只用少数专家，但参数一个也不少，DeepSeek-V3 一
 
 ---
 
-来源：[第108讲 专家并行与 All-to-All](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/108/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第108讲 专家并行与 All-to-All](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/108/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

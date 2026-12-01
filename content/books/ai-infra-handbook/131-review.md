@@ -2,13 +2,13 @@
 
 本讲要解决的问题：和工业级引擎差在哪里。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 六个版本写完，miniinfer 有了一个推理引擎的主要零件：手写的模型前向、KV Cache、continuous batching、分页和前缀缓存、INT8 量化、投机解码，全部约 400 行 Python，每一版都和 HuggingFace 逐 token 一致（量化版除外，差异也量化过了）。
 
 这一讲回头看三件事：每一版到底换来了什么；现在的时间花在哪里；它和 vLLM 这样的工业级引擎还差多远，差在哪些地方。最后一个问题的答案，就是第 17、18 篇要读的内容。
 
-> **交互演示 / 图**：miniinfer 的架构
+![miniinfer 的架构](assets/figures/131-0.png)
 
 ## 每一版换来了什么
 
@@ -94,4 +94,4 @@ miniinfer 用约 400 行 Python 实现了一个推理引擎的骨架：v0 手写
 
 ---
 
-来源：[第131讲 时间花在哪里](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/131/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第131讲 时间花在哪里](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/131/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

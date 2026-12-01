@@ -2,13 +2,13 @@
 
 本讲要解决的问题：生成第 N 个 token 时，不再重算前面的 N − 1 个。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 v0 每生成一个 token，都把整段序列从头算一遍。199 个 token 的提示生成 64 个 token，第 1 步 419 ms，第 64 步 724 ms，一共 34 秒；其中绝大部分计算是在重复上一步已经做过的事。
 
 第 69 讲给出了解决办法：每层把算过的 K、V 存起来，新 token 只需要算自己的 q、k、v，再和存好的 K、V 做注意力。这一讲把它写进 miniinfer。改动不大：新增一个 18 行的 `kv_cache.py`，模型的注意力多两行，生成循环分出 prefill 和 decode 两种调用。
 
-> **交互演示 / 图**：miniinfer 的架构
+![miniinfer 的架构](assets/figures/125-0.png)
 
 ## 为什么只存 K 和 V 就够了
 
@@ -230,4 +230,4 @@ v1 给每个请求按“提示 + 最大输出”分配一块连续的 KV Cache�
 
 ---
 
-来源：[第125讲 KV Cache](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/125/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第125讲 KV Cache](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/125/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。

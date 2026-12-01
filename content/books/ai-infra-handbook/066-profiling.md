@@ -2,7 +2,7 @@
 
 本讲要解决的问题：怎么找到真正的瓶颈。
 
-> 本讲在原站包含交互演示；此处保留完整讲解、代码和静态图注。
+> 本讲在原站包含交互演示；此处保留完整讲解、代码与交互界面的静态截图。
 
 前面几讲给了我们一套估算的工具：算力、带宽、Roofline、互联。它们能告诉我们“理论上该多快”。可程序真正跑起来，常常比估算慢，而且慢的原因五花八门：某个 kernel 写得不好，CPU 来不及发射任务，通信卡住了，数据在 CPU 和 GPU 之间来回拷贝……凭猜是猜不准的。
 
@@ -27,7 +27,7 @@ Nsight Systems 或 PyTorch Profiler 的时间线，横轴是时间，纵轴是�
 
 下面是一份**模拟的**时间线（数字由 Roofline 估算生成，用来练习读图，不是真实的测量）：Llama-3-8B，4 张 H100 做张量并行，decode 一步，批 8、上下文 2048。每层 12 个 kernel：归一化、QKV 投影、RoPE、注意力、输出投影、All-Reduce、残差加归一化、gate/up 投影、SiLU 门控、down 投影、All-Reduce、残差相加。
 
-> **交互演示 / 图**：一步 decode 的时间线
+![一步 decode 的时间线](assets/figures/066-0.png)
 
 ## 读图的四步
 
@@ -146,4 +146,4 @@ CUDA Graph：一步 2.84 ms，384 个 kernel，GPU 忙 99%，空闲 0.02 ms
 
 ---
 
-来源：[第66讲 性能分析与 Profiling](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/66/) · AI Infra Handbook · 中文原文整理，交互演示已静态化。
+来源：[第66讲 性能分析与 Profiling](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/66/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。
