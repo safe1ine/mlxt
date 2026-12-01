@@ -1,238 +1,276 @@
 # 线性变换与矩阵
 
-当你把矩阵看成对空间的变换，而不是一堆排成网格的数时，线性代数里很多内容就开始讲得通了。
+把矩阵看成空间变换，而不是数字网格，线性代数的大量内容就开始说得通。
 
-*2016 年 8 月 7 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss、River Way · [观看视频](https://www.youtube.com/watch?v=kYB8IZa5AuE)*
+“不幸的是，没人能告诉你 Matrix 是什么。你必须自己去看。”
 
-> 很遗憾，没有人能告诉你矩阵是什么。你必须亲自去看。
->
-> \- Morpheus
+—— Morpheus
 
-如果线性代数里有一节课能让其他所有内容突然串起来，那大概就是这一节。我们要学习线性变换这个概念，以及它和矩阵的关系。本章只关注二维情形下线性变换长什么样，以及它和矩阵与向量乘法之间的关系。特别是，我们想给你一种不必死记硬背的理解矩阵乘法的方式。
+如果有一个主题能让线性代数其他内容突然开窍，可能就是它：线性变换以及它与矩阵的关系。本章聚焦二维线性变换长什么样，以及它与矩阵—向量乘法的关系。特别地，我们要展示一种不靠死记硬背理解矩阵乘法的方式。
 
 ## 变换就是函数
 
-先来拆解「线性变换」这个词。*变换*基本上就是函数的一个花哨说法：它接收输入，并为每个输入给出输出。具体到线性代数，我们考虑的是接收一个向量、输出另一个向量的变换。
+先拆词：“线性变换”。变换基本上是函数的花哨说法：接收输入，为每个输入吐出输出。在线性代数语境中，变换接收一个向量，吐出另一个向量。
 
-![输入与输出](assets/linear-transformations/transformations-are-functions/InputOutput.svg)
+既然变换和函数同义，为什么用“变换”？因为它暗示一种可视化输入—输出关系的方式。图像只适合一两个数输入、一个数输出的函数；理解向量函数，运动是很好的方式。
 
-既然意思一样，为什么用「变换」而不是「函数」？这是为了暗示一种可视化输入输出关系的方式。画函数图像这种办法，只适合接收一两个数、输出一个数的函数；理解向量函数的一个好办法，是利用**运动**。
+如果变换把输入向量送到输出向量，就想象输入向量移动到输出向量。
 
-如果一个变换把某个输入向量变成某个输出向量，我们就想象这个输入向量*移动*到了输出向量。
+要理解整个变换，就想象每个可能向量都移动到对应输出向量。
 
-![向量的变换](assets/linear-transformations/transformations-are-functions/VectorTransformation.svg)
+所有向量同时画成箭头会很拥挤。所以把每个向量想成一个点——箭头尖端所在点。这样，变换就是空间中每个点移动到另一个点。
 
-要理解整个变换，就想象每一个可能的向量都移动到它对应的输出向量。
+二维变换中，为感受形状，可以让无限网格的所有点一起动。保留一张静态背景网格，有助于追踪起点和终点。
 
-把每个向量都画成箭头、再一次性考虑所有向量，画面会非常拥挤。所以我们不把向量想成箭头，而把它想成一个点：箭尖所在的那个点。这样，要理解一个把所有输入向量送到对应输出向量的变换，就只要看空间中的每个点如何移动到另一个点。
+用这种方式可视化二维输入、二维输出函数很漂亮，静态黑板往往难以传达。这里还有两个特别漂亮的例子。
 
-对于二维变换，为了更好地感受变换的形状，可以让无限网格上的所有点一起动。在背景里保留一份静止的网格也很有用，方便看清每个点最终落在起点的什么位置。
+## 什么让变换“线性”？
 
-用这种方式可视化「二维输入、二维输出」的函数可以非常漂亮，而这种想法在黑板这样的静态媒介上往往很难传达。下面再看两个特别漂亮的例子。
+任意变换可能很复杂；线性代数只研究一类更容易理解的变换，叫线性变换。视觉上，变换是“线性”的，需要两个性质：所有直线仍是直线，不能弯曲；原点保持不动。
 
-![抛物线示例](assets/linear-transformations/transformations-are-functions/ex_parabola.jpg)
+例如，这个不是线性变换，因为线弯了。
 
-![圆示例](assets/linear-transformations/transformations-are-functions/ex_circle.jpg)
+这个也不是，因为原点移动了。
 
-## 什么让一个变换成为「线性」的？
+这个保持原点，看起来也保持直线，但那只是因为我们只画了水平、垂直网格线。
 
-可以想象，任意的变换可能相当复杂；幸运的是，线性代数只研究一类更容易理解的变换，叫做**线性变换**。从视觉上说，一个变换是「线性」的，需要满足两个性质：所有直线仍然是直线，不能被弯曲；原点必须保持不动。
+看它对一条斜线做什么，就会清楚它不是线性变换：它把斜线弄弯了。
 
-![直线保持为直线，原点保持不动](assets/linear-transformations/what-makes-a-transformation-linear/LinesRemainLinesAndOriginRemainsFixed.jpg)
+一般地，线性变换保持网格线平行且等距，但可能改变垂直网格线之间的角度。有些线性变换容易想，比如绕原点旋转。
 
-比如，下面这个就不是线性变换，因为直线被弯成了曲线。
+其他一些，后面会看到，用语言描述比较棘手。
 
-![非线性变换：直线弯曲](assets/linear-transformations/what-makes-a-transformation-linear/NonLinearTransformationCurvedLines.jpg)
-
-这个也不是线性变换，因为原点移动了。
-
-![非线性变换：原点移动](assets/linear-transformations/what-makes-a-transformation-linear/NonLinearTransformationOriginMoves.jpg)
-
-这一个保持原点不动，看起来也像是让直线保持笔直；但那只是因为画面里只画了水平和竖直的网格线。
-
-![非线性变换：斜线尚未画出](assets/linear-transformations/what-makes-a-transformation-linear/NonLinearTransformationDiagonalLines.jpg)
-
-一旦看到它对一条斜线做了什么，就很清楚：它根本不是线性变换，因为它把那条斜线弯成了曲线。
-
-![非线性变换：斜线被弯曲](assets/linear-transformations/what-makes-a-transformation-linear/NonLinearTransformationDiagonalLinesGetCurved.jpg)
-
-一般来说，应该把线性变换想成：让网格线保持平行、等距，尽管它可能改变原本垂直的网格线之间的夹角。有些线性变换很容易理解，比如绕原点旋转。
-
-![网格线保持平行且等距](assets/linear-transformations/what-makes-a-transformation-linear/GridLinesRemainParallelAndEvenlySpaced.jpg)
-
-![绕原点旋转的示例](assets/linear-transformations/what-makes-a-transformation-linear/ExampleRotateAboutOrigin.jpg)
-
-另一些变换，我们后面会看到，用语言描述起来会稍微麻烦一些。
-
-**下图中的哪些变换是线性的？**
-
-![判断题：哪些是线性变换](assets/linear-transformations/what-makes-a-transformation-linear/question1.jpg)
-
-- $A$
-- $B$
-- $C$
-- $D$
+下图哪些变换是线性的？
 
 ## 矩阵
 
-你觉得怎样才能用数字完成这些变换？比如，你要编程制作一段讲解这个主题的动画：你会给计算机什么公式，使它拿到一个向量的坐标后，就能告诉你这个向量最终落在哪里？
+怎样用数值完成这些变换？比如你在编程做教学动画，给电脑什么公式，使输入向量坐标后，它能告诉你向量落在哪里？
 
-![如何描述一个变换](assets/linear-transformations/matrices/HowToDescribeTransformation.svg)
+事实证明，只需记录两个基向量 $\hat{\imath}$ 和 $\hat{\jmath}$ 去了哪里，其余全都会跟上。
 
-结果是：你只需要记录两个基向量 $\hat{\imath}$ 和 $\hat{\jmath}$ 去了哪里，其余的一切都会随之确定。
-
-例如，考虑坐标为 $\begin{bmatrix}-1\\2\end{bmatrix}$ 的向量 $\vec{\mathbf{v}}$，它等于 $-1\hat{\imath} + 2\hat{\jmath}$。
-
-![线性变换的准备](assets/linear-transformations/matrices/LinearTransformationSetup.svg)
-
-如果我们播放某个变换，跟踪这三个向量各自去了哪里，那么「网格线保持平行且等距」这个性质会带来一个非常重要的结果：$\vec{\mathbf{v}}$ 落到的位置，等于 $(-1)$ 乘以 $\hat{\imath}$ 落到的向量，再加上 $2$ 乘以 $\hat{\jmath}$ 落到的向量。
-
-![线性变换](assets/linear-transformations/matrices/LinearTransformation.svg)
-
-换句话说，它一开始是 $\hat{\imath}$ 和 $\hat{\jmath}$ 的某个线性组合，最后就落在「这两个向量落点」的同一个线性组合上。
-
-![线性变换保持线性组合](assets/linear-transformations/matrices/LinearTransformationCombination.svg)
-
-当然，既然我们直接把整个变换展示给你看，你完全可以看一眼就发现 $\vec{\mathbf{v}}$ 的坐标变成了 $\left[\begin{array}{c} 5 \\ 2 \end{array}\right]$。但真正妙的地方在于：这给了我们一种技巧，不必观看变换过程，也能推算出向量落在哪里。
-
-![推算落点的技巧](assets/linear-transformations/matrices/LinearTransformationTechnique.svg)
-
-这里值得停下来想一想，因为这一点相当重要。
-
-**已知一个变换把 $\hat{\imath}\to\begin{bmatrix}-1\\1\end{bmatrix}$、$\hat{\jmath}\to\begin{bmatrix}-2\\-1\end{bmatrix}$，它会把输入向量 $\begin{bmatrix}-3\\-1\end{bmatrix}$ 变成什么？**
-
-- $\begin{bmatrix}5\\-2\end{bmatrix}$
-- $\begin{bmatrix}4\\-1\end{bmatrix}$
-- $\begin{bmatrix}-5\\2\end{bmatrix}$
-- $\begin{bmatrix}5\\1\end{bmatrix}$
-
-只要记录下 $\hat{\imath}$ 和 $\hat{\jmath}$ 的落点，这个技巧对任何传给变换函数的向量都成立。
-
-把向量写成更一般的形式，坐标为 $x$ 和 $y$：它会落在 $x$ 乘以 $\hat{\imath}$ 的落点 $\left[\begin{array}{c} 1 \\ -2 \end{array}\right]$，再加上 $y$ 乘以 $\hat{\jmath}$ 的落点 $\left[\begin{array}{c} 3 \\ 0 \end{array}\right]$。
+例如向量 $\vec v$ 坐标：
 
 $$
-L(\vec{\mathbf{v}}) = x\left[\begin{array}{c}1 \\-2\end{array}\right]+y\begin{bmatrix}3\\0\end{bmatrix}
+\begin{bmatrix}-1\\2\end{bmatrix}
 $$
 
-把和算出来，它落在 $\left[\begin{array}{c} 1x+3y \\ -2x+0y \end{array}\right]$。给定任意向量，你都能用这个公式说出它的落点。
+即 $-1\hat{\imath}+2\hat{\jmath}$。
+
+播放某个变换，跟踪三个向量。网格线保持平行等距这一性质有一个重要推论：$\vec v$ 落点等于 $(-1)$ 乘 $\hat{\imath}$ 的落点，加 $2$ 乘 $\hat{\jmath}$ 的落点。
+
+换句话说，它原本是 $\hat{\imath},\hat{\jmath}$ 的某个线性组合，最后落在两个基向量落点的同一个线性组合上。
+
+既然我们展示了完整变换，你本可以直接看到 $\vec v$ 落在：
 
 $$
-L(\vec{\mathbf{v}}) = \begin{bmatrix}1x + 3y \\ -2x + 0y\end{bmatrix}
+\begin{bmatrix}5\\2\end{bmatrix}
 $$
 
-这些都在说明：一个二维线性变换，完全由四个数决定——$\hat{\imath}$ 落点的两个坐标，以及 $\hat{\jmath}$ 落点的两个坐标。是不是很酷？
+但酷的是，这给了我们一种不用看动画就能推断落点的方法。
 
-![线性变换公式](assets/linear-transformations/matrices/LinearTransformationFormula.svg)
+值得停下来想，这很重要。
 
-通常把这四个数打包成一个 $2\times2$ 的数字网格，叫做「$2\times2$ 矩阵」。你可以把它的两列分别理解成 $\hat{\imath}$ 和 $\hat{\jmath}$ 落到的两个特殊向量。
+只要记录 $\hat{\imath},\hat{\jmath}$ 的落点，这个方法对任何输入向量都成立。
 
-![2x2 矩阵记号](assets/linear-transformations/matrices/MatrixNotation2x2.svg)
+写成一般坐标 $x,y$：它会落在 $x$ 乘 $\hat{\imath}$ 的落点：
 
-如果给你一个描述线性变换的 $2\times2$ 矩阵和一个具体的向量，想知道变换把这个向量送到哪里：取该向量的坐标，分别乘以矩阵中对应的列，再把结果相加。这正好对应「把新的基向量按坐标缩放后再相加」的想法。
+$$
+\begin{bmatrix}1\\-2\end{bmatrix}
+$$
 
-![矩阵与输入输出](assets/linear-transformations/matrices/MatrixNotation2x2InputOutput.svg)
+加 $y$ 乘 $\hat{\jmath}$ 的落点：
 
-把这件事做得非常一般：矩阵的四个元素是 $\left[\begin{array}{cc}a & b \\c & d\end{array}\right]$，向量是 $\left[\begin{array}{c} x \\ y \end{array}\right]$，结果向量是什么？记住，第一列 $\left[\begin{array}{c} a \\ c \end{array}\right]$ 对应第一个基向量的落点，第二列 $\left[\begin{array}{c} b \\ d \end{array}\right]$ 对应第二个基向量的落点。
+$$
+\begin{bmatrix}3\\0\end{bmatrix}
+$$
 
-结果就是 $x\left[\begin{array}{c} a \\ c \end{array}\right] + y\left[\begin{array}{c} b \\ d \end{array}\right]$，合起来得到向量 $\left[\begin{array}{c} ax+by \\ cx+dy \end{array}\right]$。
+求和得到：
 
-![一般矩阵与向量相乘](assets/linear-transformations/matrices/MatrixNotation2x2InputOutputGeneral.svg)
+$$
+\begin{bmatrix}1x+3y\\-2x+0y\end{bmatrix}
+$$
 
-你甚至可以把矩阵写在向量左边、像函数一样，把它定义为「矩阵向量乘法」。然后就可以让高中生莫名其妙地背下这个公式。
+给任何向量，都能用这个公式算出落点。
 
-![矩阵记号的直觉](assets/linear-transformations/matrices/MatrixNotationIntuition.svg)
+也就是说，二维线性变换完全由四个数描述：$\hat{\imath}$ 落点的两个坐标，$\hat{\jmath}$ 落点的两个坐标。很酷吧？
 
-但是，把矩阵的两列看成基向量变换后的版本，再把结果看成这些向量的适当线性组合，不是更有意思吗？
+通常把这四个数打包成 $2\times2$ 数字网格，叫“$2\times2$ 矩阵”；列可以解释为 $\hat{\imath},\hat{\jmath}$ 落点这两个特殊向量。
 
-![矩阵乘法的可视化直觉](assets/linear-transformations/matrices/MatrixIntuitionVisual.svg)
+给定描述线性变换的 $2\times2$ 矩阵和具体向量，想知道变换把向量送到哪：取向量坐标，分别乘对应列，再把结果相加。这对应“缩放后的新基向量相加”。
 
-**已知线性变换由矩阵 $\left[\begin{array}{cc} 1 & -6 \\ 4 & 2 \end{array}\right]$ 描述，输入是 $\left[\begin{array}{c} 3 \\ -4 \end{array}\right]$，变换会得到什么向量？**
+推广到一般矩阵：
 
-- $\left[\begin{array}{c} 28 \\ 8 \end{array}\right]$
-- $\left[\begin{array}{c} -22 \\ 10 \end{array}\right]$
-- $\left[\begin{array}{c} 27 \\ 4 \end{array}\right]$
-- $\left[\begin{array}{c} 22 \\ 10 \end{array}\right]$
+$$
+\begin{bmatrix}a&b\\c&d\end{bmatrix}
+$$
+
+和向量：
+
+$$
+\begin{bmatrix}x\\y\end{bmatrix}
+$$
+
+结果是什么？第一列：
+
+$$
+\begin{bmatrix}a\\c\end{bmatrix}
+$$
+
+是第一个基向量的落点；第二列：
+
+$$
+\begin{bmatrix}b\\d\end{bmatrix}
+$$
+
+是第二个基向量的落点。
+
+结果是：
+
+$$
+x\begin{bmatrix}a\\c\end{bmatrix}
++y\begin{bmatrix}b\\d\end{bmatrix}
+=
+\begin{bmatrix}ax+by\\cx+dy\end{bmatrix}
+$$
+
+把矩阵放在向量左边，像函数一样，就定义了“矩阵向量乘法”。然后可以让高中生无缘无故背这个公式。
+
+但把列看成基向量的变换版本，把结果看成这些向量的适当线性组合，不是更有趣吗？
 
 ## 例子
 
-我们来练习用矩阵描述几个线性变换。
+练习用矩阵描述几个线性变换。
 
 ### 旋转
 
-例如，把整个空间逆时针旋转 $90$ 度，那么 $\hat{\imath}$ 落在 $\left[\begin{array}{c} 0 \\ 1 \end{array}\right]$，$\hat{\jmath}$ 落在 $\left[\begin{array}{c} -1 \\ 0 \end{array}\right]$。所以得到的矩阵，两列分别是 $\left[\begin{array}{c} 0 \\ 1 \end{array}\right]$ 和 $\left[\begin{array}{c} -1 \\ 0 \end{array}\right]$。
+把整个空间逆时针旋转 90 度：$\hat{\imath}$ 落在：
 
-想知道任意向量在逆时针旋转 $90$ 度后变成什么，只要把它的坐标乘上这个矩阵。
+$$
+\begin{bmatrix}0\\1\end{bmatrix}
+$$
 
-![旋转矩阵](assets/linear-transformations/examples/RotationMatrix.svg)
+$\hat{\jmath}$ 落在：
 
-**把向量 $\left[\begin{array}{c} 2 \\ 3 \end{array}\right]$ 乘以旋转矩阵 $\left[\begin{array}{cc}0 & -1 \\ 1 & 0\end{array}\right]$，结果是什么？**
+$$
+\begin{bmatrix}-1\\0\end{bmatrix}
+$$
 
-- $\left[\begin{array}{c} -3 \\ 2 \end{array}\right]$
-- $\left[\begin{array}{c} -2 \\ 3 \end{array}\right]$
-- $\left[\begin{array}{c} 3 \\ 2 \end{array}\right]$
-- $\left[\begin{array}{c} 3 \\ -2 \end{array}\right]$
+所以矩阵的列是这两者。
+
+想知道任意向量逆时针转 90 度后怎样，用这个矩阵乘它的坐标。
 
 ### 剪切
 
-这里有一个有趣、且有专门名字的变换，叫做「剪切」。
+一个有趣且专门命名的变换：“剪切”。
 
-在这个变换里，$\hat{\imath}$ 保持不动，所以矩阵第一列是 $\left[\begin{array}{c} 1 \\ 0 \end{array}\right]$；但 $\hat{\jmath}$ 移动到了 $\left[\begin{array}{c} 1 \\ 1 \end{array}\right]$，这成为矩阵的第二列。
+$\hat{\imath}$ 不动，所以第一列是：
 
-![剪切矩阵](assets/linear-transformations/examples/ShearMatrix.svg)
+$$
+\begin{bmatrix}1\\0\end{bmatrix}
+$$
 
-再说一遍也不嫌多：想知道剪切如何变换一个给定向量，归根结底就是用这个矩阵去乘那个向量。
+$\hat{\jmath}$ 移到：
 
-![剪切矩阵的公式](assets/linear-transformations/examples/ShearMatrixTex.svg)
+$$
+\begin{bmatrix}1\\1\end{bmatrix}
+$$
 
-### 从矩阵反推变换
+成为第二列。
 
-反过来呢？如果给你一个矩阵，比如两列分别是 $\left[\begin{array}{c} 1 \\ 2 \end{array}\right]$ 和 $\left[\begin{array}{c} 3 \\ 1 \end{array}\right]$，你能推断出它对应的变换长什么样吗？暂停一下，试着在脑中想象。
+剪切如何变换给定向量，仍然是用这个矩阵乘向量。
 
-### 线性相关的列
+## 从矩阵反推变换
 
-如果 $\hat{\imath}$ 和 $\hat{\jmath}$ 落到的两个向量线性相关——回忆上一章，这意味着其中一个是另一个的缩放版本——那么这个线性变换会把整个二维空间压到这两个向量所在的那条直线上，也就是这两个线性相关向量的一维张成空间。
+反过来呢？给定矩阵，列是：
 
-## 形式化性质
+$$
+\begin{bmatrix}1\\2\end{bmatrix},
+\quad
+\begin{bmatrix}3\\1\end{bmatrix}
+$$
 
-可能的变换多得难以想象，其中很多都相当复杂。正如前面所说，线性代数只研究一类特殊的变换，叫做**线性变换**；我们把它定义为「网格线保持平行且等距」的变换。除了这种几何上的「线性」概念，我们还可以说：一个函数满足下面两条性质，它就是线性的：
+你能推断它的变换长什么样吗？停一下，试着在脑中想象。
 
-![线性变换的代数性质](assets/linear-transformations/formal-properties/AlgebraicProperties.svg)
+## 线性相关的列
 
-图中的两条性质，一条是保持加法：$L(\vec{\mathbf{v}} + \vec{\mathbf{w}}) = L(\vec{\mathbf{v}}) + L(\vec{\mathbf{w}})$；另一条是保持数乘：$L(c\vec{\mathbf{v}}) = cL(\vec{\mathbf{v}})$。
+如果 $\hat{\imath},\hat{\jmath}$ 的落点线性相关——上一章说过，就是一个是另一个的缩放——线性变换会把整个二维空间压缩到这两个向量所在的直线上，也就是它们的张成直线。
 
-为了体会这两条性质有多强的约束力，并推理出线性变换**必然**长什么样，回想上一章的一个重要事实：当你用坐标写出一个向量，比如 $\vec{\mathbf{v}} = \begin{bmatrix}-1\\2\end{bmatrix}$，你实际上是在把它写成两个基向量的线性组合。
+## 形式性质
 
-![变换前的基向量线性组合](assets/linear-transformations/formal-properties/LinearCombinationOfBasisVectorsBefore.svg)
+可能的变换多得不可想象，许多很难想象。线性代数只研究线性变换，定义为网格线保持平行等距的变换。除了几何“线性”，还可以用两个性质表达函数线性：
 
-如果分别考虑变换作用在这个线性组合的两个组成部分上，也就是 $-1\hat{\imath}$ 和 $2\hat{\jmath}$，那么「保持加法」这条性质意味着 $L(\vec{\mathbf{v}}) = L(-1\hat{\imath}) + L(2\hat{\jmath})$。
+$$
+L(\vec v+\vec w)=L(\vec v)+L(\vec w)
+$$
 
-![变换后的基向量线性组合](assets/linear-transformations/formal-properties/LinearCombinationOfBasisVectorsAfter.svg)
+$$
+L(c\vec v)=cL(\vec v)
+$$
 
-又因为变换保持数乘，我们可以把这个线性组合改写成：变换后的基向量，分别乘以输入向量的坐标。
+为体会这两个性质限制多强，回想上一章：写向量坐标：
 
-![应用变换](assets/linear-transformations/formal-properties/ApplyingTheTransformation.svg)
+$$
+\vec v=\begin{bmatrix}-1\\2\end{bmatrix}
+$$
 
-这就是为什么只要知道两个基向量 $\hat{\imath}$ 和 $\hat{\jmath}$ 去了哪里，其他一切就都确定了。其实，如果你有任意一对能张成二维空间的向量，知道它们的落点也能决定其他所有向量的落点；只不过 $\hat{\imath}$ 和 $\hat{\jmath}$ 是基的标准选择，所以我们用它们来写矩阵。
+实际上就是把它写成两个基向量的线性组合。
 
-**一个变换的行为是 $\left[\begin{array}{c} 2 \\ 3 \end{array}\right] \to \left[\begin{array}{c} 8 \\ 1 \end{array}\right]$、$\left[\begin{array}{c} -2 \\ 1 \end{array}\right] \to \left[\begin{array}{c} 0 \\ 3 \end{array}\right]$，它的变换矩阵是什么？**
+分别看变换对 $-1\hat{\imath}$ 和 $2\hat{\jmath}$ 的作用。变换保持加法，意味着：
 
-- $\left[\begin{array}{cc}1 & 2 \\ -1 & 1\end{array}\right]$
-- $\left[\begin{array}{cc}2 & 1 \\ 1 & 1\end{array}\right]$
-- $\left[\begin{array}{cc}1 & -2 \\ -1 & 1\end{array}\right]$
-- $\left[\begin{array}{cc}1 & 2 \\ 1 & -1\end{array}\right]$
+$$
+L(\vec v)=L(-1\hat{\imath})+L(2\hat{\jmath})
+$$
 
-**利用这些形式化性质，为什么可以知道原点必须保持不动？**
+变换保持数乘，所以可以把线性组合改写成“变换后的基向量乘以输入向量坐标”。
 
-## 结语
+这就是为什么知道两个基向量去哪，其他全都确定。其实，任何张成二维空间的其他向量对，知道它们去哪也能确定整个变换；但 $\hat{\imath},\hat{\jmath}$ 是标准基，所以矩阵用它们写。
 
-把矩阵理解成变换，是理解矩阵各种构造和定义的一件强有力的思维工具；随着系列继续，我们会逐一探索这些内容，包括矩阵乘法、行列式、如何解方程组、特征值是什么，等等。在所有这些情形里，脑中保留「线性变换」这幅图景，都能让计算变得容易理解得多。
+用这些形式性质，为什么原点必须不动？
 
-反过来，有时你确实想描述对空间的操作；图形编程同样提供了大量例子。在这些情况下，知道矩阵能用一种适合具体计算的符号方式描述这些变换，会非常有帮助。
+## 结论
+
+把矩阵理解成变换，是理解矩阵各种构造和定义的强大心智工具；后面会探索矩阵乘法、行列式、解方程组、特征值等。所有这些情况，脑中保留线性变换的图像，能让计算好懂很多。
+
+反过来，有些情况你想描述空间操作；图形编程有大量例子。此时知道矩阵能符号化描述这些变换、便于具体计算，极其有用。
+
+## 致谢
+
+感谢支持本课制作的赞助者。
+
+## 原站插图
+
+以下 30 张图按原站 Read 页顺序保留。
+![原站插图](assets/linear-transformations/read-001.svg)
+![原站插图](assets/linear-transformations/read-002.svg)
+![原站插图](assets/linear-transformations/read-003.jpg)
+![原站插图](assets/linear-transformations/read-004.jpg)
+![原站插图](assets/linear-transformations/read-005.jpg)
+![原站插图](assets/linear-transformations/read-006.jpg)
+![原站插图](assets/linear-transformations/read-007.jpg)
+![原站插图](assets/linear-transformations/read-008.jpg)
+![原站插图](assets/linear-transformations/read-009.jpg)
+![原站插图](assets/linear-transformations/read-010.jpg)
+![原站插图](assets/linear-transformations/read-011.jpg)
+![原站插图](assets/linear-transformations/read-012.jpg)
+![原站插图](assets/linear-transformations/read-013.svg)
+![原站插图](assets/linear-transformations/read-014.svg)
+![原站插图](assets/linear-transformations/read-015.svg)
+![原站插图](assets/linear-transformations/read-016.svg)
+![原站插图](assets/linear-transformations/read-017.svg)
+![原站插图](assets/linear-transformations/read-018.svg)
+![原站插图](assets/linear-transformations/read-019.svg)
+![原站插图](assets/linear-transformations/read-020.svg)
+![原站插图](assets/linear-transformations/read-021.svg)
+![原站插图](assets/linear-transformations/read-022.svg)
+![原站插图](assets/linear-transformations/read-023.svg)
+![原站插图](assets/linear-transformations/read-024.svg)
+![原站插图](assets/linear-transformations/read-025.svg)
+![原站插图](assets/linear-transformations/read-026.svg)
+![原站插图](assets/linear-transformations/read-027.svg)
+![原站插图](assets/linear-transformations/read-028.svg)
+![原站插图](assets/linear-transformations/read-029.svg)
+![原站插图](assets/linear-transformations/read-030.svg)
 
 ---
 
-**下一课：** [矩阵乘法作为复合变换](https://www.3blue1brown.com/lessons/matrix-multiplication)
-
----
-
-来源：[Linear transformations and matrices | Chapter 3](https://www.3blue1brown.com/lessons/linear-transformations) · 2016 年 8 月 7 日 · 讲解 Grant Sanderson · 文字改编 Kurt Bruns、James Schloss、River Way
+来源：[Linear transformations and matrices](https://www.3blue1brown.com/lessons/linear-transformations) · 3Blue1Brown · 中文翻译。
