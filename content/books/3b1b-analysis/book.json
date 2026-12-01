@@ -1,7 +1,7 @@
 {
   "id": "3b1b-analysis",
   "title": "分析学专题",
-  "desc": "3Blue1Brown 分析专题全 10 课：zeta 函数与黎曼猜想、复分析、傅里叶变换与级数、不确定性原理、卷积、Borwein 积分、卷绕数、p-adic 数与测度论。公式统一为 KaTeX，可获取的原图已本地化；有完整文字的三课为中文精读，视频课为中文导读。",
+  "desc": "3Blue1Brown 分析专题全 10 课。zeta、傅里叶变换、傅里叶级数三个 Read 页保留完整英文原文、全部公式和 69 张原图，前置中文导读；其余 7 个视频课为中文导读。",
   "order": 2,
   "cover": "cover-analysis.webp",
   "chapters": [
