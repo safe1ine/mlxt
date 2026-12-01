@@ -218,6 +218,7 @@ $$
 
 根只有虚数 $i,-i$。没有实数解，说明没有特征向量。
 
+
 ## 剪切
 
 另一个有趣例子：剪切。它固定 $\hat{\imath}$，把 $\hat{\jmath}$ 移一格，矩阵：
@@ -226,6 +227,8 @@ $$
 \begin{bmatrix}1&1\\0&1\end{bmatrix}
 $$
 
+![原站插图](assets/eigenvalues/read-024.svg)
+
 $x$ 轴上所有向量都是特征值 1 的特征向量，因为固定不动。事实上只有这些特征向量。对角线减 $\lambda$ 算行列式，得到：
 
 $$
@@ -233,8 +236,6 @@ $$
 $$
 
 唯一根 $\lambda=1$，与几何观察一致。
-
-![原站插图](assets/eigenvalues/read-024.svg)
 
 ![原站插图](assets/eigenvalues/read-025.svg)
 
