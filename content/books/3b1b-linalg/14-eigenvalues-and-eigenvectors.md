@@ -287,9 +287,47 @@ $$
 
 任何除对角线外全为 0 的矩阵叫“对角矩阵”。解释是：所有基向量都是特征向量，对角线元素是对应特征值。
 
+$$
+\begin{bmatrix}
+-5&0&0&0\\
+0&-2&0&0\\
+0&0&-4&0\\
+0&0&0&4
+\end{bmatrix}
+$$
+
 对角矩阵有不少好处。一个大好处是：计算它自乘很多次更容易。
 
+$$
+\begin{aligned}
+\begin{bmatrix}3&0\\0&2\end{bmatrix}
+\begin{bmatrix}x\\y\end{bmatrix}
+&=\begin{bmatrix}3x\\2y\end{bmatrix},\\
+\begin{bmatrix}3&0\\0&2\end{bmatrix}
+\begin{bmatrix}3x\\2y\end{bmatrix}
+&=\begin{bmatrix}3^2x\\2^2y\end{bmatrix},\\
+\begin{bmatrix}3&0\\0&2\end{bmatrix}
+\begin{bmatrix}3^2x\\2^2y\end{bmatrix}
+&=\begin{bmatrix}3^3x\\2^3y\end{bmatrix},\\
+&\dots
+\end{aligned}
+$$
+
 因为这种矩阵只是把每个基向量缩放某个特征值，应用 100 次，就是把每个基向量缩放对应特征值的 100 次方。
+
+$$
+\underbrace{
+\begin{bmatrix}3&0\\0&2\end{bmatrix}
+\cdots
+\begin{bmatrix}3&0\\0&2\end{bmatrix}
+\begin{bmatrix}3&0\\0&2\end{bmatrix}
+\begin{bmatrix}3&0\\0&2\end{bmatrix}
+}_{\text{100 次}}
+\begin{bmatrix}x\\y\end{bmatrix}
+=
+\begin{bmatrix}3^{100}&0\\0&2^{100}\end{bmatrix}
+\begin{bmatrix}x\\y\end{bmatrix}
+$$
 
 对比非对角矩阵的 100 次方：真要想想，和简单地对元素取幂相比，那简直是噩梦！
 

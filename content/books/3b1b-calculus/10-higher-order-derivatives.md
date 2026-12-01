@@ -10,9 +10,9 @@
 
 ## 图像含义
 
-给定函数 $f(x)$，导数可以解释为图像在某输入处的斜率。斜率陡，导数值大；向下倾斜，导数为负。
-
 ![原站插图](assets/higher-order-derivatives/read-001.svg)
+
+给定函数 $f(x)$，导数可以解释为图像在某输入处的斜率。斜率陡，导数值大；向下倾斜，导数为负。
 
 ![原站插图](assets/higher-order-derivatives/read-002.svg)
 

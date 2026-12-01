@@ -152,4 +152,4 @@ Transformer 通常还包含第二类操作：前馈神经网络/多层感知机�
 
 ---
 
-来源：[What is a large language model?](https://www.3blue1brown.com/lessons/mini-llm) · 3Blue1Brown · 中文翻译。
+来源：[Large Language Models explained briefly](https://www.3blue1brown.com/lessons/mini-llm) · 3Blue1Brown · 中文翻译。

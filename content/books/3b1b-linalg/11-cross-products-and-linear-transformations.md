@@ -150,13 +150,13 @@ $$
 
 一方面，计算角度得到“把 $\hat{\imath},\hat{\jmath},\hat{k}$ 放进第一列算行列式”的技巧。
 
-另一方面，几何角度推出对偶向量必须垂直于 $\mathbf v,\mathbf w$，长度等于两向量张成的平行四边形面积，方向由右手定则决定。
-
 ![原站插图](assets/cross-products-extended/read-024.svg)
 
-两种方法都让我们比只看公式更深入理解 $\mathbf v\times\mathbf w$。
+另一方面，几何角度推出对偶向量必须垂直于 $\mathbf v,\mathbf w$，长度等于两向量张成的平行四边形面积，方向由右手定则决定。
 
 ![原站插图](assets/cross-products-extended/read-025.svg)
+
+两种方法都让我们比只看公式更深入理解 $\mathbf v\times\mathbf w$。
 
 ![原站插图](assets/cross-products-extended/read-026.svg)
 

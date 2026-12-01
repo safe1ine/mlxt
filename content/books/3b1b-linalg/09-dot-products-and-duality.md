@@ -14,6 +14,8 @@ Calvin：对。所有这些方程都像奇迹。你拿两个数相加，它们�
 
 数值上，有两个同维向量——两个等长数列——点积就是把对应坐标配对相乘，再把结果相加。
 
+![原站插图](assets/dot-products/read-001.svg)
+
 例如，两个长度为 2 的向量点积如下：
 
 $$
@@ -29,8 +31,6 @@ $$
 \begin{bmatrix}1\\8\\5\\3\end{bmatrix}
 =6\cdot1+2\cdot8+8\cdot5+3\cdot3=71
 $$
-
-![原站插图](assets/dot-products/read-001.svg)
 
 $\begin{bmatrix}4\\6\end{bmatrix}$ 与 $\begin{bmatrix}-3\\2\end{bmatrix}$ 的点积是多少？
 
@@ -50,9 +50,11 @@ $\begin{bmatrix}4\\6\end{bmatrix}$ 与 $\begin{bmatrix}-3\\2\end{bmatrix}$ 的�
 
 所以点积的符号告诉你两个向量有多对齐。
 
-![原站插图](assets/dot-products/read-005.svg)
+- 当它们指向相近方向时，$\mathbf v\cdot\mathbf w>0$。
+- 当它们垂直时，$\mathbf v\cdot\mathbf w=0$，也就是说一个向量在另一个上的投影是零向量。
+- 当它们指向相反方向时，$\mathbf v\cdot\mathbf w<0$。
 
-如果 $\mathbf w$ 的尖端落在绿色区域，点积为正；落在红色区域，为负；落在垂直于 $\mathbf v$ 的蓝线上，点积为 0。
+![原站插图](assets/dot-products/read-005.svg)
 
 下面关于图像的陈述哪个准确？
 
@@ -64,13 +66,9 @@ $\begin{bmatrix}4\\1\end{bmatrix}$ 与 $\begin{bmatrix}-2\\-3\end{bmatrix}$ 的�
 
 ![原站插图](assets/dot-products/read-007.svg)
 
-几何解释回顾。
-
 这个几何解释非常不对称，对两个向量区别对待。我初学时很惊讶：顺序居然无关；也可以把 $\mathbf v$ 投影到 $\mathbf w$，用投影长度乘 $\mathbf w$ 长度，得到同样结果。
 
 ![原站插图](assets/dot-products/read-008.svg)
-
-虽然过程看起来完全不同，结果相同。
 
 为什么顺序无关？直觉：如果 $\mathbf v,\mathbf w$ 等长，可以利用对称性；把 $\mathbf w$ 投影到 $\mathbf v$ 再乘 $\mathbf v$ 长度，和把 $\mathbf v$ 投影到 $\mathbf w$ 再乘 $\mathbf w$ 长度，是完全镜像。
 
@@ -82,13 +80,9 @@ $\begin{bmatrix}4\\1\end{bmatrix}$ 与 $\begin{bmatrix}-2\\-3\end{bmatrix}$ 的�
 
 ![原站插图](assets/dot-products/read-010.svg)
 
-把 $\mathbf w$ 投影到 $2\mathbf v$：投影长度不变，$2\mathbf v$ 长度加倍。
-
 反过来，把 $\mathbf v$ 投影到 $\mathbf w$：投影长度会随 $\mathbf v$ 乘 2 而缩放，被投影到的 $\mathbf w$ 长度不变，整体效果仍是点积加倍。
 
 ![原站插图](assets/dot-products/read-011.svg)
-
-把 $2\mathbf v$ 投影到 $\mathbf w$：投影长度加倍，$\mathbf w$ 长度不变。
 
 所以虽然对称性破了，缩放对点积的影响在两种解释下相同。
 
@@ -106,8 +100,6 @@ $\begin{bmatrix}4\\1\end{bmatrix}$ 与 $\begin{bmatrix}-2\\-3\end{bmatrix}$ 的�
 
 ![原站插图](assets/dot-products/read-014.svg)
 
-第 3 章的线性变换例子与性质。
-
 这里故意忽略形式性质，避免分散目标，转而关注等价的视觉性质：取任意一条等距排列的点，施加线性变换后，这些点落在输出数轴上仍等距。
 
 所以如果某条线的点间距不均，变换就不是线性。
@@ -116,15 +108,7 @@ $\begin{bmatrix}4\\1\end{bmatrix}$ 与 $\begin{bmatrix}-2\\-3\end{bmatrix}$ 的�
 
 ![原站插图](assets/dot-products/read-015.svg)
 
-这个线性变换函数是 $1\times2$ 矩阵。
-
-走一个例子：线性变换把 $\hat{\imath}$ 送到 2，把 $\hat{\jmath}$ 送到 $-1$。看坐标：
-
-$$
-\begin{bmatrix}3\\2\end{bmatrix}
-$$
-
-的向量落在哪；把它拆成 $3\hat{\imath}+2\hat{\jmath}$。
+走一个例子：线性变换把 $\hat{\imath}$ 送到 2，把 $\hat{\jmath}$ 送到 $-1$。要跟踪坐标如 $\begin{bmatrix}3\\2\end{bmatrix}$ 的向量落在哪，就把它拆成 $3\hat{\imath}+2\hat{\jmath}$。
 
 ![原站插图](assets/dot-products/read-016.svg)
 
@@ -177,11 +161,7 @@ $$
 
 ![原站插图](assets/dot-products/read-024.svg)
 
-一些示例向量。
-
 ![原站插图](assets/dot-products/read-025.svg)
-
-示例向量投影到 $\hat u$ 定义的直线上。
 
 更重要的是，这个函数是线性的：它通过视觉测试——任意等距点落到数轴上仍等距。
 

@@ -80,6 +80,19 @@ $$
 
 记得我们说线性代数围绕向量加法和数乘吗？两个向量的张成，本质上是在问：只用这两个基本运算，你能到达哪些向量？
 
+**哪两个向量组成的线性组合 $a\vec v+b\vec w$ 只会产生位于同一条直线上的向量？**
+
+- $\vec v=\begin{bmatrix}2\\3\end{bmatrix}$，$\vec w=\begin{bmatrix}-1\\-1.5\end{bmatrix}$
+- $\vec v=\begin{bmatrix}2\\3\end{bmatrix}$，$\vec w=\begin{bmatrix}3\\2\end{bmatrix}$
+- $\vec v=\begin{bmatrix}2\\3\end{bmatrix}$，$\vec w=\begin{bmatrix}-3\\2\end{bmatrix}$
+- $\vec v=\begin{bmatrix}2\\3\end{bmatrix}$，$\vec w=\begin{bmatrix}1\\2\end{bmatrix}$
+
+**$\begin{bmatrix}3\\-2\end{bmatrix}$ 和 $\begin{bmatrix}-6\\4\end{bmatrix}$ 的张成是什么？**
+
+- 一个点
+- 一条直线
+- 整个二维平面
+
 ## 向量与点
 
 这里适合讲人们常把向量看成点。想一整条直线上的向量会很拥挤；想所有二维向量同时填满平面更拥挤。

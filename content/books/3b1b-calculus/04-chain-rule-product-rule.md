@@ -254,7 +254,11 @@ $$
 \frac{df}{dx}=2\sin x\cos x
 $$
 
-![原站插图](assets/chain-rule-and-product-rule/read-033.jpg)
+**上一课**
+
+![通过几何理解三角函数的导数](assets/chain-rule-and-product-rule/read-033.jpg)
+
+通过几何理解三角函数的导数。
 
 ## 致谢
 
