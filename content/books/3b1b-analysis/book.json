@@ -1,7 +1,7 @@
 {
   "id": "3b1b-analysis",
   "title": "分析学专题",
-  "desc": "3Blue1Brown 分析专题全 10 课。zeta、傅里叶变换、傅里叶级数三个 Read 页提供完整中文全文（逐节翻译整理），保留全部公式和图注，69 张原图已本地化；其余 7 个视频课为中文导读。",
+  "desc": "3Blue1Brown 分析专题全 10 课。zeta、傅里叶变换、傅里叶级数三个 Read 页提供逐节中文翻译整理，保留公式和图注，69 张原图已本地化；7 个视频课为中文导读。",
   "order": 2,
   "cover": "cover-analysis.webp",
   "chapters": [
