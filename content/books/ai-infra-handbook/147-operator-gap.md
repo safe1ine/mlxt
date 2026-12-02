@@ -17,7 +17,7 @@
 *图 147-1 Qwen3-0.6B 在 Apple MPS 上的算子清单、几个常用算子的支持情况，以及补上缺失算子的两种办法（本机真实运行，PyTorch 2.15）。*
 
 ```
-一、Qwen3-0.6B 在 MPS 上用到 31 种 aten 算子；一步 decode 调用 3932 次，其中视图类 1711 次，要在设备上算的 2221 次（23 种）
+一、Qwen3-0.6B 在 MPS 上用到 31 种 aten 算子（按带重载的全名计；下文按基础名合并后是 30 种）；一步 decode 调用 3932 次，其中视图类 1711 次，要在设备上算的 2221 次（23 种）
    要算的：mul×590、add×225、mm×197、pow×169、mean×113、rsqrt×113、arange×85、div×84、reciprocal×56、_to_copy×56、cos×56、sin×56、sub×56、cat×56、index_put_×56、clone×56、bmm×56、le×28、bitwise_not×28、masked_fill×28、_softmax×28、silu×28、index×1
    视图类：permute×477、view×448、unsqueeze×448、slice×169、select×112、expand×56、lift_fresh×1
    回退到 CPU 的算子：0 个

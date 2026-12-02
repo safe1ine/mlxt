@@ -68,7 +68,7 @@ miniinfer 的模型文件里有一句 `x @ w[p + "q_proj.weight"].T`（第 124 �
 四、缺算子时的两种结局（以 MPS 上没有的 aten::_scaled_mm 为例）
   直接调用： The operator 'aten::_scaled_mm' is not currently implemented for the MPS device
   打开 PYTORCH_ENABLE_MPS_FALLBACK=1 后，PyTorch 会把它悄悄搬到 CPU 上算完再搬回来，
-  正确性没问题，但一次调用要多两趟拷贝——第 140 讲量过这笔账。
+  正确性没问题，但一次调用要多两趟拷贝——第 147、148 讲量过这笔账。
 ```
 
 逐段读这份输出。

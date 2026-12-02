@@ -10,11 +10,8 @@
 
 **同一个 RMSNorm，四种写法**
 
-*同一个 RMSNorm，四种写法图 151-1 同一个 RMSNorm 的四种写法。切换标签看代码和它要自己操心什么。Metal 那一份是本机真实编译运行的；Triton 和块级 DSL 的片段没有在本机运行（本机没有这两个后端），代码按各自文档的常见形式写。*
+*图 151-1 同一个 RMSNorm 的四种写法。原页此处为可切换标签的交互图，本译本未嵌入静态截图；下面直接给出四种写法的分水岭。Metal 那一份是本机真实编译运行的；Triton 和块级 DSL 的片段没有在本机运行（本机没有这两个后端），代码按各自文档的常见形式写。*
 
-```
-
-```
 
 四种写法的分水岭有两条。
 
@@ -29,6 +26,7 @@
 **代码走读：`bench/port_kernel.py`**
 
 ```python
+SRC = """
 #include <metal_stdlib>
 using namespace metal;
 kernel void rms_norm_f32(

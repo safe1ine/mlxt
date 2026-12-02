@@ -232,7 +232,7 @@ class TreeNode:
 
    请求结束（或这一段 prefill 完成、换了更深的节点）时一路减回去，减到 0 的节点又可以被淘汰了。这对应块哈希方案里的引用计数。
 
-插入（第 712–767 行的 `_insert_helper`）和匹配几乎一样：沿树往下走，在分叉处劈开节点，最后把没匹配上的部分作为一个新的叶子挂上去。请求结束时，它的全部 token（提示 + 输出）都插入树中，KV 的槽位交给树管理，而不是还给内存池。下一轮对话进来时，就能匹配上整个上一轮。
+插入（第 712–767 行的 `_insert_helper`）和匹配几乎一样：沿树往下走，在分叉处劈开节点，最后把没匹配上的部分作为一个新的叶子挂上去。请求结束时，已经算出 KV 的 token 都插入树中——提示与输出合计少最后一个采样出的 token，因为它从未作为输入进过前向，没有对应的 KV 槽位。KV 的槽位交给树管理，而不是还给内存池。下一轮对话进来时，最多匹配上一轮的倒数第二个 token，最后一个 token 仍需重算。
 
 ### 内存：槽位是一个个 token，不是块
 
@@ -345,7 +345,7 @@ class ReqToTokenPool:
 
 1. **ReqToTokenPool：每个请求一行**（第 412–423 行）
 
-   一个形状为 [请求数上限, 最长上下文] 的 int32 张量 `req_to_token`：第 r 行第 i 列，是第 r 个请求第 i 个 token 的 KV 在 KV 池里的槽位号。它相当于块表，只是粒度是 token：每个 token 单独记一个槽位，不要求连续。第 0 行留空，CUDA Graph 补齐出来的空请求都指向它，读写无害（和 nano-vllm 用 −1 的思路一样）。
+   一个形状为 [请求数上限 + 1, 最长上下文] 的 int32 张量 `req_to_token`：第 r 行第 i 列，是第 r 个请求第 i 个 token 的 KV 在 KV 池里的槽位号。它相当于块表，只是粒度是 token：每个 token 单独记一个槽位，不要求连续。第 0 行是给 CUDA Graph 补齐请求用的 padding 行，不参与分配；CUDA Graph 补齐出来的空请求都指向它，读写无害（和 nano-vllm 用 −1 的思路一样）。
 
 2. **分一行**（第 432–465 行）
 
@@ -355,7 +355,7 @@ class ReqToTokenPool:
 
    请求结束时只还“行”。行里指向的 KV 槽位并不在这里释放：它们已经交给基数树了，由树决定什么时候淘汰。
 
-第二级是 KV 池（`token_to_kv_pool`）：一个按槽位编号的大张量，存每一层每个 token 的 K、V。分配器在 `mem_cache/allocator` 里。打开 `page_size` 大于 1 时，分配、匹配和淘汰都按页对齐，粒度变粗，但有的注意力后端要求按页存（和 nano-vllm 的 256、vLLM 的块是同一类约束）。
+第二级是 KV 池（`token_to_kv_pool`）：按槽位编号。MHA 下每层各有一份 K 缓冲和 V 缓冲，形状 `[槽位数(+页), head_num, head_dim]`；MLA 下每层是一个压缩 latent 缓冲，没有独立的 K/V 两份。分配器在 `mem_cache/allocator` 里。打开 `page_size` 大于 1 时，分配、匹配和淘汰都按页对齐，粒度变粗，但有的注意力后端要求按页存（和 nano-vllm 的 256、vLLM 的块是同一类约束）。
 
 把两种前缀缓存放在一起比较：
 
@@ -477,9 +477,9 @@ class SchedulePolicy:
 
    **缓存感知**的：lpm（最长前缀匹配优先）、dfs-weight（按树的深度优先顺序，让同一棵子树下的请求挨着跑）、hrrn、最短 prefill 优先。**不感知缓存**的：fcfs（先来先到）、lof（最长输出优先）、随机等。
 
-2. **不管哪种策略，都先做匹配**（第 216–228 行）
+2. **缓存无关策略按条件做一次匹配**（第 216–228 行）
 
-   即使是 fcfs，也会先对每个等待的请求做一次前缀匹配，知道它有多少 token 不用再算，后面算预算时要用。
+   树缓存支持快速匹配、且当前实例不是 PD 分离的 decode 实例时，缓存无关策略（如 fcfs）也会先做一次前缀匹配，让负载快照带上 `num_matched_prefix_tokens`；命中的 token 不必再算，组 prefill 批时据此压预算。PD 分离的 decode 实例从不做 prefill，所以不走这段。
 
 3. **lpm：命中越长越先**（第 234–241 行）
 
@@ -780,7 +780,7 @@ class XGrammarGrammar(BaseGrammarObject):
 
 3. **算掩码，加到打分上**（第 123–147 行）
 
-   `fill_next_token_bitmask` 把“下一个允许的 token”写成一个位图（每个 token 一位，15 万个词约 19 KB）。整个 batch 的位图拼起来送到 GPU，一个 Triton kernel 把不允许的位置的打分设成 −∞。位图在 CPU 上算，这一步可以和 GPU 的前向重叠（上一节的“采样放在最后”）。
+   `fill_next_token_bitmask` 把“下一个允许的 token”写成一个位图（每个 token 一位，15 万个词约 19 KB）。整个 batch 的位图拼起来送到设备：NVIDIA 上由一个 Triton kernel 把不允许的位置的打分设成 −∞；ROCm/HIP 上改用 xgrammar 的 CUDA kernel，NPU、CPU 各有自己的分支。位图在 CPU 上算，这一步可以和 GPU 的前向重叠（上一节的“采样放在最后”）。
 
 4. **跳跃式前进**（第 168–200 行）
 

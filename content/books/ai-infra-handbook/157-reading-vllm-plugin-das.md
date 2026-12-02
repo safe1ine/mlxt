@@ -226,14 +226,14 @@ class HCUPlatform(Platform):
 
 | 方法 | 它回答什么 | 对应的讲 |
 | --- | --- | --- |
-| `get_attn_backend_cls` / `get_valid_backends` | 用哪个注意力后端（一组候选 + 逐个校验 + 回退） | 143、152 |
-| `get_device_communicator_cls` | 用哪个通信器 | 146、152 |
-| `use_custom_allreduce` / `is_fully_connected` | 要不要开自定义 All-Reduce，拓扑是不是全连接 | 146 |
-| `supported_quantization` / `verify_quantization` | 支持哪些量化方法，启动时怎么校验和改写 | 145、152 |
-| `check_and_update_config` / `apply_config_platform_defaults` | 按硬件改配置，指定 worker 类，调自定义算子开关 | 147 |
-| `update_block_size_for_backend` | 把 KV 块大小调到注意力后端支持的值 | 143 |
-| `supports_fp8` | 这一代卡支不支持 FP8（实现里是“是不是 gfx938”） | 145、152 |
-| `get_static_graph_wrapper_cls` | 图捕获用哪个包装器（直接复用 vLLM 的 CUDA Graph 包装器） | 138 |
+| `get_attn_backend_cls` / `get_valid_backends` | 用哪个注意力后端（一组候选 + 逐个校验 + 回退） | 150、159 |
+| `get_device_communicator_cls` | 用哪个通信器 | 153 |
+| `use_custom_allreduce` / `is_fully_connected` | 要不要开自定义 All-Reduce，拓扑是不是全连接 | 153 |
+| `supported_quantization` / `verify_quantization` | 支持哪些量化方法，启动时怎么校验和改写 | 152、159 |
+| `check_and_update_config` / `apply_config_platform_defaults` | 按硬件改配置，指定 worker 类，调自定义算子开关 | 154 |
+| `update_block_size_for_backend` | 把 KV 块大小调到注意力后端支持的值 | 150 |
+| `supports_fp8` | 这一代卡支不支持 FP8（实现里是“是不是 gfx938”） | 152 |
+| `get_static_graph_wrapper_cls` | 图捕获用哪个包装器（直接复用 vLLM 的 CUDA Graph 包装器） | 145 |
 | `get_current_memory_usage` / `get_device_total_memory` | 量显存，决定 KV 块数 | 129 |
 
 `supports_fp8` 的实现只有一行：返回这块卡是不是 `gfx938`。这是第 152 讲那张“硬件 × 精度”表在代码里的样子——**精度支持是按架构代号判断的，不是按型号名字**。
