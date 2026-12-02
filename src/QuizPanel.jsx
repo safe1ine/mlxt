@@ -40,9 +40,8 @@ export default function QuizPanel({quiz,ready,render}){
     <div className="space-y-4">
       {!ready&&<p role="status" className="text-sm text-base-content/70">尚未配置 AI，暂时无法作答新题。</p>}
       {(error||warning)&&<div className="alert alert-warning" role="alert">{[error,warning].filter(Boolean).join(' ')}</div>}
-      {!q&&(busy==='generate'?<p role="status" className="flex items-center gap-2 text-sm"><span className="loading loading-dots loading-sm"/>正在准备第 {history.length+1} 题…</p>:<>
-        <button className="btn btn-primary btn-sm w-full" disabled={!ready} onClick={next}>{error?'重新出题':history.length?'继续下一题':'开始测试'}</button>
-      </>)}
+      {!q&&busy==='generate'&&<p role="status" className="flex items-center gap-2 text-sm"><span className="loading loading-dots loading-sm"/>正在准备第 {history.length+1} 题…</p>}
+      {!q&&!busy&&error&&ready&&<button className="btn btn-primary btn-sm w-full" onClick={next}>重新出题</button>}
       {q&&<form aria-label="当前作答题目" className="min-w-0 space-y-4 rounded-box border border-base-300 bg-base-100 p-3 sm:p-4" onSubmit={e=>{e.preventDefault();submit()}}>
         <div className="flex flex-wrap items-center gap-2 text-xs text-base-content/65"><span className="badge badge-primary badge-soft badge-sm">第 {history.length+1} 题</span>选择题<span className="ms-auto">正在作答</span></div>
         <div className="text-base">{render(q.prompt)}</div>

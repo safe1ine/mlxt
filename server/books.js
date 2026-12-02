@@ -4,6 +4,19 @@ import {digest} from './store.js';
 
 const safeId=/^[A-Za-z0-9_-]+$/;
 
+// 章节摘要在书架上直接展示，需去掉标题、图片和链接语法，只保留可读文本。
+function previewOf(body){
+  return body.split('\n')[0]
+    .replace(/!\[[^\]]*\]\([^)]*\)/g,'')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g,'$1')
+    .replace(/<[^>]+>/g,'')
+    .replace(/^\s*#{1,6}\s*/,'')
+    .replace(/^\s*>\s?/,'')
+    .replace(/[*`]/g,'')
+    .replace(/_([^_]+)_/g,'$1')
+    .replace(/\s+/g,' ').trim().slice(0,120);
+}
+
 function loadBook(base,books){
   const regular=p=>{
     if(!fs.lstatSync(p).isFile())throw Error('非法内容文件：'+p);
@@ -48,7 +61,7 @@ function loadBook(base,books){
     const body=lines.join('\n').trim();
     ids.add(c.id);
     chapters.set(c.id,{id:c.id,title,body,version:digest(raw)});
-    return {id:c.id,title,preview:body.split('\n')[0].slice(0,120)};
+    return {id:c.id,title,preview:previewOf(body)};
   }
 
   function groupEntry(g,depth){
@@ -78,7 +91,7 @@ function loadBook(base,books){
   }
   if(!chapters.size)throw Error('章节清单为空');
 
-  const flat=[...chapters.values()].map(({id,title,body})=>({id,title,preview:body.split('\n')[0].slice(0,120)}));
+  const flat=[...chapters.values()].map(({id,title,body})=>({id,title,preview:previewOf(body)}));
   books.set(m.id,{
     summary,
     order:Number.isFinite(m.order)?m.order:books.size,

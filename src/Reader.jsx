@@ -164,6 +164,10 @@ const qualified=!isRead&&quiz.state.streak?.length===5;
 function dismissRead(){if(marking)return;setReadIntro(false);setReadError('');if(qualified)quiz.resetStreak()}
 async function confirmRead(){if(marking)return;setMarking(true);setReadError('');try{await markRead();setReadIntro(false);notify('本章已标为已读')}catch(e){setReadError(e.message)}finally{setMarking(false)}}
 const [mobile,setMobile]=useState(()=>matchMedia('(max-width: 1023px)').matches),[sheet,setSheet]=useState(null);
+const quizVisible=tab==='quiz'&&(!mobile||sheet==='tools');
+useEffect(()=>{
+  if(quizVisible&&aiReady&&!qualified&&!readIntro&&!quiz.state.drafts.choice&&!quiz.busy&&!quiz.error)quiz.next();
+},[quizVisible,aiReady,qualified,readIntro,quiz.state.drafts.choice,quiz.busy,quiz.error,quiz.next]);
 useEffect(()=>{const mq=matchMedia('(max-width: 1023px)');const change=()=>{setMobile(mq.matches);setSheet(null)};mq.addEventListener('change',change);return()=>mq.removeEventListener('change',change)},[]);
 useEffect(()=>{const el=sheetRef.current;if(!sheet||!el)return;el.showModal();return()=>el.close()},[sheet]);
 function focusPanel(t){setTab(t);if(mobile)setSheet('tools')}
@@ -252,7 +256,7 @@ return <div>
     {readError&&<p role="alert" className="text-error">{readError}</p>}
     <div className="modal-action flex-wrap"><button disabled={marking} className="btn" onClick={dismissRead}>{qualified?'暂不标记':'取消'}</button>
       {qualified&&<button disabled={marking} className="btn btn-primary" onClick={confirmRead}>{marking?'保存中…':'标为已读'}</button>}
-      {!qualified&&<button className="btn btn-primary" disabled={marking||!aiReady} onClick={()=>{setReadIntro(false);setReadError('');focusPanel('quiz');quiz.next()}}>开始测试</button>}</div></Modal>}
+      {!qualified&&<button className="btn btn-primary" disabled={marking||!aiReady} onClick={()=>{setReadIntro(false);setReadError('');focusPanel('quiz')}}>去做题</button>}</div></Modal>}
   {confirmClear&&<Modal title="清除本章聊天记录？" close={()=>setConfirmClear(false)}>
     <p>只清除当前账号在此浏览器中与《{ch.title}》有关的对话，无法恢复。其他章节和笔记不受影响。</p>
     <div className="modal-action"><button className="btn" onClick={()=>setConfirmClear(false)}>取消</button>
