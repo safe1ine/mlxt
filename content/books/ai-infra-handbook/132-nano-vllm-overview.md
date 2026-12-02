@@ -606,7 +606,7 @@ class BlockManager:
 
    每个物理块一个 `Block` 对象：块号、引用计数、哈希、以及它装的 token。miniinfer 用几个并列的数组（`ref`、`hash_of`）存同样的信息。
 
-   多存一份 `token_ids` 是为了防哈希碰撞，见第 4 步。
+   多存一份 `token_ids` 是为了防哈希碰撞，见第 5 步。
 
 2. **空闲队列、已用集合、哈希表**（第 28–33 行）
 
