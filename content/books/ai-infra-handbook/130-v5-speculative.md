@@ -17,7 +17,7 @@
 思路是：很多生成任务会大段地重复已有的内容。改写代码时，大部分代码原样抄过来；总结文档时，会引用原文的短语；多轮对话里，会重复上一轮提过的名字。所以，看看当前序列结尾的几个 token，**在前面出现过没有**；出现过，就把那次出现之后紧跟着的几个 token 当作草稿。
 
 ```text
-已有的 token： … for i, v in enumerate(values):  …  total += v  …  for i, v in
+已有的 token： … for i, v in enumerate(values):  …  total += v  …  for i, v
 结尾 3 个：                                                       [for, i, v]
 前面出现过，后面跟着：                     [in, enumerate, (, values]          ← 草稿（k = 4）
 ```
@@ -117,7 +117,7 @@ def verify(draft, pred):
             # decode 的请求：在已有 token 里找草稿，接在最后一个 token 后面一起送进去
             draft = propose(seq.tokens, self.num_draft) if len(new) == 1 and self.num_draft else []
             room = seq.max_new_tokens - seq.num_generated - 1
-            draft = draft[:max(room, 0)]                 # 草稿不能超过剩下还能生成的数量
+            draft = draft[:max(room, 0)]                 # 草稿数最多是还能生成的数量减 1：本次还要由模型出一个
             new = new + draft
             a = len(tokens)
             segs.append((a, a + len(new), seq.cache))
@@ -149,7 +149,7 @@ def verify(draft, pred):
 
 1. **给 decode 的请求起草**（第 41–46 行）
 
-   只有 decode 的请求（这一步只送 1 个 token）才起草；prefill 的请求照常。草稿不能超过这个请求还能生成的数量，否则会多生成。
+   只有 decode 的请求（这一步只送 1 个 token）才起草；prefill 的请求照常。草稿的数量不能超过这个请求还能生成的数量减 1：这一步至少还要由模型自己出一个 token，否则会多生成。
 
 2. **要哪些位置的打分**（第 47–51 行）
 
@@ -165,7 +165,7 @@ def verify(draft, pred):
 
 5. **回滚：只推进到被接受的位置**（第 63 行）
 
-   这一步写进缓存的有：最后一个真实 token 和全部草稿。真正有效的是最后一个真实 token 和被接受的草稿，所以 `num_computed` = 原来的 token 数 + 被接受的草稿数 = `len(tokens) + len(accepted) − 1`。
+   这一步写进缓存的有：最后一个真实 token 和全部草稿。真正有效的是最后一个真实 token 和被接受的草稿，所以 `num_computed` = 这一步之前的 token 数（含最后一个真实 token）+ 被接受的草稿数 = `len(seq.tokens) + len(accepted) − 1`。
 
    被拒绝的草稿位置不用清理：下一步会从 `num_computed` 开始写，覆盖掉它们。前缀缓存的登记也只看 `num_computed` 以内的块，不会把错的内容登记进去。
 

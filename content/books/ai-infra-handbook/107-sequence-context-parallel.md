@@ -14,7 +14,7 @@
 
 2022 年 Megatron 的**序列并行**（sequence parallelism，SP）把这部分沿序列切开：每张卡只对 1/t 的 token 做 RMSNorm 和残差。进入注意力或 FFN 之前，用 **All-Gather** 把完整的序列拼回来；算完之后，原本的 All-Reduce 换成 **Reduce-Scatter**，求和的同时就按序列切开。
 
-第 100 讲说过，All-Reduce = Reduce-Scatter + All-Gather，所以通信总量**一点没变**，只是拆成两半放在了不同的位置，而这部分激活的显存降到了 1/t。这几乎是免费的优化，训练里和张量并行一起默认开启。
+第 100 讲说过，All-Reduce = Reduce-Scatter + All-Gather，所以通信总量**一点没变**，只是拆成两半放在了不同的位置，而这部分激活的显存降到了 1/t。这几乎是免费的优化，训练里通常和张量并行一起开启。
 
 ## 上下文并行：一条序列分给几张卡
 
@@ -34,9 +34,9 @@
 
 ## 因果掩码带来的不均衡
 
-加上因果掩码（第 27 讲）以后出现了一个问题：每个 token 只看它前面的 token。如果按顺序切，卡 0 拿最前面的 8 个 token，它们前面几乎没有别的 token，大部分块都被掩码挡掉了，计算量很少；卡 3 拿最后 8 个 token，要看前面所有的 token，计算量最大。代码数出来的各卡计算量是 **36、100、164、228**，最忙的卡是最闲的六倍多。所有卡都要等最慢的那张，效率很低。
+加上因果掩码（第 27 讲）以后出现了一个问题：每个 token 只看它自己和前面的 token。如果按顺序切，卡 0 拿最前面的 8 个 token，它们前面几乎没有别的 token，大部分块都被掩码挡掉了，计算量很少；卡 3 拿最后 8 个 token，要看自己和前面所有的 token，计算量最大。代码数出来的各卡计算量是 **36、100、164、228**，最忙的卡是最闲的六倍多。所有卡都要等最慢的那张，效率很低。
 
-解决办法是**之字形切分**（zigzag）：把序列切成 2P 段，卡 i 拿第 i 段和倒数第 i 段。每张卡都分到一段靠前的（活少）和一段靠后的（活多），忙闲搭配。代码里，之字形切分后各卡的计算量都是 **132**，完全均衡，结果也不变。
+解决办法是**之字形切分**（zigzag）：把序列切成 2P 段，卡 i 拿第 i 段和倒数第 i + 1 段。每张卡都分到一段靠前的（活少）和一段靠后的（活多），忙闲搭配。代码里，之字形切分后各卡的计算量都是 **132**，完全均衡，结果也不变。
 
 下面的演示画出了 4 张卡在 4 步中各自算哪一块。行是查询，列是键，颜色表示归哪张卡，深色是这一步正在算的块。
 
@@ -93,7 +93,7 @@ def ring_attn(causal, chunks):
 
 contig = np.split(np.arange(n), P)                                     # 按顺序切：卡 0 拿最前面的 8 个 token
 half = np.split(np.arange(n), 2 * P)
-zigzag = [np.concatenate([half[i], half[2 * P - 1 - i]]) for i in range(P)]   # 之字形：卡 i 拿第 i 段和倒数第 i 段
+zigzag = [np.concatenate([half[i], half[2 * P - 1 - i]]) for i in range(P)]   # 之字形：卡 i 拿第 i 段和倒数第 i + 1 段
 o, _ = ring_attn(False, contig); print("Ring Attention（不带掩码）= 完整注意力：", np.allclose(o, full_attn(False)))
 o, w1 = ring_attn(True, contig); print("Ring Attention（因果掩码）= 完整注意力：", np.allclose(o, full_attn(True)), "；按顺序切，各卡的计算量：", w1)
 o, w2 = ring_attn(True, zigzag); print("之字形切分，结果一样：", np.allclose(o, full_attn(True)), "；各卡的计算量：", w2)

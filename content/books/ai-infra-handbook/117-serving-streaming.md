@@ -12,7 +12,7 @@
 
 ## 从引擎进程到线上 API：多出来的那一跳
 
-在第 81 讲里，我们看过请求在推理引擎内部经过的 10 个阶段：分词、调度、KV 分配、前向、采样、反分词。在生产环境里，用户不会直接连上 GPU 进程，前面通常还隔着两层：
+在第 81 讲里，我们跟着一个请求走过推理引擎内部的九个模块：套模板与分词、调度与 KV 块分配、输入准备、前向、采样、反分词、流式返回。在生产环境里，用户不会直接连上 GPU 进程，前面通常还隔着两层：
 
 1. **反向代理 / API 网关**（如 Envoy、Nginx 或自研网关）：负责 TLS 加密终止、鉴权（API Key 校验）、限流（Rate Limiting）和把请求路由到健康的推理副本。
 2. **异步 HTTP 服务层**（如 vLLM 里跑在 `uvicorn` + `FastAPI` 上的 `OpenAIServingChat`）：负责把 JSON 请求解析成内部数据结构，调用分词器，把请求塞进引擎的异步队列，再把引擎吐出来的 token 打包成 SSE 帧写回 socket。
@@ -27,7 +27,7 @@
 
 1. **普通一次性 HTTP**：等整段生成完再返回。首字等待时间（TTFT）直接退化成“prefill + 全部 decode”，完全不可用。
 2. **WebSocket**：全双工长连接，客户端和服务端都能随时发消息。但它需要专门的握手升级、心跳保活，很多七层负载均衡器和企业防火墙对长时 WebSocket 的支持不如标准 HTTP 稳定；而且在“一问一答”的对话接口里，客户端发完 prompt 后根本不需要再往同一个连接里写数据。
-3. **SSE（Server-Sent Events）**：本质上就是一个普通的 HTTP/1.1 或 HTTP/2 POST 响应，只是响应头里加上 `Content-Type: text/event-stream` 和 `Transfer-Encoding: chunked`，服务端每生成一点内容就往 TCP 连接里 `flush` 一段以 `data: ` 开头、`\n\n` 结尾的文本，最后发一行 `data: [DONE]\n\n` 结束。
+3. **SSE（Server-Sent Events）**：本质上就是一个普通的 HTTP POST 响应（HTTP/1.1 或 HTTP/2 都可以），只是响应头里加上 `Content-Type: text/event-stream`：HTTP/1.1 下配合 `Transfer-Encoding: chunked` 分块传输，HTTP/2 下则由 DATA 帧分帧（HTTP/2 本身不允许 `Transfer-Encoding`）；服务端每生成一点内容就往连接里 `flush` 一段以 `data: ` 开头、`\n\n` 结尾的文本，最后发一行 `data: [DONE]\n\n` 结束。
 
 SSE 既能穿过所有标准 HTTP 基础设施，又让首字可见时间从 12.2 秒降回 **230 ms**（200 ms prefill + 30 ms 首步 decode）。
 
@@ -42,7 +42,7 @@ data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1700000000,"
 
 数一下字符数：这一整行加上末尾两个换行符，大约 **180 字节**；而里面真正承载信息的 `"你"`（或英文一个单词片段），平均只有约 **4 字节**（UTF-8 中文 3 字节，英文词片段 4–5 字节）。也就是说，**逐 token 发送时，98% 的网络流量和 JSON 序列化 CPU 时间都花在了协议壳子上**，真正有用的文本只占 2%。
 
-如果在吞吐很高、或者客户端网络较慢的场景下，把每 **4 个或 8 个 token 合并成一帧 SSE** 发送，会发生什么？帧数和 JSON 序列化次数直接降为 **1/4 或 1/8**，协议开销从 72 KB 降到 18 KB 或 9 KB；代价仅仅是首字以及相邻两帧的间隔从 30 ms 变成 120 ms（每秒 8 帧，仍然接近人眼平滑滚动的节奏）。当然，如果业务强要求“第一个 token 一出来就立刻推给用户”，引擎可以把**第一帧设为 1 个 token，后续帧按 2–4 个 token 或每 50 ms 合包一次**，兼顾 TTFT 和网关 CPU。
+如果在吞吐很高、或者客户端网络较慢的场景下，把每 **4 个或 8 个 token 合并成一帧 SSE** 发送，会发生什么？帧数和 JSON 序列化次数直接降为 **1/4 或 1/8**，协议开销从 72 KB 降到 18 KB 或 9 KB；代价只是相邻两帧的间隔从 30 ms 变成 120 ms 或 240 ms（每秒 8 帧或 4 帧，仍然接近人眼平滑滚动的节奏），首字时间也从 230 ms 推迟到 320 ms 或 440 ms。当然，如果业务强要求“第一个 token 一出来就立刻推给用户”，引擎可以把**第一帧设为 1 个 token，后续帧按 2–4 个 token 或每 50 ms 合包一次**，兼顾 TTFT 和网关 CPU。
 
 下面的模拟器可以直观调节 TPOT、输出长度、SSE 合包数和断连取消策略，看到首字时间、协议开销和空跑浪费的变化。
 
@@ -71,7 +71,7 @@ data: {"id":"chatcmpl-1","object":"chat.completion.chunk","created":1700000000,"
 
 ## 真实系统怎么做
 
-在 **vLLM** 的 OpenAI 兼容服务器（`vllm/entrypoints/openai/api_server.py` 与 `serving_chat.py`）中，HTTP 服务运行在独立进程，通过 `AsyncLLM` 客户端经由 ZeroMQ 与后端 `EngineCore` 进程通信。客户端断开连接时，Starlette/FastAPI 的 `Response` 流生成器退出并触发 `finally` 清理，向 `EngineCore` 发送 `ABORT` 控制帧，引擎在下一轮 `schedule()` 之前把该请求从 `running` 或 `waiting` 队列中移除并归还物理 KV 块。同时，vLLM 提供了 `--stream-interval` 参数（默认每步 1 个 token，可调大为每 N 步推一帧）来控制 SSE 合包频率，在高吞吐场景下大幅降低 Python 序列化和网络中断的 CPU 开销。
+在 **vLLM** 的 OpenAI 兼容服务器（`vllm/entrypoints/openai/api_server.py`，聊天接口由 `OpenAIServingChat` 实现）中，HTTP 服务运行在独立进程，通过 `AsyncLLM` 客户端经由 ZeroMQ 与后端 `EngineCore` 进程通信。客户端断开连接时，Starlette/FastAPI 的 `Response` 流生成器退出并触发 `finally` 清理，向 `EngineCore` 发送 `ABORT` 控制帧，引擎在下一轮 `schedule()` 之前把该请求从 `running` 或 `waiting` 队列中移除并归还物理 KV 块。同时，vLLM 提供了 `--stream-interval` 参数（按 token 数计，默认 1，即每生成 1 个 token 推一帧；调大后每 N 个 token 才合包推一帧）来控制 SSE 合包频率，在高吞吐场景下大幅降低 Python 序列化和网络封包的 CPU 开销。
 
 ## 用代码复现
 

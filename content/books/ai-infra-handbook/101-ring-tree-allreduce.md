@@ -91,7 +91,7 @@ print(f"每张卡一共发了 {sent[0]} 块 = 2(p−1)/p · n = {2 * (p - 1) / p
 alpha, beta = 5e-6, 50e9                                 # 示意：α = 5 μs，β = 50 GB/s（一张卡的跨机网卡）
 def naive(n, p): return 2 * (p - 1) * (alpha + n / beta)                 # 卡 0 依次收、依次发
 def ring(n, p):  return 2 * (p - 1) * (alpha + n / p / beta)
-def tree(n, p):  return 2 * math.ceil(math.log2(p)) * alpha + 2 * n / beta   # 流水化的树：延迟项 log p，带宽项约 2n
+def tree(n, p):  return 2 * math.ceil(math.log2(p)) * alpha + 2 * n / beta   # 流水化的树：延迟项 2·log₂p，带宽项约 2n
 print("数据量 | 卡数 | 朴素 | Ring | Tree")
 for n in [64e3, 1e9]:
     for pp in [8, 64, 512]:
