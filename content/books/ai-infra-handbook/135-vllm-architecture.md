@@ -350,7 +350,7 @@ nano-vllm 只有一个主进程（张量并行时再加几个 worker），调度
 
 3. **量显存**（第 336–339 行）
 
-   `determine_available_memory`（`v1/worker/gpu_worker.py` 第 675 行）让每个 worker 用最坏情况的输入跑一次前向，量出激活的峰值，算出在 `gpu_memory_utilization`（默认 0.92）之内还能留给 KV 的字节数。和 nano-vllm 的 `allocate_kv_cache` 是一回事，只是每张卡各量各的。
+   `determine_available_memory`（`v1/worker/gpu_worker.py` 第 675 行）让每个 worker 用最坏情况的输入跑一次前向，量出激活的峰值，算出在 `gpu_memory_utilization`（默认 0.9）之内还能留给 KV 的字节数。和 nano-vllm 的 `allocate_kv_cache` 是一回事，只是每张卡各量各的。
 
 4. **统一决定块数**（第 349–363 行）
 
@@ -406,7 +406,9 @@ nano-vllm 只有一个主进程（张量并行时再加几个 worker），调度
 
 2. **这一步的账本**（第 729–742 行）
 
-   `num_scheduled_tokens`：每个请求这一步分到几个 token。`token_budget`：这一步总共能算多少个 token（`max_num_batched_tokens`）。还有新分配的块、草稿、被抢占的请求。最后这些打包成 SchedulerOutput。
+   `num_scheduled_tokens`：每个请求这一步分到几个 token。`token_budget`：这一步还能调度多少 token（初值 `max_num_scheduled_tokens`）；`input_budget`：模型一步的输入总预算（`max_num_batched_tokens`）；`draft_slots`：为投机草稿预留的槽位；`num_sampled_tokens_per_step`：每步为采样 token 预留的位置。还有新分配的块、被抢占的请求。最后这些打包成 SchedulerOutput。
+
+> 摘录省略了 encoder 输入成功调度后的几行：把 `encoder_inputs_to_schedule` 写入 `scheduled_encoder_inputs`、分配 encoder cache，并用 `new_encoder_compute_budget` 更新 `encoder_compute_budget`。没有这几行，`encoder_inputs_to_schedule` 等变量看起来只算不用；后面的预算恢复依赖它们。
 
 ![一步的 token 预算怎么分](assets/figures/135-1.png)
 
@@ -726,7 +728,7 @@ def hash_block_tokens(
 
 1. **块哈希：父块哈希 + 本块 token + 额外的键**（第 703–733 行）
 
-   和第 128 讲、nano-vllm 一样是链式哈希。多了一个 `extra_keys`：LoRA 适配器的编号、多模态输入（图片）的哈希、缓存的“盐”。两个请求的 token 一样，但用了不同的 LoRA，或者同一位置是不同的图片，KV 就不同，不能共用。
+   和第 128 讲、nano-vllm 一样是链式哈希。多了一个 `extra_keys`：LoRA 适配器的名字（较新版本还包含适配器路径）、多模态输入（图片）的哈希、缓存的“盐”。两个请求的 token 一样，但用了不同的 LoRA，或者同一位置是不同的图片，KV 就不同，不能共用。
 
    默认的哈希函数是 SHA-256（`vllm/config/cache.py` 的 `prefix_caching_hash_algo`）：慢一点，但碰撞的概率可以忽略，而且结果跨进程、跨机器稳定，KV 可以在多台机器之间共享（第 113 讲）。nano-vllm 用 xxhash 再比一遍 token，是另一种取舍。
 
@@ -1023,7 +1025,7 @@ class AsyncScheduler(Scheduler):
 
 1. **先记下“会多出几个 token”**（第 18–41 行）
 
-   调度完一步，每个 decode 的请求将会多出 1 个采样的 token，再加上这一步的草稿数。调度器不知道它们是什么，先给 `num_output_placeholders` 加上这个数，下一步就把它们当作“已有的 token”去调度。真正的 token 由 worker 自己保存，下一步直接从 GPU 上取，不经过调度器。草稿同理，用 −1 占位，worker 里再填上真实的。
+   调度完一步，每个 decode 的请求将会多出 `num_sampled_tokens_per_step` 个采样 token（普通自回归模型为 1，diffusion 的 canvas 模式为 0），再加上这一步的草稿数。调度器不知道它们是什么，先给 `num_output_placeholders` 加上这个数，下一步就把它们当作“已有的 token”去调度。真正的 token 由 worker 自己保存，下一步直接从 GPU 上取，不经过调度器。草稿同理，用 −1 占位，worker 里再填上真实的。
 
    代价在调度器的其他地方：比如请求已经到了长度上限，调度器要晚一步才知道（第 816–830 行专门处理这种情况，避免多跑一步）。
 

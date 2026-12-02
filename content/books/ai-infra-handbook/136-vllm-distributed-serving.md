@@ -346,7 +346,7 @@ class DPCoordinator:
 
 2. **逐个副本打分**（第 1829–1843 行）
 
-   `current_counts` 是协调器最近一次发来的快照：每个副本的 [等待数, 运行数, KV 占用率]。从一个轮转的起点开始，逐个打分。
+   `current_counts` 是协调器最近一次发来的快照：每个副本的 [等待数, 运行数, KV 占用率]。从一个轮转的起点开始，逐个打分。注意 `DPCoordinator` 的 docstring 还写着“目前只收集等待/运行队列长度”，这是文档滞后；实际发布的快照已带 KV 占用率。
 
 3. **基础分：快照和在途数取大**（第 1844–1853 行）
 
@@ -539,7 +539,7 @@ class DPCoordinator:
 
    这个 All-Reduce 走 CPU 的通信组（`cpu_all_reduce_`），不占 GPU 的通信资源。
 
-调用它的 `_has_global_unfinished_reqs`（`core.py` 第 2834 行起）只在一个波次的第 1 步和之后每 `dp_sync_interval` 步（默认 16）真正同步一次，其余步直接当作“还有人在忙”。代价是：所有副本都空闲后，最多还要多陪跑十几个空批次才停下来；换来的是正常运行时每 16 步才同步一次，而不是每一步都多一次跨机器的通信。
+调用它的 `_has_global_unfinished_reqs`（`core.py` 第 2834 行起）只在每个波次内每 `dp_sync_interval` 步（默认 16，即第 16、32…步）真正同步一次，其余步直接当作“还有人在忙”。代价是：所有副本都空闲后，最多还要多陪跑十几个空批次才停下来；换来的是正常运行时每 16 步才同步一次，而不是每一步都多一次跨机器的通信。
 
 ## 第五层：PD 分离时，KV 从哪里来
 
@@ -648,7 +648,7 @@ The class provides the following primitives:
 
    connector 一时给不出答案（比如远端还没回复），这个请求这一步先不调度，留在队列里。
 
-接下来，`allocate_slots` 的 `num_external_computed_tokens` 参数（第 135 讲那张块布局图里的 `ext_comp` 段）为这些外部 token 分好块，`connector.update_state_after_alloc`（第 1544 行）记下要写进哪些块；异步加载的请求进入“等远端 KV”的状态，加载完成后才进入运行队列。worker 一侧，在 GPU worker 里由一个小类包着：
+接下来，`allocate_slots` 的 `num_external_computed_tokens` 参数（第 135 讲提到的 `KVCacheManager.allocate_slots` 源码注释里的“外部已算”段，代码中简称 `ext_comp`）为这些外部 token 分好块，`connector.update_state_after_alloc`（第 1544 行）记下要写进哪些块；异步加载的请求进入“等远端 KV”的状态，加载完成后才进入运行队列。worker 一侧，在 GPU worker 里由一个小类包着：
 
 **代码走读：`third_party/vllm/vllm/v1/worker/gpu/kv_connector.py`**
 
