@@ -1,0 +1,313 @@
+{
+  "id": "google-design-ux",
+  "title": "Google Design：UX 设计文集",
+  "desc": "Google Design 官方 UX 栏目 70 篇文章的中文精读版，按焦点报道、观点、指南、对谈四组编排，涵盖 Material Design、设计研究、无障碍、AI 界面与设计职业。全文中文翻译，图片与视频画面均已本地化。",
+  "order": 8,
+  "cover": "cover.webp",
+  "groups": [
+    {
+      "id": "spotlight",
+      "title": "焦点报道",
+      "chapters": [
+        {
+          "id": "01",
+          "file": "01-google-ai-era-visual-identity.md"
+        },
+        {
+          "id": "02",
+          "file": "02-the-next-interface-gemini.md"
+        },
+        {
+          "id": "03",
+          "file": "03-noto-3d-emoji-design.md"
+        },
+        {
+          "id": "04",
+          "file": "04-design-company-of-year-2026.md"
+        },
+        {
+          "id": "05",
+          "file": "05-transparent-screens.md"
+        },
+        {
+          "id": "06",
+          "file": "06-gemini-ai-visual-design.md"
+        },
+        {
+          "id": "07",
+          "file": "07-ux-sound-haptic-material-design.md"
+        },
+        {
+          "id": "08",
+          "file": "08-device-specific-privacy.md"
+        },
+        {
+          "id": "09",
+          "file": "09-io-2021-our-definitive-guide-design.md"
+        },
+        {
+          "id": "10",
+          "file": "10-design-sprints.md"
+        },
+        {
+          "id": "11",
+          "file": "11-google-design-2020.md"
+        },
+        {
+          "id": "12",
+          "file": "12-material-design-awards-2020.md"
+        },
+        {
+          "id": "13",
+          "file": "13-a-new-interaction-design-paradigm.md"
+        },
+        {
+          "id": "14",
+          "file": "14-material-design-dark-theme.md"
+        },
+        {
+          "id": "15",
+          "file": "15-material-design-awards-2018.md"
+        },
+        {
+          "id": "16",
+          "file": "16-ux-ai.md"
+        },
+        {
+          "id": "17",
+          "file": "17-new-industrialists.md"
+        },
+        {
+          "id": "18",
+          "file": "18-material-design-awards-2017.md"
+        },
+        {
+          "id": "19",
+          "file": "19-engagement-is-fabulous-health-app.md"
+        },
+        {
+          "id": "20",
+          "file": "20-namaste-deadlines-asana-productivity.md"
+        }
+      ]
+    },
+    {
+      "id": "perspectives",
+      "title": "观点",
+      "chapters": [
+        {
+          "id": "21",
+          "file": "21-code-is-a-design-material.md"
+        },
+        {
+          "id": "22",
+          "file": "22-ux-design-system-dance.md"
+        },
+        {
+          "id": "23",
+          "file": "23-open-source-custom-fonts-google.md"
+        },
+        {
+          "id": "24",
+          "file": "24-expressive-material-design-google-research.md"
+        },
+        {
+          "id": "25",
+          "file": "25-color-theory-ruxandra-duru.md"
+        },
+        {
+          "id": "26",
+          "file": "26-figma-comments-material-ux-euphrates-dahout.md"
+        },
+        {
+          "id": "27",
+          "file": "27-google-lookout-design-accessibility.md"
+        },
+        {
+          "id": "28",
+          "file": "28-ai-sparkle-icon-research-pozos-schmidt.md"
+        },
+        {
+          "id": "29",
+          "file": "29-euphrates-dahout-material-design-figma.md"
+        },
+        {
+          "id": "30",
+          "file": "30-material-design-color-ayan-daniels.md"
+        },
+        {
+          "id": "31",
+          "file": "31-material-design-motion-sharon-harris.md"
+        },
+        {
+          "id": "32",
+          "file": "32-google-home-ux-miche-alvarez.md"
+        },
+        {
+          "id": "33",
+          "file": "33-material-design-ux-phil-cao.md"
+        },
+        {
+          "id": "34",
+          "file": "34-material-design-eras.md"
+        },
+        {
+          "id": "35",
+          "file": "35-material-design-launch-2014.md"
+        },
+        {
+          "id": "36",
+          "file": "36-meant-to-be-a-ux-researcher.md"
+        },
+        {
+          "id": "37",
+          "file": "37-why-google-needs-ux-engineers.md"
+        },
+        {
+          "id": "38",
+          "file": "38-designing-for-digital-wellbeing.md"
+        },
+        {
+          "id": "39",
+          "file": "39-what-the-fog.md"
+        },
+        {
+          "id": "40",
+          "file": "40-racial-equity-everyday-products.md"
+        },
+        {
+          "id": "41",
+          "file": "41-insights-from-a-reluctant-leader.md"
+        },
+        {
+          "id": "42",
+          "file": "42-user-friendly.md"
+        },
+        {
+          "id": "43",
+          "file": "43-is-it-good-design.md"
+        },
+        {
+          "id": "44",
+          "file": "44-conversation-design-intro.md"
+        },
+        {
+          "id": "45",
+          "file": "45-you-can-say-again-role-repetition-conversation-design.md"
+        },
+        {
+          "id": "46",
+          "file": "46-designing-global-accessibility-part-iii.md"
+        },
+        {
+          "id": "47",
+          "file": "47-designing-global-accessibility-part-2.md"
+        },
+        {
+          "id": "48",
+          "file": "48-first-raters.md"
+        },
+        {
+          "id": "49",
+          "file": "49-early-challenges-in-ar-ux.md"
+        },
+        {
+          "id": "50",
+          "file": "50-fair-not-default.md"
+        },
+        {
+          "id": "51",
+          "file": "51-no-such-thing-offline.md"
+        },
+        {
+          "id": "52",
+          "file": "52-making-motion-meaningful.md"
+        }
+      ]
+    },
+    {
+      "id": "guides",
+      "title": "指南",
+      "chapters": [
+        {
+          "id": "53",
+          "file": "53-six-ways-to-develop-your-ux-design-career.md"
+        },
+        {
+          "id": "54",
+          "file": "54-youtube-visioning.md"
+        },
+        {
+          "id": "55",
+          "file": "55-six-ai-terms.md"
+        },
+        {
+          "id": "56",
+          "file": "56-designing-google-maps-motorbikes.md"
+        },
+        {
+          "id": "57",
+          "file": "57-offline-design.md"
+        },
+        {
+          "id": "58",
+          "file": "58-connecting-with-a-global-audience-survey-methods.md"
+        },
+        {
+          "id": "59",
+          "file": "59-beyond-the-desktop-field-research.md"
+        },
+        {
+          "id": "60",
+          "file": "60-speaking-the-same-language-vui.md"
+        },
+        {
+          "id": "61",
+          "file": "61-reviewing-the-design-review.md"
+        },
+        {
+          "id": "62",
+          "file": "62-reimagining-google-fonts.md"
+        },
+        {
+          "id": "63",
+          "file": "63-design-ios-android-and-back-again.md"
+        }
+      ]
+    },
+    {
+      "id": "conversations",
+      "title": "对谈",
+      "chapters": [
+        {
+          "id": "64",
+          "file": "64-the-goal-behind-the-goal.md"
+        },
+        {
+          "id": "65",
+          "file": "65-people-products-epiphanies.md"
+        },
+        {
+          "id": "66",
+          "file": "66-digital-backpack-001.md"
+        },
+        {
+          "id": "67",
+          "file": "67-here-there-everywhere.md"
+        },
+        {
+          "id": "68",
+          "file": "68-ai-designs-latest-material.md"
+        },
+        {
+          "id": "69",
+          "file": "69-california-designing-freedom.md"
+        },
+        {
+          "id": "70",
+          "file": "70-building-better-design-culture.md"
+        }
+      ]
+    }
+  ]
+}
