@@ -89,7 +89,18 @@ function OtherReaders({names}) {
 }
 function ChapterRow({b,item}) {
   return <li className="list-row relative items-center hover:bg-base-200">
-    <span className="text-2xl font-light opacity-50">{item.id}</span><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h3 className="me-auto font-semibold"><a className="after:absolute after:inset-0" href={href(b,item)}>{item.title}</a></h3><div className="ms-auto flex flex-col items-end gap-1 empty:hidden">{b.readIds?.includes(item.id)&&<span className="badge badge-soft badge-success badge-xs">已读</span>}<OtherReaders names={b.otherReaders?.[item.id]}/></div></div><p className="mt-1 line-clamp-2 text-base-content/70">{item.preview}</p></div><ChevronRight size={16}/>
+    <span className="text-2xl font-light opacity-50">{item.id}</span>
+    <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+      <div className="min-w-0 flex-1">
+        <h3 className="break-words font-semibold"><a className="after:absolute after:inset-0" href={href(b,item)}>{item.title}</a></h3>
+        <p className="mt-1 line-clamp-2 text-base-content/70">{item.preview}</p>
+      </div>
+      <div className="flex shrink-0 flex-col items-end gap-1 empty:hidden">
+        {b.readIds?.includes(item.id)&&<span className="badge badge-soft badge-success badge-xs">已读</span>}
+        <OtherReaders names={b.otherReaders?.[item.id]}/>
+      </div>
+    </div>
+    <ChevronRight size={16}/>
   </li>;
 }
 function CatalogGroup({b,group,depth=0}) {
