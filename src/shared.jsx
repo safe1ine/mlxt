@@ -12,11 +12,11 @@ export function Brand() {
     <strong className="text-lg">茉莉学堂</strong>
   </div>;
 }
-export function Modal({title, close, children}) {
+export function Modal({title, close, children, wide=false}) {
   const ref = useRef(null);
   useEffect(() => { const el = ref.current; el.showModal(); return () => el.close(); }, []);
   return <dialog className="modal" ref={ref} aria-label={title} onCancel={close}>
-    <div className="modal-box space-y-4">
+    <div className={'modal-box space-y-4'+(wide?' w-[calc(100%-2rem)] max-w-3xl':'')}>
       <header className="flex items-center justify-between gap-2"><h2 className="text-lg font-bold">{title}</h2>
         <button className="btn btn-sm btn-circle btn-ghost" aria-label="关闭" onClick={close}><X size={16}/></button></header>
       {children}

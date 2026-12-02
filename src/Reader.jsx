@@ -75,7 +75,7 @@ function numberCodeLines(){
     ]);
   };
 }
-function Render({text,book,lineNumbers=false}) {
+export function Render({text,book,lineNumbers=false}) {
   return <div className="min-w-0 space-y-4 leading-relaxed break-words [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_blockquote]:rounded-r [&_blockquote]:bg-base-content/[0.05] [&_blockquote]:py-2 [&_blockquote]:pe-3">
     <Markdown remarkPlugins={[remarkMath,remarkGfm]} rehypePlugins={lineNumbers?[rehypeKatex,rehypeHighlight,numberCodeLines]:[rehypeKatex,rehypeHighlight]} components={{
       h2:({children})=><h2 className="mt-6 text-xl font-bold">{children}</h2>,

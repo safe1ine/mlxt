@@ -4,7 +4,7 @@ import {promptOf} from './quizState.js';
 
 const letter=i=>String.fromCharCode(65+i);
 
-function ChoiceOptions({question,selected,onSelect,busy=false,render}){
+export function ChoiceOptions({question,selected,onSelect,busy=false,render}){
   const name=useId(),review=!onSelect;
   return <fieldset className="grid min-w-0 gap-2" disabled={review||busy}><legend className="sr-only">{review?'正确选项已选中，仅供回看':'请选择一个答案'}</legend>
     {question.options.map((option,i)=><label key={i} className={'flex items-center gap-2 rounded-box border p-3 text-sm '+(review?'':'cursor-pointer ')+(selected===String(i)?'border-primary bg-primary/5':'border-base-300'+(review?'':' hover:bg-base-200'))}>
@@ -14,7 +14,7 @@ function ChoiceOptions({question,selected,onSelect,busy=false,render}){
   </fieldset>;
 }
 
-function HistoryRow({entry,number,render}){
+export function HistoryRow({entry,number,render,source}){
   const [open,setOpen]=useState(false),q=entry.question;
   return <details className="group min-w-0 rounded-box border border-base-300" onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary className="flex min-w-0 cursor-pointer items-center gap-2 rounded-box px-3 py-2 text-sm hover:bg-base-200 focus-visible:outline-primary">
@@ -22,6 +22,7 @@ function HistoryRow({entry,number,render}){
       <span className="shrink-0 tabular-nums">第 {number} 题</span><span className="min-w-0 flex-1 truncate" title={promptOf(entry)}>{promptOf(entry)}</span>
     </summary>
     {open&&<div className="space-y-3 border-t border-base-300 px-3 py-3 text-sm">
+      {source&&<p className="text-xs text-base-content/65">来源：{source}</p>}
       {render(promptOf(entry))}
       {entry.legacy?<p className="text-xs text-base-content/65">旧版仅保存了题干，没有作答详情。</p>:<>
         {q.type==='choice'&&<ChoiceOptions question={q} selected={String(q.correct)} render={render}/>}

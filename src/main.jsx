@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BookOpen, ChevronDown, ChevronRight, Check } from 'lucide-react';
+import { BookOpen, ClipboardList, ChevronDown, ChevronRight, Check } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { UserCircleIcon, Logout01Icon } from '@hugeicons/core-free-icons';
 import {api,useResource} from './api';
 import { go, Brand, Modal, Login } from './shared';
 import Reader from './Reader';
+import BookQuiz from './BookQuiz';
 import './style.css';
 
 const href = (b,ch) => '#/book/'+b.id+(ch?'/'+ch.id:'');
@@ -119,12 +120,15 @@ function Catalog({b}) {
   if(!b.groups?.length) return <ul className="list rounded-box bg-base-100 shadow-sm">{b.chapters.map(c=><ChapterRow key={c.id} b={b} item={c}/>)}</ul>;
   return <div className="space-y-5">{b.groups.map(g=><CatalogGroup key={g.id} b={b} group={g}/>)}</div>;
 }
-function Series({b}) { return <div className="space-y-5">
+function Series({b,aiReady,userId}) {
+  const [testing,setTesting]=useState(false);
+  return <div className="space-y-5">
   <section className="card bg-base-100 shadow-sm md:card-side"><figure className="md:w-2/5"><img className="h-44 w-full object-cover md:h-full" src={b.cover} alt={b.title+'图版'}/></figure>
     <div className="card-body"><div className="flex items-start justify-between gap-2"><h1 className="card-title min-w-0 break-words text-3xl">{b.title}</h1><Progress b={b}/></div><p>{b.desc}</p>
-      <div className="card-actions mt-2"><a className="btn btn-primary" href={href(b,b.chapters[0])}><BookOpen size={16}/>开始阅读</a></div>
+      <div className="card-actions mt-2"><a className="btn btn-primary" href={href(b,b.chapters[0])}><BookOpen size={16}/>开始阅读</a><button type="button" className="btn btn-outline" disabled={!b.chapters.length} onClick={()=>setTesting(true)}><ClipboardList size={16} aria-hidden="true"/>参加测试</button></div>
     </div></section>
     <Catalog b={b}/>
+    {testing&&<BookQuiz key={userId} userId={userId} book={b} ready={aiReady} close={()=>setTesting(false)}/>}
   </div>; }
 function App() {
   const [user,setUser]=useState(undefined),[startup,setStartup]=useState('');
@@ -167,7 +171,7 @@ function Workspace({user,logout}){
         </ul>
       </div>
     </div></header>
-    <main className={'mx-auto w-full max-w-[1440px] px-4 sm:px-6 xl:px-8 '+(ch?'py-4':'py-4 sm:py-6 xl:py-8')}>{loadError?<div role="alert" className="alert">{loadError}<button className="btn" onClick={()=>location.reload()}>重试</button></div>:!progress.data||!shelf.data||(path&&!b)||(chapterPath&&(!ch||!record.data))?<p>正在加载…</p>:b?(ch?<Reader key={chapterPath} {...{b,ch,notes,add,markRead}} user={user.id} aiReady={user.aiReady} path={chapterPath} remove={setDeleting} notify={setToast}/>:<Series b={b}/>):<Shelf books={books}/>}</main>
+    <main className={'mx-auto w-full max-w-[1440px] px-4 sm:px-6 xl:px-8 '+(ch?'py-4':'py-4 sm:py-6 xl:py-8')}>{loadError?<div role="alert" className="alert">{loadError}<button className="btn" onClick={()=>location.reload()}>重试</button></div>:!progress.data||!shelf.data||(path&&!b)||(chapterPath&&(!ch||!record.data))?<p>正在加载…</p>:b?(ch?<Reader key={chapterPath} {...{b,ch,notes,add,markRead}} user={user.id} aiReady={user.aiReady} path={chapterPath} remove={setDeleting} notify={setToast}/>:<Series userId={user.id} key={b.id} b={b} aiReady={user.aiReady}/>):<Shelf books={books}/>}</main>
     {deleting&&<Modal title="删除这条笔记？" close={()=>setDeleting(null)}><p>删除后无法恢复，章节原文不会改变。</p><div className="modal-action"><button className="btn" onClick={()=>setDeleting(null)}>保留笔记</button><button className="btn btn-error" onClick={async()=>{try{await api('/notes/'+deleting,'DELETE');editNotes(list=>list.filter(n=>n.id!==deleting));setDeleting(null);setToast('笔记已删除')}catch(e){setToast(e.message)}}}>确认删除</button></div></Modal>}
     {toast&&<div className="toast toast-center z-40"><div className="alert alert-success" role="status"><Check size={15}/>{toast}</div></div>}
   </div>;
