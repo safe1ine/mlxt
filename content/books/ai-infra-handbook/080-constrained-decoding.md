@@ -109,9 +109,11 @@ def advance(state, ch):
     if kind == "lit":
         if lit[k] != ch: return None
         return (i + 1, 0) if k + 1 == len(lit) else (i, k + 1)
-    ok = ch != '"' if kind == "str" else ch.isdigit()
+    ok = ch != '"' if kind == "str" else ch in '0123456789'
     if ok: return (i, k + 1)
     return advance((i + 1, 0), ch) if k >= 1 else None     # 这一段结束（至少 1 个字符），交给下一段
+
+> 这里用的是一个简化 JSON 文法：只接受 ASCII 数字，但没有处理前导零、字符串转义和控制字符。真实引擎的数字/字符串规则更严格，本讲只演示约束解码的机制。
 
 def allowed(state, tok):
     if tok == "<结束>": return state[0] == len(SEGS)          # 只有格式完整了才能结束
