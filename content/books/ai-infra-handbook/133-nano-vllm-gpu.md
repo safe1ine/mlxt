@@ -79,7 +79,7 @@ class ModelRunner:
 
 5. **恢复默认设置**（第 38–39 行）
 
-   默认设备和 dtype 是全局的，用完改回去，免得影响调度器那边建的 CPU 张量。
+   默认设备和 dtype 是全局的，用完改回去，免得后面拼输入时在 CPU 上建的张量（比如锁页内存）用错设备。
 
 6. **张量并行：共享内存当信箱**（第 41–48 行）
 
@@ -473,7 +473,7 @@ class Attention(nn.Module):
 
 4. **prefill：变长的 FlashAttention**（第 64–70 行）
 
-   `flash_attn_varlen_func` 一次处理所有请求：q、k、v 都是拼成一维的 [总 token 数, 头数, 头维度]，用 cu_seqlens 区分每个请求，`causal=True` 做因果掩码。这就是第 84 讲的 FlashAttention：分块读 K、V，在片上维护在线 softmax，不把 [T, T] 的打分矩阵写回显存。
+   `flash_attn_varlen_func` 一次处理所有请求：q、k、v 都是拼成一维的 [总 token 数, 头数, 头维度]（k、v 的头数是 KV 头数），用 cu_seqlens 区分每个请求，`causal=True` 做因果掩码。这就是第 84 讲的 FlashAttention：分块读 K、V，在片上维护在线 softmax，不把 [T, T] 的打分矩阵写回显存。
 
    有缓存的部分时（前缀命中、分块 prefill），k、v 换成整个块池，再传块表：kernel 按块表去块池里读这个请求的全部 K、V。查询比键少时，因果掩码按“右下角对齐”：最后一个查询看全部的键。
 
@@ -487,7 +487,7 @@ class Attention(nn.Module):
 
 **为什么要自己写 Triton kernel 写 KV。**用 PyTorch 写就是一行 `k_cache.view(-1, D)[slot_mapping] = k`。问题出在 −1：CUDA Graph 补齐出来的空位，槽位填的是 −1（下面会看到），而 PyTorch 的下标里 −1 表示“最后一个”，空位的垃圾数据就会写进块池的最后一个槽位，把别人的 KV 覆盖掉。要跳过 −1，在 PyTorch 里得先用布尔掩码挑出有效的行，而布尔掩码选出多少行要等 GPU 算完才知道，CPU 必须同步等待，这在 CUDA Graph 里是不允许的。Triton kernel 里一个 `if slot == -1: return` 就解决了，形状固定，可以录进图里。顺带，K 和 V 在同一个 kernel 里写完，少一次发射。
 
-**为什么块大小是 256。**`Config` 里有一条 `assert kvcache_block_size % 256 == 0`。这是 flash-attn 分页 KV 接口（传 `block_table` 的用法）的要求：块大小必须是 256 的倍数。上一讲说过这让前缀缓存的粒度变粗；vLLM 的注意力后端支持更小的块（早期版本默认 16，第 135 讲读的提交里默认 64）。
+**为什么块大小是 256。**`Config` 里有一条 `assert kvcache_block_size % 256 == 0`。这是 flash-attn 分页 KV 接口（传 `block_table` 的用法）的要求：块大小必须是 256 的倍数。上一讲说过这让前缀缓存的粒度变粗；vLLM 的注意力后端支持更小的块（16、32、64 都可以）。
 
 **输出层只算需要的位置。**`ParallelLMHead`（`layers/embed_head.py` 第 56–66 行）在 prefill 时用 `cu_seqlens_q[1:] − 1` 取出每个请求最后一个位置的向量，只算这几行的打分。decode 时每个请求本来就只有一个位置。这和 miniinfer v1 起的做法一样（第 125 讲）。
 
@@ -575,7 +575,7 @@ class Attention(nn.Module):
 
 2. **档位**（第 234–236 行）
 
-   1、2、4、8，然后 16、32、…，一直到最大的 batch。小 batch 的档位密，因为 batch 小时补齐的浪费占比大。
+   1、2、4、8，然后 16、32、…，一直加到 `max_bs = min(max_num_seqs, 512)`。小 batch 的档位密，因为 batch 小时补齐的浪费占比大。
 
 3. **从大到小依次录**（第 238–248 行）
 
@@ -595,9 +595,9 @@ class Attention(nn.Module):
 
    挑档位，把这一步的输入拷进缓冲区的前 bs 行。槽位先整个填 −1、上下文长度先整个填 0，这样补齐的那几行：写 KV 时被 kernel 跳过，注意力时长度为 0，什么都不读。块表只覆盖前 bs 行、前几列，其余位置是旧数据，但上下文长度把读取的范围限住了，不会读到。
 
-   重放之后取输出的前 bs 行，再算输出层（输出层不在图里：它不随 batch 变化的部分很少，而且采样要用）。
+   重放之后取输出的前 bs 行，再算输出层（`compute_logits` 不在图里：图只录到模型的隐状态，算出的打分直接交给采样）。
 
-这里读出一个源码没有处理的边界情况：档位从 16 开始每 16 一档，到 `max_num_seqs` 为止。如果 `max_num_seqs` 设成 24，档位就是 1、2、4、8、16，batch 为 17–24 时 `next(x for x in self.graph_bs if x >= bs)` 找不到档位，会抛出 `StopIteration`。默认的 512 是 16 的倍数，碰不到。改法是在档位列表最后补上 `max_bs` 本身。读开源代码时，留意这种“默认配置下碰不到”的分支，是找 bug 最常见的地方。
+这里读出一个源码没有处理的边界情况：档位从 16 开始每 16 一档，到 `max_bs = min(max_num_seqs, 512)` 为止。如果 `max_num_seqs` 设成 24，档位就是 1、2、4、8、16，batch 为 17–24 时 `next(x for x in self.graph_bs if x >= bs)` 找不到档位，会抛出 `StopIteration`。默认的 512 是 16 的倍数，碰不到。改法是在档位列表最后补上 `max_bs` 本身。读开源代码时，留意这种“默认配置下碰不到”的分支，是找 bug 最常见的地方。
 
 ## 张量并行：线性层怎么切，进程之间怎么同步
 
@@ -741,7 +741,7 @@ class ParallelLMHead(VocabParallelEmbedding):
 
    prefill 时先取出每个请求最后一个位置。每张卡用自己那段词表算出一部分打分，用 `gather` 收到 rank 0 拼成完整的 15 万维，只有 rank 0 采样。这里用 gather 而不是 All-Reduce：拼接不是相加，而且其余的卡不需要打分。
 
-数一下通信：每层两次 All-Reduce（o 投影、down 投影），28 层就是 56 次，加上嵌入表一次、输出层一次 gather，decode 一步 58 次集合通信。每次的数据量是 batch × 1024 个 BF16 数，decode 时很小，主要是延迟（第 102 讲的 α 项）。第 110 讲说过，这正是推理中张量并行最怕慢的互联的原因。
+数一下通信：每层两次 All-Reduce（o 投影、down 投影），28 层就是 56 次，加上嵌入表一次、输出层一次 gather，decode 一步 58 次集合通信。56 次 All-Reduce 每次的数据量是 batch × 1024 个 BF16 数，decode 时很小，主要花在延迟上（第 102 讲的 α 项）；输出层的 gather 拼的是完整的词表（15 万维），量更大，但一步也只有这一次。第 110 讲说过，这正是推理中张量并行最怕互联慢的原因。
 
 ### 进程之间：共享内存里的“方法名 + 参数”
 
@@ -799,7 +799,7 @@ class ParallelLMHead(VocabParallelEmbedding):
 
    引擎调用 `model_runner.call("run", seqs, is_prefill)` 时，rank 0 先把命令写进共享内存，然后自己也执行 `run`。所有 rank 各自拼输入、跑模型；模型里的 All-Reduce 让它们在每一层同步。只有 rank 0 采样、返回结果。
 
-这种做法简单，代价是**每一步都要在 Python 里序列化、反序列化一次请求列表**，而且每张卡都重复拼一遍输入。vLLM 也是 rank 0 调度、广播给各个 worker，但用的是专门的消息队列，并且尽量只发这一步的增量（第 135 讲）。
+这种做法简单，代价是**每一步都要在 Python 里序列化、反序列化一次请求列表**，而且每张卡都重复拼一遍输入。vLLM 也是集中调度、再广播给各个 worker，但用的是专门的消息队列，并且尽量只发这一步的增量（第 135 讲）。
 
 ## 几个小的优化
 
@@ -842,13 +842,13 @@ class ParallelLMHead(VocabParallelEmbedding):
 nano-vllm 不允许温度为 0（`SamplingParams` 里有 assert），也就不支持纯贪心；想要贪心效果，可以给一个极小的温度。它也没有 top-k、top-p、重复惩罚。
 
 > **要点**
-> nano-vllm 执行一侧做的事：启动时用预热量出激活峰值，把剩余显存全部切给 KV 块；每一步把请求描述成 cu_seqlens、slot_mapping、块表等一维数组，写 KV 用一个能跳过 −1 的 Triton kernel，prefill 和 decode 各用一个 flash-attn 函数直接按块表读 KV；decode 按 batch 分档录 CUDA Graph，补齐的行靠 −1 和长度 0 变成空操作；张量并行用列切、行切一对线性层，每层两次 All-Reduce，rank 0 通过共享内存广播命令。
+> nano-vllm 执行一侧做的事：启动时用预热量出激活峰值，把剩余显存全部切给 KV 块；每一步把请求描述成 cu_seqlens、slot_mapping、块表等一维数组，写 KV 用一个能跳过 −1 的 Triton kernel，prefill 和 decode 各用一个 flash-attn 函数，有缓存时按块表读 KV；decode 按 batch 分档录 CUDA Graph，补齐的行靠 −1 和长度 0 变成空操作；张量并行用列切、行切一对线性层，每层两次 All-Reduce，rank 0 通过共享内存广播命令。
 
 ## 回顾
 
-和 miniinfer 对照，nano-vllm 在执行一侧补上了第 131 讲表里的这几项：
+和 miniinfer 对照，nano-vllm 在执行一侧补上了第 131、132 讲列出的这几项差距：
 
-| 第 131 讲的差距 | nano-vllm 的做法 | 代码 |
+| 差距 | nano-vllm 的做法 | 代码 |
 | --- | --- | --- |
 | 注意力逐请求循环、复制 KV | prefill 用变长 FlashAttention，decode 按块表读，一个 kernel 处理整个 batch | `layers/attention.py` |
 | 写 KV 逐位置下标 | Triton kernel 按 slot_mapping 一次写完，跳过 −1 | `layers/attention.py` |
