@@ -487,7 +487,7 @@ class Attention(nn.Module):
 
 **为什么要自己写 Triton kernel 写 KV。**用 PyTorch 写就是一行 `k_cache.view(-1, D)[slot_mapping] = k`。问题出在 −1：CUDA Graph 补齐出来的空位，槽位填的是 −1（下面会看到），而 PyTorch 的下标里 −1 表示“最后一个”，空位的垃圾数据就会写进块池的最后一个槽位，把别人的 KV 覆盖掉。要跳过 −1，在 PyTorch 里得先用布尔掩码挑出有效的行，而布尔掩码选出多少行要等 GPU 算完才知道，CPU 必须同步等待，这在 CUDA Graph 里是不允许的。Triton kernel 里一个 `if slot == -1: return` 就解决了，形状固定，可以录进图里。顺带，K 和 V 在同一个 kernel 里写完，少一次发射。
 
-**为什么块大小是 256。**`Config` 里有一条 `assert kvcache_block_size % 256 == 0`。这是 flash-attn 分页 KV 接口（传 `block_table` 的用法）的要求：块大小必须是 256 的倍数。上一讲说过这让前缀缓存的粒度变粗；vLLM 的注意力后端支持更小的块（16、32、64 都可以）。
+**为什么块大小是 256。**`Config` 里有一条 `assert kvcache_block_size % 256 == 0`。这是 flash-attn 分页 KV 接口（传 `block_table` 的用法）的要求：块大小必须是 256 的倍数。上一讲说过这让前缀缓存的粒度变粗；vLLM 的注意力后端支持更小的块：早期版本默认 16，第 135 讲读的提交里默认 64；16、32、64 都可以。
 
 **输出层只算需要的位置。**`ParallelLMHead`（`layers/embed_head.py` 第 56–66 行）在 prefill 时用 `cu_seqlens_q[1:] − 1` 取出每个请求最后一个位置的向量，只算这几行的打分。decode 时每个请求本来就只有一个位置。这和 miniinfer v1 起的做法一样（第 125 讲）。
 

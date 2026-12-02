@@ -146,7 +146,7 @@ print("结果一样：", np.allclose(swiglu_eager(g, u), swiglu_fused(g, u)),
 # Llama-3-8B 的一层，prefill 4096 个 token（BF16），H100 带宽 3.35 TB/s：这些运算都卡在带宽上，耗时 ≈ 读写字节 ÷ 带宽
 T, d, dff, BW = 4096, 4096, 14336, 3.35e12
 # (名字, 张量大小, 不融合：读写整张量的次数, kernel 数, 融合：读写次数)
-ops = [("SwiGLU 激活", T * dff * 2, 5 + 3, 3, 3), ("残差相加 + RMSNorm", T * d * 2, 6 + 4, 7, 4)]
+ops = [("SwiGLU 激活", T * dff * 2, 3 + 2, 2, 3), ("残差相加 + RMSNorm", T * d * 2, 6 + 4, 7, 4)]
 tot = [0, 0]
 for name, size, n_e, k_e, n_f in ops:
     te, tf = n_e * size / BW * 1e6, n_f * size / BW * 1e6

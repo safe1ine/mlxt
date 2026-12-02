@@ -237,7 +237,7 @@ def generate(model, idx, max_new: int, temperature=1.0, top_k=None, top_p=None, 
 
    和 g3 的贪心循环一样，只是选 token 的方式换了：温度为 0 时取最大值，否则按处理过的分布用 `torch.multinomial` 抽一个。传了 `seed` 就用固定种子的随机数生成器，同样的参数每次抽出同样的结果，便于对比和写文章。
 
-   新加了 `eos`：生成了结束符就停。下一讲的指令微调要靠它：回答说完了，模型会输出 `<|endoftext|>`。
+   新加了 `eos`：生成了结束符就停。后面第 59 讲 g7 的指令微调要靠它：回答说完了，模型会输出 `<|endoftext|>`。
 
 ## 在我们的模型上试试
 
