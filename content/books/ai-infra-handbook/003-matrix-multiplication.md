@@ -256,4 +256,4 @@ True
 
 ---
 
-来源：[第3讲 矩阵与矩阵乘法](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/3/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。
+来源：[第3讲 矩阵与矩阵乘法](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/3/) · AI Infra Handbook · 中文原文整理，原文无交互图，示例以表格呈现。

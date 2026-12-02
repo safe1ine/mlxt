@@ -109,4 +109,4 @@ vllm/v1/core/sched/scheduler.py（11 处）
 
 ---
 
-来源：[第139讲 怎么读大型引擎的源码](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/139/) · AI Infra Handbook · 中文原文整理，交互演示已静态截图。
+来源：[第139讲 怎么读大型引擎的源码](https://ai-infra-handbook.sunxiaohui2022.workers.dev/l/139/) · AI Infra Handbook · 中文原文整理，图 139-1 以文字说明呈现。
