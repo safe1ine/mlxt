@@ -47,7 +47,8 @@ function HeaderPicker({book,chapter,items,groups}) {
       <span className="truncate">{selected.title}</span><ChevronDown size={14} className="shrink-0"/>
     </button>
     <nav ref={panel} id={panelId} popover="auto" aria-label={label}
-      className="fixed inset-auto top-16 left-[clamp(1rem,var(--picker-left),calc(100%-min(24rem,100%-2rem)-1rem))] m-0 max-h-[min(30rem,calc(100dvh-5rem))] w-[min(24rem,calc(100%-2rem))] overflow-y-auto overscroll-contain rounded-box border border-base-300 bg-base-100 shadow-lg"
+      style={{'--picker-width':chapter?'24rem':'30rem'}}
+      className="fixed inset-auto top-16 left-[clamp(1rem,var(--picker-left),calc(100%-min(var(--picker-width),100%-2rem)-1rem))] m-0 max-h-[min(30rem,calc(100dvh-5rem))] w-[min(var(--picker-width),calc(100%-2rem))] overflow-y-auto overscroll-contain rounded-box border border-base-300 bg-base-100 shadow-lg"
       onBeforeToggle={e=>{if(e.newState==='open')e.currentTarget.style.setProperty('--picker-left',trigger.current.getBoundingClientRect().left+'px')}}
       onToggle={e=>{if(e.newState==='open'){const item=e.currentTarget.querySelector('[aria-current]');if(item)item.scrollIntoView({block:'nearest'})}}}>
       <ul className="menu w-full">
@@ -56,7 +57,7 @@ function HeaderPicker({book,chapter,items,groups}) {
           : items.map(item=><li key={item.id} aria-current={item.id===selected.id?'true':undefined}>
             <a href={chapter?href(book,item):href(item)} className={item.id===selected.id?'bg-base-200':''} onClick={close}>
               <span className="flex w-full min-w-0 items-center gap-3 py-1">
-                {chapter?<span className="badge badge-ghost badge-sm shrink-0">{item.id}</span>:<img className="aspect-video w-16 shrink-0 rounded-field object-cover" src={item.cover} alt="" loading="lazy"/>}
+                {chapter?<span className="badge badge-ghost badge-sm shrink-0">{item.id}</span>:<img className="aspect-video w-24 shrink-0 rounded-field object-cover" src={item.cover} alt="" loading="lazy"/>}
                 <span className="min-w-0 flex-1"><span className="block font-semibold leading-snug">{item.title}</span>
                   <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-base-content/70">{chapter?item.preview:item.desc}</span></span>
                 {item.id===selected.id&&<Check size={15} className="shrink-0 text-primary" aria-hidden="true"/>}
