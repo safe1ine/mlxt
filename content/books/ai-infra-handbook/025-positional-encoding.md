@@ -12,11 +12,11 @@
 
 下一讲会细讲注意力的公式，这里只需要知道一件事：它给每个词算输出时，是根据**词的内容**去和其他词比较，决定从谁那里收集多少信息。公式里没有任何地方用到“这个词在第几个”。
 
-结果是：把输入的词打乱顺序，输出也只是跟着同样地打乱，每个词得到的结果一个数都不变。下面的代码拿 TinyLM 验证了这一点：“我 爱 学 AI”倒过来变成“AI 学 爱 我”，算出来的四个输出向量，正好是原来那四个倒过来排。对注意力来说，句子就像一个装着词的袋子，顺序被完全丢掉了。
+结果是：把输入的词打乱顺序，输出也只是跟着同样地打乱，每个词得到的结果一个数都不变。下面的代码用第 26 讲那个 TinyLM 的嵌入验证了这一点：“我 爱 学 AI”倒过来变成“AI 学 爱 我”，算出来的四个输出向量，正好是原来那四个倒过来排。对注意力来说，句子就像一个装着词的袋子，顺序被完全丢掉了。
 
 这对语言是致命的。“狗咬人”和“人咬狗”用的是同样三个字，意思却完全相反。
 
-为了看清后果，我们训练了一个小模型（代码在 `tinylm.py` 的 `lecture_27`，第 26–28 讲会仔细拆开它）。它的任务是**复读**：输入“a b c 。”，a、b、c 是随机抽的三个词，然后它要接着把“a b c”再说一遍。要复读，模型在第二遍说到第 k 个词时，必须找到第一遍的第 k 个词，也就是**按位置**去找。训练好的模型，复读的正确率是 100%。把它的位置信息拿掉，正确率掉到 16.4%：它知道前面有哪几个词，却不知道哪个在前、哪个在后。
+为了看清后果，我们训练了一个小模型（d = 8、2 个头的单层注意力网络；本讲最后的代码会把它从头训练一遍，第 26–28 讲再仔细拆开它的结构）。它的任务是**复读**：输入“a b c 。”，a、b、c 是随机抽的三个词，然后它要接着把“a b c”再说一遍。要复读，模型在第二遍说到第 k 个词时，必须找到第一遍的第 k 个词，也就是**按位置**去找。训练好的模型，复读的正确率是 100%。把它的位置信息拿掉，正确率掉到 19%：它知道前面有哪几个词，却不知道哪个在前、哪个在后。
 
 ## 给每个位置一个向量：为什么是相加而不是拼接
 
@@ -68,45 +68,91 @@ p 是位置，d 是向量的维度，i 从 0 开始。向量的维度两两一�
 
 ## 用代码复现
 
-下面的代码先验证注意力“不看顺序”；然后比较复读模型有和没有位置嵌入时的正确率；最后算出 d = 4 的正弦编码，加到 TinyLM 的嵌入上，并看 d = 64 时点积随距离的变化。
+下面的代码只依赖 NumPy，可以整段复制运行。它先验证注意力“不看顺序”；然后按上面说的任务，用 2000 步随机三元组**从头训练**一个复读模型（十几秒内跑完），再比较有和没有位置嵌入时的正确率；最后算出 d = 4 的正弦编码，加到第 26 讲那个 TinyLM 的嵌入上，并看 d = 64 时点积随距离的变化。
 
 ```python
-import json
 import numpy as np
 
-t = json.load(open("tinylm.json", encoding="utf-8"))
-
 # 1. 注意力不看顺序：把输入的行打乱，输出的行跟着同样地打乱，数值一个不变
-X = np.array(t["examples"]["03"]["X"])               # “我 爱 学 AI”，4×4
-L0 = t["weights"]["layers"][0]
-Wq, Wk, Wv = (np.array(L0[k]) for k in ["W_q", "W_k", "W_v"])
-def attention(X):                                   # 下一讲的主角，这里先当黑盒
-    S = (X @ Wq) @ (X @ Wk).T / 2
+X = np.array([[ 0.7, -0.6, -0.9,  0.3],      # “我 爱 学 AI”的嵌入，4×4（第 26 讲）
+              [-0.3, -0.1, -0.8, -0.2],
+              [ 0.3, -0.3,  0.6,  0.6],
+              [ 0.4,  0.8,  0.4, -0.6]])
+rng = np.random.default_rng(0)
+Wq, Wk, Wv = (rng.normal(0, .5, (4, 4)) for _ in range(3))   # 具体数值无关紧要
+def attention(Z):                                    # 下一讲的主角，这里先当黑盒
+    S = (Z @ Wq) @ (Z @ Wk).T / 2
     A = np.exp(S - S.max(1, keepdims=True)); A /= A.sum(1, keepdims=True)
-    return A @ (X @ Wv)
-perm = [3, 2, 1, 0]                                 # 倒过来：“AI 学 爱 我”
+    return A @ (Z @ Wv)
+perm = [3, 2, 1, 0]                                  # 倒过来：“AI 学 爱 我”
 print("打乱后的输出 = 输出打乱：", np.allclose(attention(X[perm]), attention(X)[perm]))
 
-# 2. 复读模型：有位置嵌入和没有位置嵌入
-ex = t["examples"]["27"]
-p = {k: np.array(ex[k]) for k in ["E", "P", "Wq", "Wk", "Wv", "Wo", "WU"]}
-rng = np.random.default_rng(5)
-tri = rng.integers(1, 14, (500, 3))                 # 500 组随机的三个词
-seq = np.concatenate([tri, np.zeros((500, 1), int), tri], 1)   # a b c 。 a b c
-def copy_predict(seq, use_pos):                      # 复读模型的前向，结构见第 26–28 讲
-    T = seq.shape[1]
-    x = p["E"][seq] + (p["P"][:T] if use_pos else 0)  # 词嵌入 + 位置嵌入
-    Q, K, V = x @ p["Wq"], x @ p["Wk"], x @ p["Wv"]
-    outs = []
-    for h in range(2):                              # 两个头，每头 4 维
-        s = slice(4 * h, 4 * h + 4)
-        S = Q[..., s] @ K[..., s].transpose(0, 2, 1) / 2 + np.triu(np.full((T, T), -1e9), 1)
+# 2. 复读模型：先训练，再比较有和没有位置嵌入时的正确率
+V, D, T, H, DH = 14, 8, 7, 2, 4     # 词表 14（0 是“。”）、d = 8、句长 7、2 个头、每头 4 维
+rng = np.random.default_rng(1)
+E, P = rng.normal(0, .3, (V, D)), rng.normal(0, .3, (T, D))   # 词嵌入表、位置嵌入表
+Wq, Wk, Wv = (rng.normal(0, .5, (D, H * DH)) for _ in range(3))
+Wo, WU = rng.normal(0, .5, (H * DH, D)), rng.normal(0, .5, (D, V))
+params = [E, P, Wq, Wk, Wv, Wo, WU]
+ms = [np.zeros_like(p) for p in params]; vs = [np.zeros_like(p) for p in params]
+step = [0]
+
+def forward(seq, use_pos=True):
+    x = E[seq] + (P[:T] if use_pos else 0)          # 词嵌入 + 位置嵌入
+    Q, K, Vv = x @ Wq, x @ Wk, x @ Wv
+    As, outs = [], []
+    for h in range(H):
+        s = slice(DH * h, DH * h + DH)
+        S = Q[..., s] @ K[..., s].transpose(0, 2, 1) / np.sqrt(DH)
+        S = S + np.triu(np.full((T, T), -1e9), 1)   # 因果掩码（第 27 讲）
         A = np.exp(S - S.max(-1, keepdims=True)); A /= A.sum(-1, keepdims=True)
-        outs.append(A @ V[..., s])
-    return ((x + np.concatenate(outs, -1) @ p["Wo"]) @ p["WU"]).argmax(-1)
+        As.append(A); outs.append(A @ Vv[..., s])
+    O = np.concatenate(outs, -1)
+    u = x + O @ Wo                                  # 残差（第 29 讲）
+    return u @ WU, (x, Q, K, Vv, O, As, u)
+
+def train_step(seq, lr=.02):                        # 交叉熵 + Adam，梯度手写
+    step[0] += 1
+    logits, (x, Q, K, Vv, O, As, u) = forward(seq)
+    B = seq.shape[0]
+    g = np.exp(logits[:, 3:6] - logits[:, 3:6].max(-1, keepdims=True))
+    g /= g.sum(-1, keepdims=True)
+    g[np.arange(B)[:, None], np.arange(3)[None, :], seq[:, 4:7]] -= 1
+    g /= B * 3                                      # 只训“。”和两遍之间那三个位置
+    dWU = u[:, 3:6].reshape(-1, D).T @ g.reshape(-1, V)
+    du = np.zeros_like(u); du[:, 3:6] = g @ WU.T
+    dWo = O.reshape(-1, H * DH).T @ du.reshape(-1, D)
+    dO = du @ Wo.T
+    dQ, dK, dV = np.zeros_like(Q), np.zeros_like(K), np.zeros_like(Vv)
+    for h in range(H):
+        s = slice(DH * h, DH * h + DH)
+        dA = dO[..., s] @ Vv[..., s].transpose(0, 2, 1)
+        dV[..., s] = As[h].transpose(0, 2, 1) @ dO[..., s]
+        dS = As[h] * (dA - (dA * As[h]).sum(-1, keepdims=True)) / np.sqrt(DH)
+        dQ[..., s] = dS @ K[..., s]
+        dK[..., s] = dS.transpose(0, 2, 1) @ Q[..., s]
+    dWq = x.reshape(-1, D).T @ dQ.reshape(-1, H * DH)
+    dWk = x.reshape(-1, D).T @ dK.reshape(-1, H * DH)
+    dWv = x.reshape(-1, D).T @ dV.reshape(-1, H * DH)
+    dx = dQ @ Wq.T + dK @ Wk.T + dV @ Wv.T + du     # 残差的梯度直接回流
+    dE = np.zeros_like(E); np.add.at(dE, seq.reshape(-1), dx.reshape(-1, D))
+    for p, gr, m, v in zip(params, [dE, dx.sum(0), dWq, dWk, dWv, dWo, dWU], ms, vs):
+        m *= .9; m += .1 * gr; v *= .999; v += .001 * gr * gr
+        p -= lr * (m / (1 - .9 ** step[0])) / (np.sqrt(v / (1 - .999 ** step[0])) + 1e-8)
+
+def batch(n, rng):                                  # 随机的三个词 a b c → a b c 。 a b c
+    tri = rng.integers(1, V, (n, 3))
+    return np.concatenate([tri, np.zeros((n, 1), int), tri], 1)
+
+r = np.random.default_rng(2)
+for _ in range(2000):
+    train_step(batch(256, r))                       # 几秒到十几秒
+
+ev = batch(1000, np.random.default_rng(3))
 for use_pos in [True, False]:
-    pred = copy_predict(seq, use_pos)[:, 3:6]
-    print(("有" if use_pos else "没有") + "位置嵌入：复读正确率", np.mean(pred == seq[:, 4:7]))
+    pred = forward(ev, use_pos)[0].argmax(-1)[:, 3:6]
+    print(("有" if use_pos else "没有") + "位置嵌入：复读正确率",
+          f"{np.mean(pred == ev[:, 4:7]):.1%}")
 
 # 3. 正弦位置编码
 def sinusoid(n, d):
@@ -129,8 +175,8 @@ print({k: round(float(P64[10] @ P64[10 + k]), 2) for k in [0, 1, 2, 5, 10, 30]})
 
 ```text
 打乱后的输出 = 输出打乱： True
-有位置嵌入：复读正确率 1.0
-没有位置嵌入：复读正确率 0.164
+有位置嵌入：复读正确率 100.0%
+没有位置嵌入：复读正确率 19.0%
 d = 4，位置 0–3：
 [[ 0.     1.     0.     1.   ]
  [ 0.841  0.54   0.01   1.   ]
@@ -144,7 +190,7 @@ d = 4，位置 0–3：
 {0: 32.0, 1: 30.92, 2: 28.3, 5: 23.5, 10: 21.05, 30: 17.07}
 ```
 
-第一行：打乱输入后的输出，和输出打乱后的结果完全相同。接下来两行：有位置嵌入时复读全对，没有时只对 16.4%。然后是 d = 4 的正弦编码表，以及加到“我 爱 学 AI”上之后的结果。最后一行：位置 10 和相隔 0、1、2、5、10、30 个位置的点积，越远越小。
+第一行：打乱输入后的输出，和输出打乱后的结果完全相同。接下来两行：有位置嵌入时复读全对，没有时只对 19%。然后是 d = 4 的正弦编码表，以及加到“我 爱 学 AI”上之后的结果。最后一行：位置 10 和相隔 0、1、2、5、10、30 个位置的点积，越远越小。
 
 ## 到了大模型里
 
@@ -168,7 +214,7 @@ d = 4，位置 0–3：
 
 ## 回顾
 
-自注意力按内容比较词与词，对顺序完全不敏感：打乱输入，输出只是跟着打乱。所以要在输入里加入位置：给每个位置一个和词嵌入同样长的向量，加到词嵌入上。这个向量可以训练出来（GPT-2），长度受表的大小限制；也可以用正弦、余弦直接算出来（原始 Transformer）：不同的维度对应不同的频率，像快慢不同的钟表指针，合起来给每个位置一个独一无二、并且近处相似的编码。我们的复读模型，有位置嵌入时全对，拿掉后只剩 16.4%。今天的大模型用的是它的升级版 RoPE。
+自注意力按内容比较词与词，对顺序完全不敏感：打乱输入，输出只是跟着打乱。所以要在输入里加入位置：给每个位置一个和词嵌入同样长的向量，加到词嵌入上。这个向量可以训练出来（GPT-2），长度受表的大小限制；也可以用正弦、余弦直接算出来（原始 Transformer）：不同的维度对应不同的频率，像快慢不同的钟表指针，合起来给每个位置一个独一无二、并且近处相似的编码。我们的复读模型，有位置嵌入时全对，拿掉后只剩 19%。今天的大模型用的是它的升级版 RoPE。
 
 现在，每个 token 的向量里既有“是什么”，也有“在哪里”。下一讲进入 Transformer 的核心：每个词怎么根据这些向量，去决定该看句子里的哪些词、从它们那里拿走什么。下一讲：**自注意力**。
 

@@ -15,7 +15,7 @@
 - PCIe 4.0 x16：每个方向约 **32 GB/s**；
 - PCIe 5.0 x16：每个方向约 **64 GB/s**（H100 用的就是它）。
 
-和 GPU 显存的 3.35 TB/s 比，PCIe 慢了 50 倍。数据从 CPU 内存来（加载模型、读回卸载的 KV），或者经网卡去别的机器，都要走 PCIe。
+和 GPU 显存的 3.35 TB/s 比，PCIe 5.0 x16（64 GB/s）慢了约 50 倍。数据从 CPU 内存来（加载模型、读回卸载的 KV），或者经网卡去别的机器，都要走 PCIe。
 
 没有 NVLink 的机器（比如消费级显卡、一些推理卡），卡与卡之间也只能通过 PCIe 交换数据。
 
@@ -47,10 +47,10 @@ NVLink 还有一个特点：它支持 GPU 直接读写另一张卡的显存（�
 
 数据从一张卡到另一张卡，往往要经过好几段。代码算了一台 8 卡 H100 服务器里的几条路径：
 
-- **同机两卡，走 NVLink**：瓶颈 450 GB/s，传 1 GB 约 2 ms。
-- **同机两卡，只有 PCIe**：瓶颈 64 GB/s，约 16 ms。
+- **同机两卡，走 NVLink**：瓶颈 450 GB/s，传 1 GB 约 2.2 ms。
+- **同机两卡，只有 PCIe**：瓶颈 64 GB/s，约 15.6 ms。
 - **跨机两卡**：GPU → PCIe → 网卡 → 交换机 → 网卡 → PCIe → GPU，瓶颈是网卡的 50 GB/s，约 20 ms。
-- **GPU 和 CPU 内存**：PCIe，约 16 ms。
+- **GPU 和 CPU 内存**：PCIe，约 15.6 ms。
 
 把整台机器加起来看：NVLink 每卡 450 GB/s × 8 = 3600 GB/s，网卡 8 × 50 = 400 GB/s，**机内比机间快 9 倍**。这个差距决定了第 109 讲的原则：通信频繁的并行要放在机内。
 
@@ -103,7 +103,7 @@ paths = {"同机两张卡（NVLink + NVSwitch）": [450e9],
          "跨机两张卡（PCIe → 网卡 → 交换机 → 网卡 → PCIe）": [64e9, 50e9, 50e9, 64e9],
          "GPU 和 CPU 内存（PCIe）": [64e9]}
 for name, segs in paths.items():
-    print(f"{name}：瓶颈 {min(segs) / 1e9:.0f} GB/s，传 1 GB 约 {1e9 / min(segs) * 1e3:.0f} ms")
+    print(f"{name}：瓶颈 {min(segs) / 1e9:.0f} GB/s，传 1 GB 约 {1e9 / min(segs) * 1e3:.1f} ms")
 print(f"整台机器：NVLink 每卡 450 GB/s × 8 = {450 * 8} GB/s；网卡 8 张 × 50 GB/s = {50 * 8} GB/s，差 {450 / 50:.0f} 倍")
 ```
 
@@ -119,10 +119,10 @@ NVLink 5（B200，每卡合计） |  900 GB/s |    3.1 μs |   0.02 ms |    1.1 
 InfiniBand HDR 200 Gb/s |   25 GB/s |    8.6 μs |   0.65 ms |   40.0 ms
 InfiniBand NDR 400 Gb/s |   50 GB/s |    7.3 μs |   0.33 ms |   20.0 ms
 RoCE 400 GbE |   50 GB/s |    9.3 μs |   0.33 ms |   20.0 ms
-同机两张卡（NVLink + NVSwitch）：瓶颈 450 GB/s，传 1 GB 约 2 ms
-同机两张卡（只有 PCIe，没有 NVLink）：瓶颈 64 GB/s，传 1 GB 约 16 ms
-跨机两张卡（PCIe → 网卡 → 交换机 → 网卡 → PCIe）：瓶颈 50 GB/s，传 1 GB 约 20 ms
-GPU 和 CPU 内存（PCIe）：瓶颈 64 GB/s，传 1 GB 约 16 ms
+同机两张卡（NVLink + NVSwitch）：瓶颈 450 GB/s，传 1 GB 约 2.2 ms
+同机两张卡（只有 PCIe，没有 NVLink）：瓶颈 64 GB/s，传 1 GB 约 15.6 ms
+跨机两张卡（PCIe → 网卡 → 交换机 → 网卡 → PCIe）：瓶颈 50 GB/s，传 1 GB 约 20.0 ms
+GPU 和 CPU 内存（PCIe）：瓶颈 64 GB/s，传 1 GB 约 15.6 ms
 整台机器：NVLink 每卡 450 GB/s × 8 = 3600 GB/s；网卡 8 张 × 50 GB/s = 400 GB/s，差 9 倍
 ```
 

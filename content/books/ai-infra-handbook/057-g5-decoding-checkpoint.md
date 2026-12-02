@@ -45,19 +45,78 @@ def load(path, device="cpu"):
 
 2. **读档**（第 16–20 行）
 
-   `map_location` 指定把张量读到哪个设备：在 GPU 上存的存档，在一台没有 GPU 的机器上也能读。按配置建模型，再 `load_state_dict` 把参数装进去。名字或形状对不上会直接报错，这是 PyTorch 帮我们做的检查（上一讲手写的 `put` 做的是同样的事）。
+   `map_location` 指定把张量读到哪个设备：在 GPU 上存的存档，在一台没有 GPU 的机器上也能读。按配置建模型，再 `load_state_dict` 把参数装进去。名字或形状对不上会直接报错，这是 PyTorch 帮我们做的检查（第 58 讲 gpt2.py 里的 `put` 做的是同样的事）。
 
 优化器状态是什么？AdamW 给每个参数记两个数：梯度的滑动平均（动量）和梯度平方的滑动平均（第 19 讲）。530 万个参数，就是 1060 万个额外的数，所以存档里优化器状态是模型参数的两倍大。只用模型生成，不需要它；要接着训练，最好带上，后面会实测不带会怎样。
 
 ## train.py：存最好的、能续训
 
-*图 57-2 g5 的 train.py 和 g4 的差别：多了 --resume 参数；验证 loss 创新低时存 _best.pt；存档改用 checkpoint.save，带上步数、token 数和日志。*
+*图 57-2 g5 的 train.py 和 g4 的差别：多了 --resume 参数；dropout 默认值从 0.1 改成 0.2；验证 loss 创新低时存 _best.pt；存档改用 checkpoint.save，带上步数、token 数和日志。下面是逐行的差异，`-` 行是 g4 里被删掉的行（行号按 g4 计），`+` 行是 g5 新增的行（行号按 g5 计），其余是两边都有的行。*
 
-```
-1+"""在讲义语料上预训练，加上存档、续训和按验证集挑最好的存档（第 57 讲）。2+用法：python g5/train.py [--steps 3000] [--resume checkpoints/gpt.pt]3+每 eval_every 步估一次 loss，记到 outputs/train_log_<out>.json；验证 loss 创新低时存 checkpoints/<out>_best.pt，训练完存 checkpoints/<out>.pt。"""1-"""在讲义语料上预训练（第 56 讲）。2-用法：python g4/train.py [--steps 3000] [--out g4]3-每 eval_every 步在训练集、验证集上各估一次 loss，记到 outputs/train_log_<out>.json；训练完存 checkpoints/<out>.pt。"""4 import argparse5 import json…… 省略 5 行没变的代码11 import torch.nn.functional as F12  13+import checkpoint14 from data import load_corpus, make_loader15 from generate import generate_greedy…… 省略 46 行没变的代码62     ap.add_argument("--dropout", type=float, default=0.1)63     ap.add_argument("--out", default="gpt")64+    ap.add_argument("--resume", default=None, help="从这个存档接着训练")65     a = ap.parse_args()66  …… 省略 7 行没变的代码74     val_loader = make_loader(val_ids, c.T_max, c.T_max, a.batch, shuffle=False)75  76+    os.makedirs(os.path.join(ROOT, "checkpoints"), exist_ok=True)77     model = GPT(c).to(device)78     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.1)79+    log, step, seen = [], 0, 080+    if a.resume:                                              # 续训：参数、优化器状态、步数、日志都接上81+        model, ck = checkpoint.load(os.path.join(ROOT, a.resume), device)82+        opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.1)83+        opt.load_state_dict(ck["optimizer"])84+        log, step, seen = ck["log"], ck["step"], ck["seen"]85+        print(f"从 {a.resume} 接着训练：已经训练了 {step} 步")86     print(f"设备 {device}，参数 {sum(p.numel() for p in model.parameters()):,}；"87           f"训练集每轮 {len(train_loader)} 个 batch，每个 batch {a.batch} × {c.T_max} = {a.batch * c.T_max:,} 个 token")88  89     prompt = torch.tensor([tok.encode("KV Cache")], device=device)90+    best, t0 = min((r["val"] for r in log), default=float("inf")), time.time()80-    log, step, seen, t0 = [], 0, 0, time.time()91     while step < a.steps:92         for x, y in train_loader:…… 省略 15 行没变的代码108                 log.append({"step": step, "tokens": seen, "train": round(tr, 4), "val": round(va, 4),109                             "lr": opt.param_groups[0]["lr"]})110+                if va < best:                                 # 验证 loss 创新低：存一份“最好的”111+                    best = va112+                    checkpoint.save(os.path.join(ROOT, "checkpoints", f"{a.out}_best.pt"), model, opt,113+                                    step=step, seen=seen, log=log)114                 print(f"step {step:>5}  已看 {seen / 1e6:5.2f} M token  训练 loss {tr:.3f}  验证 loss {va:.3f}"115                       f"  ({time.time() - t0:.0f} s)")…… 省略 3 行没变的代码119                     model.train()120                     print("    样例：" + s.replace("\n", " "))121+    checkpoint.save(os.path.join(ROOT, "checkpoints", f"{a.out}.pt"), model, opt, step=step, seen=seen, log=log)107-    os.makedirs(os.path.join(ROOT, "checkpoints"), exist_ok=True)108-    torch.save({"config": c.__dict__, "model": model.state_dict(), "optimizer": opt.state_dict(), "step": step},109-               os.path.join(ROOT, "checkpoints", f"{a.out}.pt"))122     json.dump(log, open(os.path.join(ROOT, "outputs", f"train_log_{a.out}.json"), "w"), indent=0)123     best = min(log, key=lambda r: r["val"])…… 省略 6 行没变的代码
+```diff
+1-"""在讲义语料上预训练（第 56 讲）。
+2-用法：python g4/train.py [--steps 3000] [--out g4]
+3-每 eval_every 步在训练集、验证集上各估一次 loss，记到 outputs/train_log_<out>.json；训练完存 checkpoints/<out>.pt。"""
+1+"""在讲义语料上预训练，加上存档、续训和按验证集挑最好的存档（第 57 讲）。
+2+用法：python g5/train.py [--steps 3000] [--resume checkpoints/gpt.pt]
+3+每 eval_every 步估一次 loss，记到 outputs/train_log_<out>.json；验证 loss 创新低时存 checkpoints/<out>_best.pt，训练完存 checkpoints/<out>.pt。"""
+4 import argparse
+5 import json
+…… 中间 5 行没变 ……
+11 import torch.nn.functional as F
+12 
+13+import checkpoint
+14 from data import load_corpus, make_loader
+15 from generate import generate_greedy
+…… 中间 46 行没变 ……
+62-    ap.add_argument("--dropout", type=float, default=0.1)
+62+    ap.add_argument("--dropout", type=float, default=0.2)
+63     ap.add_argument("--out", default="gpt")
+64+    ap.add_argument("--resume", default=None, help="从这个存档接着训练")
+65     a = ap.parse_args()
+…… 中间 7 行没变 ……
+74     val_loader = make_loader(val_ids, c.T_max, c.T_max, a.batch, shuffle=False)
+75 
+76+    os.makedirs(os.path.join(ROOT, "checkpoints"), exist_ok=True)
+77     model = GPT(c).to(device)
+78     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.1)
+79+    log, step, seen = [], 0, 0
+80+    if a.resume:                                              # 续训：参数、优化器状态、步数、日志都接上
+81+        model, ck = checkpoint.load(os.path.join(ROOT, a.resume), device)
+82+        opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.1)
+83+        opt.load_state_dict(ck["optimizer"])
+84+        log, step, seen = ck["log"], ck["step"], ck["seen"]
+85+        print(f"从 {a.resume} 接着训练：已经训练了 {step} 步")
+86     print(f"设备 {device}，参数 {sum(p.numel() for p in model.parameters()):,}；"
+87           f"训练集每轮 {len(train_loader)} 个 batch，每个 batch {a.batch} × {c.T_max} = {a.batch * c.T_max:,} 个 token")
+88 
+89     prompt = torch.tensor([tok.encode("KV Cache")], device=device)
+90+    best, t0 = min((r["val"] for r in log), default=float("inf")), time.time()
+80-    log, step, seen, t0 = [], 0, 0, time.time()
+91     while step < a.steps:
+92         for x, y in train_loader:
+…… 中间 15 行没变 ……
+108                 log.append({"step": step, "tokens": seen, "train": round(tr, 4), "val": round(va, 4),
+109                             "lr": opt.param_groups[0]["lr"]})
+110+                if va < best:                                 # 验证 loss 创新低：存一份“最好的”
+111+                    best = va
+112+                    checkpoint.save(os.path.join(ROOT, "checkpoints", f"{a.out}_best.pt"), model, opt,
+113+                                    step=step, seen=seen, log=log)
+114                 print(f"step {step:>5}  已看 {seen / 1e6:5.2f} M token  训练 loss {tr:.3f}  验证 loss {va:.3f}"
+115                       f"  ({time.time() - t0:.0f} s)")
+…… 中间 3 行没变 ……
+119                     model.train()
+120                     print("    样例：" + s.replace("\n", " "))
+107-    os.makedirs(os.path.join(ROOT, "checkpoints"), exist_ok=True)
+108-    torch.save({"config": c.__dict__, "model": model.state_dict(), "optimizer": opt.state_dict(), "step": step},
+109-               os.path.join(ROOT, "checkpoints", f"{a.out}.pt"))
+121+    checkpoint.save(os.path.join(ROOT, "checkpoints", f"{a.out}.pt"), model, opt, step=step, seen=seen, log=log)
+122     json.dump(log, open(os.path.join(ROOT, "outputs", f"train_log_{a.out}.json"), "w"), indent=0)
+123     best = min(log, key=lambda r: r["val"])
+…… 中间 6 行没变 ……
 ```
 
-改动有三处。
+改动有四处。
 
 **验证 loss 创新低时存档**。每 100 步估一次验证 loss，比之前所有的都低，就存一份 `gpt_best.pt`。训练结束时，我们手里有两份：最后一步的 `gpt.pt`，和验证 loss 最低的 `gpt_best.pt`。这就是常说的**早停**（early stopping）的思路：不必真的停下训练，只要留住最好的那一份。
 
@@ -65,9 +124,11 @@ def load(path, device="cpu"):
 
 **存档里带上日志**。续训之后，日志是接起来的一整条，曲线不会断。
 
+**dropout 的默认值从 0.1 改成 0.2**。改的是模型配置，下一节看它有没有把过拟合推迟。
+
 ## 加大 dropout 再训一次
 
-*图 57-3 dropout 0.2 训练 3000 步：验证 loss 最低 4.876（第 900 步），最后 5.250。最好的存档存在 checkpoints/gpt_best.pt。*
+*图 57-3 静态截图，只展示 g5（dropout 0.2）这一组曲线：验证 loss 最低 4.876（第 900 步），最后 5.250。g4（dropout 0.1）的数见上一讲。最好的存档存在 checkpoints/gpt_best.pt。*
 
 ```
 设备 mps，参数 5,319,168；训练集每轮 147 个 batch，每个 batch 16 × 256 = 4,096 个 token
@@ -209,7 +270,7 @@ def generate(model, idx, max_new: int, temperature=1.0, top_k=None, top_p=None, 
 
 **下一个 token 的分布非常平。**“生成下一个 token 时，”之后，概率最高的是“decode”，也只有 0.032；前 12 个加起来才 0.201，剩下 80% 的概率分散在其余 4084 个 token 上。温度 1.0 时要 573 个 token 才能凑够 90% 的概率。这和验证 loss 4.876 是一致的：困惑度 e^4.876 ≈ 131，模型平均相当于在一百多个选项里犹豫。
 
-这些候选本身是有道理的：decode、TPOT、prefill、注意力、每步、所有请求，都是“生成下一个 token 时”后面在讲义里真会出现的词。模型学到了“这里该谈推理”，只是拿不准具体谈什么。下面的演示用的就是这 12 个候选的真实打分，可以自己调温度、Top-k、Top-p 看看：
+这些候选本身是有道理的：decode、TPOT、prefill、注意力、每步、所有请求，都是“生成下一个 token 时”后面在讲义里真会出现的词。模型学到了“这里该谈推理”，只是拿不准具体谈什么。下面的截图是这 12 个候选在温度 1、Top-k 和 Top-p 都不限时的静态样子，滑杆不能操作；图中 12 个候选的概率是在这 12 个之间重新归一化后的值，所以比上面打印的 0.032 大——上面的数才是 4096 个 token 上的真实概率。
 
 ![我们的模型在“生成下一个 token 时，”之后的前 12 个候选](assets/figures/057-2.png)
 

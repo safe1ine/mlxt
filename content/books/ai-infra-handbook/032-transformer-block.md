@@ -13,7 +13,7 @@
 一个 Transformer Block 由两个**子层**组成，每个子层的模式都一样：“做一件事，加回残差流，归一化”。
 
 > **公式**：子层 1：***x*** ← LN(***x*** + 多头注意力(***x***))
-子层 2：***x*** ← LN(***x*** + FFN(***x***))
+> 子层 2：***x*** ← LN(***x*** + FFN(***x***))
 
 第一个子层让词与词交换信息（第 26–28 讲），第二个子层让每个词各自加工收集到的信息（第 31 讲）。两个子层都用残差连接（第 29 讲）保证梯度能传回去，都用 LayerNorm（第 30 讲）把数值拉回统一的尺度。这是 2017 年原始 Transformer 的排法，归一化在残差之后，叫 Post-Norm，TinyLM 用的就是它。
 
@@ -30,9 +30,11 @@
 
 > **公式**：编号 → 词嵌入 + 位置编码 → [注意力 → 残差 → LN → FFN → 残差 → LN] × N → lm_head → softmax → 下一个词的概率
 
-下面的结构图可以点任意一个部件，看它做什么、形状怎么变、有多少参数，以及讲它的是哪一讲。上面的按钮可以切换到 Llama-3-8B，看现代大模型的结构有哪些不同。
+下面的结构图是原站交互界面的静态截图：每个部件做什么、形状怎么变、有多少参数，以及讲它的是哪一讲，都标在图中。原站上面的按钮可以切换到 Llama-3-8B，看现代大模型的结构有哪些不同。
 
-![Transformer 的结构：点一个部件看看](assets/figures/032-0.png)
+![Transformer 的结构（静态截图）：绿框内是一层，叠 ×2 层](assets/figures/032-0.png)
+
+图中绿框是一层 Transformer Block（右上角标着 ×2 层，表示 TinyLM 叠了两层），框内从上到下依次是多头自注意力、残差相加、LayerNorm、FFN、残差相加、LayerNorm。
 
 ## 数一数参数
 
@@ -56,7 +58,7 @@ TinyLM 小到可以把参数一个个数清楚：
 
 ## 现代模型改了什么
 
-切换到 Llama-3-8B 时，结构图有几处变化。它们是第 5 篇（第 36–41 讲）的主题，这里先列出来：
+切换到 Llama-3-8B 时，结构图有几处变化。它们是第 5 篇（第 36–44 讲）的主题，这里先列出来：
 
 | 部件 | 原始 Transformer（TinyLM） | Llama-3 等现代模型 | 详见 |
 | --- | --- | --- | --- |
@@ -74,21 +76,33 @@ Pre-Norm 的写法是：
 
 ## 用代码复现
 
-下面的代码用前几讲的零件写出一个 `block` 函数，把 TinyLM 的两层串起来，和第 34 讲那个逐站计算的结果核对；然后用同一个函数数出 TinyLM 和 Llama-3-8B 各部分的参数。
+下面的代码自带全部数据，不读任何外部文件：用固定种子生成一套与 TinyLM 同构的权重（词表 6、d = 4、2 层、2 个头、FFN 8 维），再用前几讲的零件写出一个 `block` 函数，把两层串起来，并和一个逐站展开的参考实现核对；最后用同一组形状数出 TinyLM 和 Llama-3-8B 各部分的参数。固定种子保证每次运行得到同样的结果；这套权重与第 34 讲演示里的随机权重不同，但形状和计算顺序完全一致。
 
 ```python
-import json
 import numpy as np
 
-t = json.load(open("tinylm.json", encoding="utf-8"))
-st = {s["key"]: np.array(s["v"]) for s in t["examples"]["34"]["steps"]}
+# 与 TinyLM 同构的最小模型：词表 6、d = 4、2 层、2 个头（每头 2 维）、FFN 8 维
+rng = np.random.default_rng(32)                 # 固定种子：每次运行得到同样的权重
+E = rng.normal(0, 0.5, (6, 4))                  # 词嵌入表
+layers = []
+for _ in range(2):
+    layers.append({
+        "W_q": rng.normal(0, 0.5, (4, 4)), "W_k": rng.normal(0, 0.5, (4, 4)),
+        "W_v": rng.normal(0, 0.5, (4, 4)), "W_o": rng.normal(0, 0.5, (4, 4)),
+        "W_1": rng.normal(0, 0.5, (4, 8)), "W_2": rng.normal(0, 0.5, (8, 4)),
+    })
 
-def layer_norm(x, eps=1e-5):
+def sinusoid(n, d):                             # 第 25 讲
+    pos, freq = np.arange(n)[:, None], 1 / 10000 ** (np.arange(0, d, 2) / d)
+    P = np.zeros((n, d)); P[:, 0::2], P[:, 1::2] = np.sin(pos * freq), np.cos(pos * freq)
+    return P
+
+def layer_norm(x, eps=1e-5):                    # 第 30 讲
     mu = x.mean(-1, keepdims=True)
     return (x - mu) / np.sqrt(((x - mu) ** 2).mean(-1, keepdims=True) + eps)
 
-def attention(x, L, n_heads=2):
-    Q, K, V = (x @ np.array(L[k]) for k in ["W_q", "W_k", "W_v"])
+def attention(x, L, n_heads=2):                 # 第 26–28 讲
+    Q, K, V = x @ L["W_q"], x @ L["W_k"], x @ L["W_v"]
     s, dh = x.shape[0], x.shape[1] // n_heads
     mask = np.triu(np.full((s, s), -np.inf), 1)
     out = []
@@ -97,19 +111,32 @@ def attention(x, L, n_heads=2):
         S = Q[:, c] @ K[:, c].T / np.sqrt(dh) + mask
         A = np.exp(S - S.max(1, keepdims=True)); A /= A.sum(1, keepdims=True)
         out.append(A @ V[:, c])
-    return np.concatenate(out, 1) @ np.array(L["W_o"])
+    return np.concatenate(out, 1) @ L["W_o"]
 
-def ffn(x, L):
-    return np.maximum(0, x @ np.array(L["W_1"])) @ np.array(L["W_2"])
+def ffn(x, L):                                  # 第 31 讲
+    return np.maximum(0, x @ L["W_1"]) @ L["W_2"]
 
-def block(x, L):                                   # 一层：注意力 → 残差 → LN → FFN → 残差 → LN（Post-Norm）
+def block(x, L):                                # 一层：注意力 → 残差 → LN → FFN → 残差 → LN
     x = layer_norm(x + attention(x, L))
     return layer_norm(x + ffn(x, L))
 
-x = st["pos"]                                      # 嵌入 + 位置编码
-for i, L in enumerate(t["weights"]["layers"]):
-    x = block(x, L)
-    print(f"第 {i + 1} 层输出和逐站结果一致：", np.allclose(x, st[f"L{i + 1}ln2"], atol=1e-3), " 形状", x.shape)
+def block_steps(x, L):                          # 同一个 Block 逐站写开，用作核对
+    Q, K, V = x @ L["W_q"], x @ L["W_k"], x @ L["W_v"]
+    heads = []
+    for h in range(2):
+        c = slice(2 * h, 2 * h + 2)
+        S = Q[:, c] @ K[:, c].T / np.sqrt(2) + np.triu(np.full((x.shape[0], x.shape[0]), -np.inf), 1)
+        A = np.exp(S - S.max(1, keepdims=True)); A /= A.sum(1, keepdims=True)
+        heads.append(A @ V[:, c])
+    x1 = layer_norm(x + np.concatenate(heads, 1) @ L["W_o"])     # 残差 + LN
+    return layer_norm(x1 + np.maximum(0, x1 @ L["W_1"]) @ L["W_2"])
+
+x = E[[0, 1, 2, 3]] + sinusoid(4, 4)            # 入口：“我 爱 学 AI”的嵌入 + 位置编码
+for i, L in enumerate(layers):
+    y = block(x, L)
+    print(f"第 {i + 1} 层：block 与逐站一致 {np.allclose(y, block_steps(x, L))}，形状 {y.shape}")
+    x = y
+print("两层之后，第 4 个词：", x[3].round(3))
 
 # 参数清单
 def count(d, d_ff, V, n_layers, kv_dim, gated, norm_params, final_norm):
@@ -128,13 +155,14 @@ for name, c in [("TinyLM", tiny), ("Llama-3-8B", llama)]:
 输出：
 
 ```text
-第 1 层输出和逐站结果一致： True  形状 (4, 4)
-第 2 层输出和逐站结果一致： True  形状 (4, 4)
+第 1 层：block 与逐站一致 True，形状 (4, 4)
+第 2 层：block 与逐站一致 True，形状 (4, 4)
+两层之后，第 4 个词： [ 1.296 -1.508  0.213 -0.002]
 TinyLM {'嵌入': '24', '每层': '128', '全部层': '256', '最后的归一化': '0', '输出层': '24'} 合计 304
 Llama-3-8B {'嵌入': '525,336,576', '每层': '218,112,000', '全部层': '6,979,584,000', '最后的归一化': '4,096', '输出层': '525,336,576'} 合计 8,030,261,248
 ```
 
-前两行：用 `block` 函数一层层算出的结果，和逐站计算的结果一致，每层的输出都是 4 × 4。后两行是参数清单：TinyLM 合计 304 个；Llama-3-8B 每层 218,112,000 个（注意力、FFN 和两个 RMSNorm），32 层加上嵌入、最后的归一化和输出层，合计 8,030,261,248 个。
+前两行：`block` 把两层各串了一遍，结果和逐站展开的参考实现一致，每层的输出都是 4 × 4。中间一行是第二层结束后第 4 个词（“AI”）的向量——权重是随机生成的，这个向量没有语义，只看形状与一致性。后两行是参数清单：TinyLM 合计 304 个；Llama-3-8B 每层 218,112,000 个（注意力、FFN 和两个 RMSNorm），32 层加上嵌入、最后的归一化和输出层，合计 8,030,261,248 个。
 
 ## 到了大模型里
 

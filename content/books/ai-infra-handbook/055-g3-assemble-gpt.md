@@ -187,7 +187,7 @@ def generate_greedy(model, idx, max_new: int):
 
    模型输出 [B, T, V]，我们只要最后一个位置 `[:, -1, :]`。取打分最高的那个（贪心），接在序列后面。
 
-   注意每一步都把**整段序列**重新算一遍，前面位置的结果算完就扔了。这正是第五章 miniinfer v0 的毛病，KV Cache 就是为了消灭这些重复计算（第 69、119 讲）。我们的模型很小、序列很短，先不管它。
+   注意每一步都把**整段序列**重新算一遍，前面位置的结果算完就扔了。这正是第五章 miniinfer v0 的毛病，KV Cache 就是为了消灭这些重复计算（第 69、125 讲）。我们的模型很小、序列很短，先不管它。
 
 ## 跑一遍
 
@@ -254,12 +254,24 @@ GPT-2 small 的尺寸（V = 50257，T_max = 1024，d = 768，H = 12，L = 12）�
 
 ## 和上一版的差别
 
-g3 在 g2 的基础上新增了 `model.py`、`generate.py` 两个文件，其余文件没动：
+g3 在 g2 的基础上新增了 `model.py`、`generate.py` 两个文件，其余文件没动。`generate.py` 是全新文件，13 行，每行前面的数字是行号，`+` 表示新增：
 
 *图 55-4 g3 新增的 generate.py。model.py 也是新文件，上面已经逐段讲过。*
 
-```
-1+"""自回归生成：每次把整段序列送进模型，取最后一个位置的 logits，选出下一个 token 接在后面（第 55 讲）。"""2+import torch3  4+ 5+@torch.no_grad()6+def generate_greedy(model, idx, max_new: int):7+    """idx：[B, T] 的编号。贪心：每步取打分最高的 token。"""8+    for _ in range(max_new):9+        ctx = idx[:, -model.c.T_max:]            # 超过上下文上限时，只保留最后 T_max 个10+        logits = model(ctx)[:, -1, :]            # [B, V]：只要最后一个位置11+        nxt = logits.argmax(dim=-1, keepdim=True)12+        idx = torch.cat([idx, nxt], dim=1)13+    return idx
+```diff
+1+"""自回归生成：每次把整段序列送进模型，取最后一个位置的 logits，选出下一个 token 接在后面（第 55 讲）。"""
+2+import torch
+3+
+4+
+5+@torch.no_grad()
+6+def generate_greedy(model, idx, max_new: int):
+7+    """idx：[B, T] 的编号。贪心：每步取打分最高的 token。"""
+8+    for _ in range(max_new):
+9+        ctx = idx[:, -model.c.T_max:]            # 超过上下文上限时，只保留最后 T_max 个
+10+        logits = model(ctx)[:, -1, :]            # [B, V]：只要最后一个位置
+11+        nxt = logits.argmax(dim=-1, keepdim=True)
+12+        idx = torch.cat([idx, nxt], dim=1)
+13+    return idx
 ```
 
 ## 容易写错的地方
