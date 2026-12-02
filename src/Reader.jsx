@@ -10,6 +10,7 @@ import {ArrowLeft,ArrowRight,ArrowUp,BookOpen,NotebookPen,GraduationCap,MessageC
 import {asset} from './api';
 import {useChat} from './chat';
 import {useQuiz} from './quiz';
+import {trackReading} from './readingPosition.js';
 import QuizPanel from './QuizPanel';
 import {ClipboardCheck} from 'lucide-react';
 import {Modal,NoteCard,Empty,Excerpt} from './shared';
@@ -158,6 +159,7 @@ useEffect(()=>{if(thread.current)thread.current.scrollTop=thread.current.scrollH
   document.addEventListener('selectionchange',changed);window.addEventListener('blur',cancel);window.addEventListener('scroll',clear,true);
   return()=>{document.removeEventListener('mousedown',down);window.removeEventListener('mouseup',up);document.removeEventListener('selectionchange',changed);window.removeEventListener('blur',cancel);window.removeEventListener('scroll',clear,true)}},[]);
 const article=useRef(null),sheetRef=useRef(null);
+useEffect(()=>trackReading(content.current.firstElementChild,'mlxt.reading.v1:'+user+':'+path),[user,path,ch.version]);
 const isRead=b.readIds.includes(ch.id),quiz=useQuiz(path,user,isRead);
 const [readIntro,setReadIntro]=useState(false),[marking,setMarking]=useState(false),[readError,setReadError]=useState('');
 const qualified=!isRead&&quiz.state.streak?.length===5;
