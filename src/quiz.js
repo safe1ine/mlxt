@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
-import {validQuestion,validVerdict} from '../shared/quiz.js';
-import {modes,restoreQuiz,withDraft,applyVerdict,promptOf} from './quizState.js';
+import {validQuestion} from '../shared/quiz.js';
+import {restoreQuiz,withDraft,applyVerdict,promptOf} from './quizState.js';
 
 // Reader 按账号和章节重新挂载；切换工具标签不会中断正在进行的测验。
 export function useQuiz(path,user,isRead){
@@ -16,12 +16,6 @@ export function useQuiz(path,user,isRead){
     try{localStorage.setItem(key,JSON.stringify(s));setWarning('')}
     catch{setWarning('无法保存到此浏览器，刷新后可能丢失本次进度。')}
   }
-  function setMode(mode,ready){
-    const s=latest.current;
-    if(pending.current||!modes.includes(mode)||mode===s.mode)return;
-    setError('');save({...s,mode});
-    if(ready&&!s.drafts[mode]&&(s.drafts[s.mode]||s.history.length))next();
-  }
   function setDraft(draft){const s=latest.current,cur=s.drafts[s.mode];if(cur&&!pending.current)save(withDraft(s,{...cur,draft}))}
   async function run(stage,work){
     if(pending.current)return;
@@ -31,7 +25,7 @@ export function useQuiz(path,user,isRead){
   }
   async function generate(signal){
     const s=latest.current;
-    const type=s.mode;
+    const type='choice';
     const question=await api(path+'/quiz','POST',{action:'question',type,previous:s.history.slice(-8).map(promptOf)},signal);
     if(signal.aborted)return;
     if(!validQuestion(question)||question.type!==type)throw Error('题目格式无效，请重试');
@@ -42,20 +36,14 @@ export function useQuiz(path,user,isRead){
     const s=latest.current,cur=s.drafts[s.mode];if(!cur||!cur.draft.trim())return;
     return run('grade',async signal=>{
       const q=cur.question;
-      let verdict;
-      if(q.type==='choice'){
-        const i=Number(cur.draft);if(!Number.isInteger(i)||i<0||i>=q.options.length)throw Error('请选择一个选项');
-        // 单选的标准答案和每个选项的解析都在出题时由 AI 给出。
-        verdict={correct:i===q.correct,explanation:q.reasons[i]};
-      }else verdict=await api(path+'/quiz','POST',{action:'grade',prompt:q.prompt,reference:q.reference,answer:cur.draft.trim()},signal);
-      if(signal.aborted)return;
-      if(!validVerdict(verdict))throw Error('未取得有效的批改结果，请重试');
+      const i=Number(cur.draft);if(!Number.isInteger(i)||i<0||i>=q.options.length)throw Error('请选择一个选项');
+      const verdict={correct:i===q.correct,explanation:q.reasons[i]};
       const updated=applyVerdict(s,verdict);save(updated);
       if(!verdict.correct||(!isRead&&updated.streak.length===5))return;
       setBusy('generate');await generate(signal);
     });
   }
   function resetStreak(){save({...latest.current,streak:[]})}
-  return {state,resetStreak,busy,error,warning,setMode,setDraft,next,submit};
+  return {state,resetStreak,busy,error,warning,setDraft,next,submit};
 }
 

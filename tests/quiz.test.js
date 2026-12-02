@@ -38,18 +38,12 @@ test('测验需要本章访问权限，题目与解析来自 AI 且不入库',as
   const material=JSON.parse(seen.messages[0].content);assert.deepEqual(material.previous,['旧题']);assert.match(material.material,/首尾相接法/);
   output={...output,correct:9};assert.equal((await post(url,generate,cookie)).statusCode,502);
   output={type:'short',prompt:'如何从图中找到和向量？',reference:'从第一支箭尾连到第二支箭尖'};
-  assert.deepEqual((await post(url,{action:'question',type:'short'},cookie)).json(),output);
-  assert.deepEqual(seen.tools[0].input_schema.properties.type.enum,['short']);assert.deepEqual(seen.tools[0].input_schema.required,['type','prompt','reference']);
-  const grade={action:'grade',prompt:output.prompt,reference:output.reference,answer:'连两个箭头尖'};
-  output={correct:false,explanation:'你连的是两个终点，起点应是第一支箭尾。'};
-  const beforeGrade=calls;assert.deepEqual((await post(url,grade,cookie)).json(),output);assert.equal(calls,beforeGrade+1);
-  assert.equal(JSON.parse(seen.messages[0].content).answer,grade.answer);assert.equal(seen.tool_choice.name,'submit_quiz_verdict');
-  assert.deepEqual(seen.tools.map(tool=>tool.name),['submit_quiz_verdict']);assert.equal(seen.tools[0].input_schema.properties.correct.type,'boolean');
-  output={correct:true,explanation:'正确。'};assert.equal((await post(url,{...grade,answer:'从第一支箭尾连到第二支箭尖'},cookie)).json().correct,true);
-  const call={type:'tool_use',name:'submit_quiz_verdict',input:output};
-  for(const invalid of [[],[{type:'text',text:JSON.stringify(output)}],[{...call,name:'submit_quiz_question'}],[call,call],[{...call,input:{correct:'false',explanation:'错误类型'}}]]){
-    blocks=invalid;const count=calls,response=await post(url,grade,cookie);assert.equal(response.statusCode,502);assert.equal(calls,count+1);assert.ok(!('correct' in response.json()));
+  assert.equal((await post(url,generate,cookie)).statusCode,502);
+  const before=calls;
+  for(const payload of [{action:'question',type:'short'},{action:'grade',prompt:output.prompt,reference:output.reference,answer:'答案'}])assert.equal((await post(url,payload,cookie)).statusCode,400);
+  assert.equal(calls,before);
+  for(const invalid of [[],[{type:'text',text:'题目'}],[{type:'tool_use',name:'submit_quiz_verdict',input:output}]]){
+    blocks=invalid;assert.equal((await post(url,generate,cookie)).statusCode,502);
   }
-  assert.equal((await post(url,{...grade,answer:''},cookie)).statusCode,400);
   assert.deepEqual(db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all().map(x=>x.name),['notes','read_chapters','sessions','users']);
 });
