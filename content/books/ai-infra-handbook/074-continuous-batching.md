@@ -1,4 +1,4 @@
-# Continuous Batching
+# Continuous Batching：原理
 
 本讲要解决的问题：怎么让 GPU 不空等。
 

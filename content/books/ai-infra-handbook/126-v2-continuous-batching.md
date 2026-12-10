@@ -1,4 +1,4 @@
-# Continuous Batching
+# Continuous Batching：实现（v2）
 
 本讲要解决的问题：让多个请求共享一次前向，随到随走。
 

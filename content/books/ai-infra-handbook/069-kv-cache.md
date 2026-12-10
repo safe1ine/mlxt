@@ -1,4 +1,4 @@
-# KV Cache
+# KV Cache：原理
 
 本讲要解决的问题：怎么避免重复计算历史 token。
 
