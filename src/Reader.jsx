@@ -1,4 +1,5 @@
 import React,{useState,useRef,useEffect} from 'react';
+import {createPortal} from 'react-dom';
 import Markdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import remarkGfm from 'remark-gfm';
@@ -14,6 +15,41 @@ import {trackReading} from './readingPosition.js';
 import QuizPanel from './QuizPanel';
 import {ClipboardCheck} from 'lucide-react';
 import {Modal,NoteCard,Empty,Excerpt} from './shared';
+
+// 以正文末行刚好露出时的位置为终点；显示进度和点击跳转使用同一段滚动范围。
+function chapterScrollEnd(body,bar){
+  return Math.max(0,window.scrollY+body.getBoundingClientRect().bottom-window.innerHeight+(bar?.offsetHeight||0));
+}
+
+function ReadingProgress({host,content,toolbar,mobile}) {
+  const [percent,setPercent]=useState(0);
+  useEffect(()=>{
+    const body=content.current,bar=toolbar.current;
+    if(!host||!body)return;
+    let frame=0;
+    function measure(){
+      frame=0;
+      const y=Math.max(0,window.scrollY);
+      const end=chapterScrollEnd(body,bar);
+      setPercent(end-y<=1?100:Math.min(99,Math.round(100*y/end)));
+    }
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(measure)};
+    const observer=new ResizeObserver(schedule);
+    observer.observe(body);if(bar)observer.observe(bar);
+    window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);
+    schedule();
+    return ()=>{observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);cancelAnimationFrame(frame)};
+  },[host,content,toolbar,mobile]);
+  function seek(e){
+    if(!content.current)return;
+    const end=chapterScrollEnd(content.current,toolbar.current);
+    if(end>1)window.scrollTo({top:end*e.currentTarget.valueAsNumber/100,behavior:'instant'});
+  }
+  return host&&createPortal(<div className="relative outline-primary has-[:focus-visible]:outline-2" title={'本章阅读进度：'+percent+'%，点击或拖动跳转'}>
+    <progress aria-hidden="true" className="progress progress-primary block h-[3px] w-full rounded-none" max={100} value={percent}/>
+    <input type="range" className="absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 cursor-pointer appearance-none opacity-0 [&::-webkit-slider-thumb]:w-0 [&::-webkit-slider-thumb]:appearance-none [&::-moz-range-thumb]:w-0" aria-label="本章阅读进度" aria-valuetext={percent+'%'} min={0} max={100} value={percent} onChange={seek}/>
+  </div>,host);
+}
 
 function ChapterOutline({article,chapter,onJump}) {
   const [items,setItems]=useState([]),[active,setActive]=useState(0);
@@ -102,7 +138,7 @@ const toolTabs=[['ai','助教',GraduationCap],['notes','笔记',NotebookPen],['q
 const ChapterBody=React.memo(Render);
 const toneOf=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.codePointAt(0))>>>0;return h%TONES};
 function noteRanges(root,note,version){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node,all='',nodes=[];while(node=walker.nextNode()){nodes.push([all.length,node]);all+=node.textContent}let start=note.offset;if(note.version!==version||start==null||all.slice(start,start+note.quote.length)!==note.quote){const hits=[];for(let pos=all.indexOf(note.quote);pos>=0;pos=all.indexOf(note.quote,pos+1)){if((!note.prefix||all.slice(0,pos).endsWith(note.prefix))&&(!note.suffix||all.slice(pos+note.quote.length).startsWith(note.suffix)))hits.push(pos)}if(hits.length!==1)return [];start=hits[0]}const end=start+note.quote.length;const a=nodes.find(([off,t])=>off+t.length>start),b=nodes.find(([off,t])=>off+t.length>=end);if(!a||!b)return [];const r=new Range();r.setStart(a[1],start-a[0]);r.setEnd(b[1],end-b[0]);return [r]}
-export default function Reader({b,ch,user,notes,add,remove,notify,aiReady,path,markRead}){const [tab,setTab]=useState('ai');const [sel,setSel]=useState(null);const [draft,setDraft]=useState(null);const [text,setText]=useState('');const [prompt,setPrompt]=useState('');const [quoted,setQuoted]=useState('');const {messages,busy,send:ask,clear:clearChat,warning:chatWarning}=useChat(path,user);const [confirmClear,setConfirmClear]=useState(false);const [saving,setSaving]=useState(false);const content=useRef(null),input=useRef(null),thread=useRef(null),side=useRef(null);const noteHits=useRef([]),noteList=useRef(null),targetCard=useRef(null),[jump,setJump]=useState(null);const index=b.chapters.findIndex(c=>c.id===ch.id);const noteKey=notes.map(n=>n.id).join(',');useEffect(()=>{if(!globalThis.CSS?.highlights||!globalThis.Highlight)return;const groups=new Map(),entries=[];for(const n of notes){const rs=noteRanges(content.current,n,ch.version);if(!rs.length)continue;entries.push({note:n,range:rs[0]});const t=toneOf(n.id);groups.set(t,[...(groups.get(t)||[]),...rs])}noteHits.current=entries;for(const [t,rs] of groups)CSS.highlights.set('note-'+t,new Highlight(...rs));return()=>{for(const t of groups.keys())CSS.highlights.delete('note-'+t)}},[noteKey]);
+export default function Reader({b,ch,user,notes,add,remove,notify,aiReady,path,markRead,progressHost}){const [tab,setTab]=useState('ai');const [sel,setSel]=useState(null);const [draft,setDraft]=useState(null);const [text,setText]=useState('');const [prompt,setPrompt]=useState('');const [quoted,setQuoted]=useState('');const {messages,busy,send:ask,clear:clearChat,warning:chatWarning}=useChat(path,user);const [confirmClear,setConfirmClear]=useState(false);const [saving,setSaving]=useState(false);const content=useRef(null),input=useRef(null),thread=useRef(null),side=useRef(null);const noteHits=useRef([]),noteList=useRef(null),targetCard=useRef(null),[jump,setJump]=useState(null);const index=b.chapters.findIndex(c=>c.id===ch.id);const noteKey=notes.map(n=>n.id).join(',');useEffect(()=>{if(!globalThis.CSS?.highlights||!globalThis.Highlight)return;const groups=new Map(),entries=[];for(const n of notes){const rs=noteRanges(content.current,n,ch.version);if(!rs.length)continue;entries.push({note:n,range:rs[0]});const t=toneOf(n.id);groups.set(t,[...(groups.get(t)||[]),...rs])}noteHits.current=entries;for(const [t,rs] of groups)CSS.highlights.set('note-'+t,new Highlight(...rs));return()=>{for(const t of groups.keys())CSS.highlights.delete('note-'+t)}},[noteKey]);
 useEffect(()=>{
   const el=content.current,registry=globalThis.CSS?.highlights;
   if(!el||!registry||!globalThis.Highlight)return;
@@ -158,7 +194,7 @@ useEffect(()=>{if(thread.current)thread.current.scrollTop=thread.current.scrollH
   document.addEventListener('mousedown',down);window.addEventListener('mouseup',up);
   document.addEventListener('selectionchange',changed);window.addEventListener('blur',cancel);window.addEventListener('scroll',clear,true);
   return()=>{document.removeEventListener('mousedown',down);window.removeEventListener('mouseup',up);document.removeEventListener('selectionchange',changed);window.removeEventListener('blur',cancel);window.removeEventListener('scroll',clear,true)}},[]);
-const article=useRef(null),sheetRef=useRef(null);
+const article=useRef(null),sheetRef=useRef(null),toolbar=useRef(null);
 useEffect(()=>trackReading(content.current.firstElementChild,'mlxt.reading.v1:'+user+':'+path),[user,path,ch.version]);
 const isRead=b.readIds.includes(ch.id),quiz=useQuiz(path,user,isRead);
 const [readIntro,setReadIntro]=useState(false),[marking,setMarking]=useState(false),[readError,setReadError]=useState('');
@@ -227,6 +263,7 @@ const toolsPanel=(      <section ref={side} className="card flex-1 min-h-0 min-w
       </form></>}
       </div></section>);
 return <div>
+  <ReadingProgress host={progressHost} content={content} toolbar={toolbar} mobile={mobile}/>
   <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(16rem,1fr)]">
     <section ref={article} className="card min-w-0 bg-base-100 shadow-sm [&_:is(h1,h2,h3)]:scroll-mt-4"><div className="card-body gap-4 sm:p-8">
       <div className="flex items-center justify-between gap-3"><h1 className="card-title min-w-0 break-words text-2xl sm:text-3xl">{ch.title}</h1>
@@ -238,7 +275,7 @@ return <div>
       </footer></div></section>
     {!mobile&&<aside className="sticky top-20 flex h-[calc(100dvh-6rem)] min-w-0 flex-col gap-4"><ChapterOutline article={article} chapter={ch}/>{toolsPanel}</aside>}
   </div>
-  {mobile&&<div className="sticky bottom-0 z-20 flex justify-center bg-base-100 p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] shadow-sm"><div className="join">
+  {mobile&&<div ref={toolbar} className="sticky bottom-0 z-20 flex justify-center bg-base-100 p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] shadow-sm"><div className="join">
     <button className="btn btn-sm join-item" onClick={()=>setSheet('outline')}>内容目录</button>{toolTabs.map(([v,label])=><button key={v} className="btn btn-sm join-item" onClick={()=>focusPanel(v)}>{v==='notes'?'本章笔记':label}</button>)}
   </div></div>}
   {mobile&&sheet&&<dialog ref={sheetRef} className="modal modal-bottom" aria-label={sheet==='outline'?'内容目录':'章节工具'} onCancel={()=>setSheet(null)}>

@@ -139,6 +139,7 @@ function App() {
   return <Workspace key={user.id} user={user} logout={()=>setUser(null)}/>;
 }
 function Workspace({user,logout}){
+  const [progressHost,setProgressHost]=useState(null);
   const [route,setRoute]=useState(location.hash.slice(1)||'/shelf');
   const shelf=useResource('/books'),progress=useResource('/read-progress');
   const [marked,setMarked]=useState([]);
@@ -160,7 +161,9 @@ function Workspace({user,logout}){
     <header className="sticky top-0 z-30 bg-base-100 shadow-xs"><div className="navbar mx-auto h-16 max-w-[1440px] gap-2 px-4 sm:px-6 xl:px-8">
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-5">
         <a className="shrink-0" href="#/shelf" aria-label="茉莉学堂，返回书架"><Brand/></a>
-        {b&&<HeaderPicker book={b} items={books}/>}
+        {b&&(cid?<a href={href(b)} className="btn btn-sm min-w-0 max-w-48 justify-between" aria-label={'返回《'+b.title+'》章节列表'} title={'返回《'+b.title+'》章节列表'}>
+          <span className="truncate">{b.title}</span>
+        </a>:<HeaderPicker book={b} items={books}/>)}
         {b&&ch&&<HeaderPicker book={b} chapter={ch} items={b.chapters} groups={b.groups}/>} 
       </div>
 
@@ -170,8 +173,8 @@ function Workspace({user,logout}){
           <li><button onClick={async()=>{try{await api('/auth/logout','POST');logout();go('/shelf')}catch(e){setToast(e.message)}}}><HugeiconsIcon icon={Logout01Icon} size={17} aria-hidden="true"/>登出</button></li>
         </ul>
       </div>
-    </div></header>
-    <main className={'mx-auto w-full max-w-[1440px] px-4 sm:px-6 xl:px-8 '+(ch?'py-4':'py-4 sm:py-6 xl:py-8')}>{loadError?<div role="alert" className="alert">{loadError}<button className="btn" onClick={()=>location.reload()}>重试</button></div>:!progress.data||!shelf.data||(path&&!b)||(chapterPath&&(!ch||!record.data))?<p>正在加载…</p>:b?(ch?<Reader key={chapterPath} {...{b,ch,notes,add,markRead}} user={user.id} aiReady={user.aiReady} path={chapterPath} remove={setDeleting} notify={setToast}/>:<Series userId={user.id} key={b.id} b={b} aiReady={user.aiReady}/>):<Shelf books={books}/>}</main>
+    </div><div ref={setProgressHost}/></header>
+    <main className={'mx-auto w-full max-w-[1440px] px-4 sm:px-6 xl:px-8 '+(ch?'py-4':'py-4 sm:py-6 xl:py-8')}>{loadError?<div role="alert" className="alert">{loadError}<button className="btn" onClick={()=>location.reload()}>重试</button></div>:!progress.data||!shelf.data||(path&&!b)||(chapterPath&&(!ch||!record.data))?<p>正在加载…</p>:b?(ch?<Reader key={chapterPath} {...{b,ch,notes,add,markRead,progressHost}} user={user.id} aiReady={user.aiReady} path={chapterPath} remove={setDeleting} notify={setToast}/>:<Series userId={user.id} key={b.id} b={b} aiReady={user.aiReady}/>):<Shelf books={books}/>}</main>
     {deleting&&<Modal title="删除这条笔记？" close={()=>setDeleting(null)}><p>删除后无法恢复，章节原文不会改变。</p><div className="modal-action"><button className="btn" onClick={()=>setDeleting(null)}>保留笔记</button><button className="btn btn-error" onClick={async()=>{try{await api('/notes/'+deleting,'DELETE');editNotes(list=>list.filter(n=>n.id!==deleting));setDeleting(null);setToast('笔记已删除')}catch(e){setToast(e.message)}}}>确认删除</button></div></Modal>}
     {toast&&<div className="toast toast-center z-40"><div className="alert alert-success" role="status"><Check size={15}/>{toast}</div></div>}
   </div>;
