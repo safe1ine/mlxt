@@ -1,0 +1,63 @@
+{
+  "id": "b2b-operator",
+  "title": "B2B 业务操盘课：从行业运营到 ToB 获客",
+  "desc": "面向 B2B 市场、行业运营、产品经理与创业者，从行业认知、需求与数据出发，进入 ToB 低成本获客与广告投放，最后落到管理者的选人、带团队与经营决策。收录知乎专栏《进击的创业者》已发布的 9 篇实战文章，约 7.3 万字、115 张图表；行业运营系列原计划 10 周目，本课程为已发布部分。",
+  "order": 9,
+  "cover": "cover.webp",
+  "groups": [
+    {
+      "id": "m1",
+      "title": "模块一 行业运营：看懂一个行业",
+      "chapters": [
+        {
+          "id": "101",
+          "file": "101-industry-ops-1.md"
+        },
+        {
+          "id": "102",
+          "file": "102-industry-ops-2.md"
+        },
+        {
+          "id": "103",
+          "file": "103-industry-ops-3.md"
+        },
+        {
+          "id": "104",
+          "file": "104-industry-ops-4.md"
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "title": "模块二 ToB 市场营销：从价值到获客",
+      "chapters": [
+        {
+          "id": "201",
+          "file": "201-tob-marketing-1.md"
+        },
+        {
+          "id": "202",
+          "file": "202-tob-marketing-2.md"
+        },
+        {
+          "id": "203",
+          "file": "203-tob-marketing-3.md"
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "title": "模块三 管理与经营：从业务到组织",
+      "chapters": [
+        {
+          "id": "301",
+          "file": "301-manager-1.md"
+        },
+        {
+          "id": "302",
+          "file": "302-principles.md"
+        }
+      ]
+    }
+  ]
+}
