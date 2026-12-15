@@ -12,17 +12,21 @@
 
 ## 设计：量化什么，怎么量化
 
-**量化哪些权重。**只量化每层的 7 个线性层（q、k、v、o 投影和 FFN 的 3 个矩阵），它们占了 28 层权重的绝大部分。嵌入表是查表，不做矩阵乘，量化它省的是内存而不是计算；输出层直接决定 15 万个词的打分，对误差最敏感；RMSNorm 的缩放只有二十几万个（28 层 × 2 × 4096）。这三样都保持原样。
+**量化哪些权重**。只量化每层的 7 个线性层（q、k、v、o 投影和 FFN 的 3 个矩阵），它们占了 28 层权重的绝大部分。嵌入表是查表，不做矩阵乘，量化它省的是内存而不是计算；输出层直接决定 15 万个词的打分，对误差最敏感；RMSNorm 的缩放只有二十几万个（28 层 × 2 × 4096）。这三样都保持原样。
 
-**一个 scale 管多少个数。**INT8 只有 −127 到 127 这 255 个整数（对称量化，不用 −128），要用一个 scale 把它们映射回实数。scale 管得越细，误差越小，存 scale 的开销越大（第 90 讲）。这里每个**输出通道**（权重矩阵的每一行）一个 scale：q_proj 是 [2048, 1024]，就有 2048 个 scale，平均每 1024 个权重多存 4 字节，开销 0.4%。
+**一个 scale 管多少个数**。INT8 只有 −127 到 127 这 255 个整数（对称量化，不用 −128），要用一个 scale 把它们映射回实数。scale 管得越细，误差越小，存 scale 的开销越大（第 90 讲）。这里每个**输出通道**（权重矩阵的每一行）一个 scale：`q_proj` 是 [2048, 1024]，就有 2048 个 scale，平均每 1024 个权重多存 4 字节，开销 0.4%。
 
-按行取 scale 还有一个好处：矩阵乘的结果可以先算、后缩放。y 的第 j 个输出 = x · W[j] = x · (q[j] × s_j) = (x · q[j]) × s_j。所以
+按行取 scale 还有一个好处：矩阵乘的结果可以先算、后缩放。y 的第 j 个输出 = x · W[j] = x · (q[j] × $s_j$) = (x · q[j]) × $s_j$。所以
 
-> **公式**：y = x · Wᵀ = (x · qᵀ) ⊙ s　　s 是每个输出通道的 scale，⊙ 按列相乘
+$$
+y=x\cdot W^{\mathsf{T}}=(x\cdot q^{\mathsf{T}})\odot s
+$$
+
+其中 $s$ 是每个输出通道的 scale，$\odot$ 表示按列相乘。
 
 不用先把整个矩阵还原成 FP32，只需要在矩阵乘之后，对每一列乘一个数。
 
-**每个通道的 scale 怎么定。**最简单的对称量化：s = 这一行的最大绝对值 ÷ 127，每个权重除以 s 再四舍五入。最大的那个数正好映射到 ±127，其余的数按比例落在中间（第 90 讲的 RTN，round-to-nearest）。
+**每个通道的 scale 怎么定**。最简单的对称量化：s = 这一行的最大绝对值 ÷ 127，每个权重除以 s 再四舍五入。最大的那个数正好映射到 ±127，其余的数按比例落在中间（第 90 讲的 RTN，round-to-nearest）。
 
 ## quant.py
 
@@ -88,8 +92,40 @@ def quantize_model(w):
 
 *图 129-2 model.py 和 v3 的差别：只是把 7 个线性层的矩阵乘换成 linear()，计算的结构一点没变。*
 
-```
-1 """Qwen3 的前向计算：只用 torch 的基本运算，一层一层写出来。"""2 import torch3+from quant import linear4  5  …… 省略 23 行没变的代码29         c, w, p = self.cfg, self.w, f"model.layers.{i}.self_attn."30         T = x.shape[0]31+        q = linear(x, w[p + "q_proj.weight"]).view(T, c.num_heads, c.head_dim)32+        k = linear(x, w[p + "k_proj.weight"]).view(T, c.num_kv_heads, c.head_dim)33+        v = linear(x, w[p + "v_proj.weight"]).view(T, c.num_kv_heads, c.head_dim)30-        q = (x @ w[p + "q_proj.weight"].T).view(T, c.num_heads, c.head_dim)31-        k = (x @ w[p + "k_proj.weight"].T).view(T, c.num_kv_heads, c.head_dim)32-        v = (x @ w[p + "v_proj.weight"].T).view(T, c.num_kv_heads, c.head_dim)34         q = rms_norm(q, w[p + "q_norm.weight"], c.rms_eps)        # Qwen3 在 RoPE 之前对 q、k 各做一次 RMSNorm35         k = rms_norm(k, w[p + "k_norm.weight"], c.rms_eps)…… 省略 2 行没变的代码38         for a, b, cache in segs:                                 # 注意力按请求分开算：各看各的上下文39             out[a:b] = self.attend(i, q[a:b], k[a:b], v[a:b], pos[a:b], cache)40+        return linear(out.reshape(T, -1), w[p + "o_proj.weight"])39-        return out.reshape(T, -1) @ w[p + "o_proj.weight"].T41  42     def attend(self, i, q, k, v, pos, cache):…… 省略 11 行没变的代码54     def mlp(self, i, x):55         w, p = self.w, f"model.layers.{i}.mlp."56+        gate, up = linear(x, w[p + "gate_proj.weight"]), linear(x, w[p + "up_proj.weight"])57+        return linear(torch.nn.functional.silu(gate) * up, w[p + "down_proj.weight"])   # SwiGLU（第 38 讲）55-        gate, up = x @ w[p + "gate_proj.weight"].T, x @ w[p + "up_proj.weight"].T56-        return (torch.nn.functional.silu(gate) * up) @ w[p + "down_proj.weight"].T   # SwiGLU（第 38 讲）58  59     @torch.no_grad()…… 省略 12 行没变的代码
+```diff
+   1  """Qwen3 的前向计算：只用 torch 的基本运算，一层一层写出来。"""
+   2  import torch
++  3  from quant import linear
+   4
+   5
+…… 省略 23 行没变的代码
+  29          c, w, p = self.cfg, self.w, f"model.layers.{i}.self_attn."
+  30          T = x.shape[0]
++ 31          q = linear(x, w[p + "q_proj.weight"]).view(T, c.num_heads, c.head_dim)
++ 32          k = linear(x, w[p + "k_proj.weight"]).view(T, c.num_kv_heads, c.head_dim)
++ 33          v = linear(x, w[p + "v_proj.weight"]).view(T, c.num_kv_heads, c.head_dim)
+- 30          q = (x @ w[p + "q_proj.weight"].T).view(T, c.num_heads, c.head_dim)
+- 31          k = (x @ w[p + "k_proj.weight"].T).view(T, c.num_kv_heads, c.head_dim)
+- 32          v = (x @ w[p + "v_proj.weight"].T).view(T, c.num_kv_heads, c.head_dim)
+  34          q = rms_norm(q, w[p + "q_norm.weight"], c.rms_eps)        # Qwen3 在 RoPE 之前对 q、k 各做一次 RMSNorm
+  35          k = rms_norm(k, w[p + "k_norm.weight"], c.rms_eps)
+…… 省略 2 行没变的代码
+  38          for a, b, cache in segs:                                 # 注意力按请求分开算：各看各的上下文
+  39              out[a:b] = self.attend(i, q[a:b], k[a:b], v[a:b], pos[a:b], cache)
++ 40          return linear(out.reshape(T, -1), w[p + "o_proj.weight"])
+- 39          return out.reshape(T, -1) @ w[p + "o_proj.weight"].T
+  41
+  42      def attend(self, i, q, k, v, pos, cache):
+…… 省略 11 行没变的代码
+  54      def mlp(self, i, x):
+  55          w, p = self.w, f"model.layers.{i}.mlp."
++ 56          gate, up = linear(x, w[p + "gate_proj.weight"]), linear(x, w[p + "up_proj.weight"])
++ 57          return linear(torch.nn.functional.silu(gate) * up, w[p + "down_proj.weight"])   # SwiGLU（第 38 讲）
+- 55          gate, up = x @ w[p + "gate_proj.weight"].T, x @ w[p + "up_proj.weight"].T
+- 56          return (torch.nn.functional.silu(gate) * up) @ w[p + "down_proj.weight"].T   # SwiGLU（第 38 讲）
+  58
+  59      @torch.no_grad()
+…… 省略 12 行没变的代码
 ```
 
 ## 结果和 HuggingFace 不再完全一样
@@ -98,7 +134,7 @@ def quantize_model(w):
 
 *图 129-3 v4 的检查：4 条里 3 条仍然逐 token 一致；中文那条在中途开始不同。*
 
-```
+```text
 一致：'The capital of France is' → ' Paris. The capital of Italy is Rome. The capital of Spain is Madrid. The capital of China is Beijing. The capital of Japan is Tokyo. The capital'
 一致：'def fibonacci(n):' → '\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n'
 不一致：'一个推理引擎由哪几部分组成？' → '它如何运作？  请提供一个例子，说明如何使用它来解决一个实际问题。\n答案：  1. 逻辑推理引擎由'
@@ -108,7 +144,7 @@ v4：3/4 条与 HuggingFace 逐 token 一致
 
 *图 129-4 不一致的那一条，前 25 个 token 和 HuggingFace 相同，第 26 个开始走上了另一条路。*
 
-```
+```text
 'The capital of France is'：32 个 token 全部相同
 'def fibonacci(n):'：32 个 token 全部相同
 '一个推理引擎由哪几部分组成？'：前 25 个 token 相同，第 26 个开始不同（HuggingFace '问题：某'，INT8 '1. '）
@@ -121,23 +157,24 @@ v4：3/4 条与 HuggingFace 逐 token 一致
 
 *图 129-5 线性层权重从 1680 MiB 降到 421 MiB；128 步里最高分的 token 全部相同，平均 KL 散度 0.0011；但在 CPU 上，INT8 版本反而慢了约 20%。*
 
-```
+```text
 线性层权重：FP32 1680 MiB → INT8 421 MiB（3.99 倍）
 128 步里最高分 token 相同的比例 100.0%，平均 KL 散度 0.0011
 FP32：单请求生成 64 个 token 用时 4.27 s
 INT8：单请求生成 64 个 token 用时 5.11 s
 ```
 
-**内存：3.99 倍。**线性层从 1680 MiB 降到 421 MiB，多出来的 0.01 是 scale 的开销。嵌入表和输出层（各 593 MiB，FP32）没有量化，整个模型从约 2.8 GiB 降到约 1.6 GiB。
+**内存：3.99 倍**。线性层从 1680 MiB 降到 421 MiB，多出来的 0.01 是 scale 的开销。嵌入表和输出层（各 593 MiB，FP32）没有量化，整个模型从约 2.8 GiB 降到约 1.6 GiB。
 
-**精度：几乎没有损失。**128 步里每一步的最高分 token 都相同，平均 KL 散度 0.0011：两个模型给出的概率分布几乎重合。每通道 INT8 对 Qwen3-0.6B 这样的模型足够精确；第 91 讲说过，真正难量化的是有离群激活的大模型，或者 4 位这样更低的位宽。
+**精度：几乎没有损失**。128 步里每一步的最高分 token 都相同，平均 KL 散度 0.0011：两个模型给出的概率分布几乎重合。每通道 INT8 对 Qwen3-0.6B 这样的模型足够精确；第 91 讲说过，真正难量化的是有离群激活的大模型，或者 4 位这样更低的位宽。
 
-**速度：反而慢了。**单请求生成 64 个 token，FP32 用 4.27 s，INT8 用 5.11 s。原因就在 `linear()` 那一行：每次矩阵乘之前，都要把 int8 的矩阵转换成一份临时的 FP32 矩阵。转换本身要读 1 字节、写 4 字节，再由矩阵乘读一遍这 4 字节，比直接读 FP32 的权重还多了一道工序。
+**速度：反而慢了**。单请求生成 64 个 token，FP32 用 4.27 s，INT8 用 5.11 s。原因就在 `linear()` 那一行：每次矩阵乘之前，都要把 int8 的矩阵转换成一份临时的 FP32 矩阵。转换本身要读 1 字节、写 4 字节，再由矩阵乘读一遍这 4 字节，比直接读 FP32 的权重还多了一道工序。
 
 量化要变快，前提是**计算时直接读 int8**：在 GPU 上，一个融合的 kernel 把 int8 权重从显存读进片上，在寄存器里换算成 BF16 再做乘加（第 83、91 讲），显存只读了四分之一（相对 FP32）或一半（相对 BF16）的字节，decode 才能跟着快起来。这需要专门写 kernel，第 18 篇看 vLLM 时会碰到（原文写第 17 篇/nano-vllm；本书第 17 篇读 nano-vllm，融合 kernel 主要在 18 篇的 vLLM 部分）。我们这一版拿到的是内存的收益：同样的内存，可以把省下来的约 1.2 GiB 给块池，多放约 360 个块。
 
 > **要点**
-> 每通道的 INT8 权重量化：每一行一个 scale = 最大绝对值 ÷ 127，矩阵乘时先算 x · qᵀ 再按列乘 scale。线性层内存降到四分之一，Qwen3-0.6B 的打分几乎不变。但在没有专门 kernel 时，每次计算都要把 int8 转回浮点，速度反而变慢；量化的速度收益要靠“直接读 int8 的 kernel”才能兑现。
+>
+> 每通道的 INT8 权重量化：每一行一个 scale = 最大绝对值 ÷ 127，矩阵乘时先算 $x\cdot q^{\mathsf{T}}$ 再按列乘 scale。线性层内存降到四分之一，Qwen3-0.6B 的打分几乎不变。但在没有专门 kernel 时，每次计算都要把 int8 转回浮点，速度反而变慢；量化的速度收益要靠“直接读 int8 的 kernel”才能兑现。
 
 ## 回顾
 

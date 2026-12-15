@@ -33,11 +33,11 @@
 
 **模型执行**（model.py、weights.py、config.py）：把权重文件读进来，按 Qwen3 的结构一层一层地算。这是唯一碰矩阵运算的地方，其余部分都是“组织工作”。
 
-**状态**（kv_cache.py，之后换成 block_manager.py）：每个请求已经算过的 K、V 存在哪里、怎么读写。
+**状态**（`kv_cache.py`，之后换成 `block_manager.py`）：每个请求已经算过的 K、V 存在哪里、怎么读写。
 
 **调度**（scheduler.py、sequence.py）：每一步谁进 batch，谁等待，谁被抢占。
 
-**内存管理**（block_manager.py）：KV 的空间怎么分配、回收、共享。
+**内存管理**（`block_manager.py`）：KV 的空间怎么分配、回收、共享。
 
 **加速手段**（quant.py、spec.py）：在不改变上面结构的前提下，让每一步更省或者一步干更多的活。
 
@@ -48,9 +48,9 @@
 | 版本 | 讲 | 解决什么问题 | 主要改动 |
 | --- | --- | --- | --- |
 | v0 | 第 124 讲 | 先让模型跑起来：从权重文件算出第一个 token | 新写 config.py、weights.py、model.py、engine.py |
-| v1 | 第 125 讲 | v0 每生成一个 token 都把整段重算一遍 | 新增 kv_cache.py；模型分出 prefill 和 decode |
+| v1 | 第 125 讲 | v0 每生成一个 token 都把整段重算一遍 | 新增 `kv_cache.py`；模型分出 prefill 和 decode |
 | v2 | 第 126 讲 | 一次只服务一个请求，硬件大部分时间闲着 | 新增 sequence.py、scheduler.py；引擎改成 step() 循环 |
-| v3 | 第 127、128 讲 | 每个请求按最大长度预留 KV，放不下几个请求；相同的前缀重复计算 | 新增 block_manager.py，取代 kv_cache.py |
+| v3 | 第 127、128 讲 | 每个请求按最大长度预留 KV，放不下几个请求；相同的前缀重复计算 | 新增 `block_manager.py`，取代 `kv_cache.py` |
 | v4 | 第 129 讲 | 权重太占内存 | 新增 quant.py |
 | v5 | 第 130 讲 | decode 每步只出一个 token | 新增 spec.py |
 
@@ -60,13 +60,14 @@
 
 ## 为什么这样选
 
-**模型：Qwen3-0.6B。**它是一个结构完整的现代大模型：RMSNorm、RoPE、GQA（16 个查询头、8 个 KV 头）、SwiGLU，和第 36–39 讲讲的一样；28 层，每层 1024 维，权重约 1.5 GB，一台笔记本就放得下。用真实模型，生成的是有意义的文字，量化和投机解码的效果也看得出来。
+**模型：Qwen3-0.6B**。它是一个结构完整的现代大模型：RMSNorm、RoPE、GQA（16 个查询头、8 个 KV 头）、SwiGLU，和第 36–39 讲讲的一样；28 层，每层 1024 维，权重约 1.5 GB，一台笔记本就放得下。用真实模型，生成的是有意义的文字，量化和投机解码的效果也看得出来。
 
-**设备：CPU，FP32。**这一篇的数字都是在一台 Apple M2（16 GB 内存）上用 CPU 跑出来的。选 FP32 不是为了快，而是为了**能和 HuggingFace 逐 token 比对**：同样的精度、同样的算法，两边算出的每个 token 都应该一模一样，任何一处写错都会立刻暴露。代价是速度：后面每一讲的绝对数字都比 GPU 慢一两个数量级，我们关心的是版本之间的相对变化，以及这些变化能不能用前面讲的原理解释。
+**设备：CPU，FP32**。这一篇的数字都是在一台 Apple M2（16 GB 内存）上用 CPU 跑出来的。选 FP32 不是为了快，而是为了**能和 HuggingFace 逐 token 比对**：同样的精度、同样的算法，两边算出的每个 token 都应该一模一样，任何一处写错都会立刻暴露。代价是速度：后面每一讲的绝对数字都比 GPU 慢一两个数量级，我们关心的是版本之间的相对变化，以及这些变化能不能用前面讲的原理解释。
 
-**只用最基本的工具。**模型前向只用 torch 的矩阵乘法、逐元素运算和 softmax，不用 `torch.nn` 的模块，也不用 FlashAttention；分词直接用模型自带的 tokenizer.json。这样每一行代码都能讲清楚在算什么。CUDA kernel、CUDA Graph、张量并行这些“工业级”的部分，留到第 17、18 篇读 nano-vllm、vLLM 时再看。
+**只用最基本的工具**。模型前向只用 torch 的矩阵乘法、逐元素运算和 softmax，不用 `torch.nn` 的模块，也不用 FlashAttention；分词直接用模型自带的 tokenizer.json。这样每一行代码都能讲清楚在算什么。CUDA kernel、CUDA Graph、张量并行这些“工业级”的部分，留到第 17、18 篇读 nano-vllm、vLLM 时再看。
 
 > **要点**
+>
 > 推理引擎的骨架是一个循环：调度器决定这一步 batch 里有谁，为它们准备好 KV 的空间，把这一步要算的 token 拼成一批送进模型，采样出下一个 token，更新每个请求的状态。前面讲的各种优化，都是在这个循环的某一步上做文章。
 
 ## 搭好环境
@@ -107,7 +108,7 @@ miniinfer/
 
 *图 123-2 v5（带投机解码）的检查结果：4 条提示都和 HuggingFace 逐 token 一致。*
 
-```
+```text
 一致：'The capital of France is' → ' Paris. The capital of Italy is Rome. The capital of Spain is Madrid. The capital of China is Beijing. The capital of Japan is Tokyo. The capital'
 一致：'def fibonacci(n):' → '\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n'
 一致：'一个推理引擎由哪几部分组成？' → '它如何运作？  请提供一个例子，说明如何使用它来解决一个实际问题。\n答案：  问题：某公司需要为员工'

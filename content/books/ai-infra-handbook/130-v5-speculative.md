@@ -26,17 +26,17 @@
 
 ## 设计：一次前向怎么验证
 
-草稿接在最后一个真实 token 后面，一起送进模型。设最后一个真实 token 是 t，草稿是 d₁ d₂ d₃ d₄，送进去的就是 5 个 token：t d₁ d₂ d₃ d₄，位置连续。模型对这 5 个位置各给出一个“下一个 token”的贪心预测 p₀ … p₄：
+草稿接在最后一个真实 token 后面，一起送进模型。设最后一个真实 token 是 t，草稿是 $d_1$ $d_2$ $d_3$ $d_4$，送进去的就是 5 个 token：t $d_1$ $d_2$ $d_3$ $d_4$，位置连续。模型对这 5 个位置各给出一个“下一个 token”的贪心预测 $p_0$ … $p_4$：
 
-- p₀ 是看完 t 之后的预测。如果 p₀ = d₁，说明草稿第一个猜对了。
-- p₁ 是看完 t d₁ 之后的预测。如果前面猜对了，而且 p₁ = d₂，第二个也猜对了。
+- $p_0$ 是看完 t 之后的预测。如果 $p_0$ = $d_1$，说明草稿第一个猜对了。
+- $p_1$ 是看完 t $d_1$ 之后的预测。如果前面猜对了，而且 $p_1$ = $d_2$，第二个也猜对了。
 - 依此类推，直到第一个不一致的位置。
 
-假设 d₁、d₂ 对了，d₃ 错了：这一步接受 d₁、d₂，再加上 p₂（模型在“看完 t d₁ d₂”之后真正想要的 token），一共新增 **3 个** token。全猜错也有 p₀，至少和不投机一样多出 1 个。
+假设 $d_1$、$d_2$ 对了，$d_3$ 错了：这一步接受 $d_1$、$d_2$，再加上 $p_2$（模型在“看完 t $d_1$ $d_2$”之后真正想要的 token），一共新增 **3 个** token。全猜错也有 $p_0$，至少和不投机一样多出 1 个。
 
 为什么结果和不投机完全一样？因为每个被接受的 token，都是模型在“同样的前缀”下的贪心选择，和一步一步生成时选的完全相同（第 96 讲）。
 
-**KV 怎么办。**这一步把 5 个位置的 K、V 都写进了缓存。被接受的位置（t、d₁、d₂）的 K、V 是正确的；被拒绝的位置（d₃、d₄）写进去的是错的。不需要专门去删：把 `num_computed` 只推进到被接受的位置，那两格就算作“没写过”，下一步会被新的 token 覆盖。这就是投机解码的“回滚”，在分页的块里只是一个数的事。
+**KV 怎么办**。这一步把 5 个位置的 K、V 都写进了缓存。被接受的位置（t、$d_1$、$d_2$）的 K、V 是正确的；被拒绝的位置（$d_3$、$d_4$）写进去的是错的。不需要专门去删：把 `num_computed` 只推进到被接受的位置，那两格就算作“没写过”，下一步会被新的 token 覆盖。这就是投机解码的“回滚”，在分页的块里只是一个数的事。
 
 ## spec.py
 
@@ -90,16 +90,54 @@ def verify(draft, pred):
 
 *图 130-2 model.py 和 v4 的差别：forward 可以指定返回哪些位置的打分，默认仍是每个请求的最后一个位置。*
 
-```
-…… 省略 57 行没变的代码58  59     @torch.no_grad()60+    def forward(self, tokens, pos, segs, out_idx=None):60-    def forward(self, tokens, pos, segs):61         # tokens、pos: batch 里所有请求的新 token 和它们的位置，拼成一维 [N]62         # segs: [(起点, 终点, 缓存), ...]，第 j 个请求的 token 是 tokens[起点:终点]…… 省略 4 行没变的代码67             x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos, segs)68             x = x + self.mlp(i, rms_norm(x, w[p + "post_attention_layernorm.weight"], c.rms_eps))69+        if out_idx is None:                                       # 默认每个请求只要最后一个位置的打分70+            out_idx = [b - 1 for _, b, _ in segs]71+        x = rms_norm(x[torch.tensor(out_idx, device=x.device)], w["model.norm.weight"], c.rms_eps)69-        last = torch.tensor([b - 1 for _, b, _ in segs], device=x.device)70-        x = rms_norm(x[last], w["model.norm.weight"], c.rms_eps)  # 每个请求只需要最后一个位置的打分72         return x @ w["lm_head.weight"].T
+```diff
+…… 省略 57 行没变的代码
+  58
+  59      @torch.no_grad()
++ 60      def forward(self, tokens, pos, segs, out_idx=None):
+- 60      def forward(self, tokens, pos, segs):
+  61          # tokens、pos: batch 里所有请求的新 token 和它们的位置，拼成一维 [N]
+  62          # segs: [(起点, 终点, 缓存), ...]，第 j 个请求的 token 是 tokens[起点:终点]
+…… 省略 4 行没变的代码
+  67              x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos, segs)
+  68              x = x + self.mlp(i, rms_norm(x, w[p + "post_attention_layernorm.weight"], c.rms_eps))
++ 69          if out_idx is None:                                       # 默认每个请求只要最后一个位置的打分
++ 70              out_idx = [b - 1 for _, b, _ in segs]
++ 71          x = rms_norm(x[torch.tensor(out_idx, device=x.device)], w["model.norm.weight"], c.rms_eps)
+- 69          last = torch.tensor([b - 1 for _, b, _ in segs], device=x.device)
+- 70          x = rms_norm(x[last], w["model.norm.weight"], c.rms_eps)  # 每个请求只需要最后一个位置的打分
+  72          return x @ w["lm_head.weight"].T
 ```
 
 调度器给 decode 的请求拿块时，要多留草稿的位置；块管理器的 `append_slot` 相应地多一个参数。
 
 *图 130-3 scheduler.py 和 v4 的差别：保证块表能放下“下一个位置 + 草稿”，token 预算也按 1 + 草稿数来算。*
 
-```
-…… 省略 4 行没变的代码5  6 class Scheduler:7+    def __init__(self, block_manager, max_num_seqs=8, max_num_tokens=2048, num_draft=0):7-    def __init__(self, block_manager, max_num_seqs=8, max_num_tokens=2048):8         self.bm = block_manager9+        self.num_draft = num_draft                  # 每步最多给每个请求起草几个 token（0 表示不投机）10         self.max_num_seqs = max_num_seqs11         self.max_num_tokens = max_num_tokens…… 省略 11 行没变的代码23             if seq not in self.running:             # 已经在本轮被抢占了24                 continue25+            while not self.bm.append_slot(seq, self.num_draft):24-            while not self.bm.append_slot(seq):26                 victim = self.running[-1]           # 抢占最晚进来的那个，把它的块让出来27                 self.preempt(victim)…… 省略 2 行没变的代码30             if seq in self.running:31                 batch.append(seq)32+        budget = self.max_num_tokens - len(batch) * (1 + self.num_draft)31-        budget = self.max_num_tokens - len(batch)33         # 2. 有空位、有空闲块，就从等待队列放新请求进来做 prefill34         while self.waiting and len(batch) < self.max_num_seqs:…… 省略 30 行没变的代码
+```diff
+…… 省略 4 行没变的代码
+   5
+   6  class Scheduler:
++  7      def __init__(self, block_manager, max_num_seqs=8, max_num_tokens=2048, num_draft=0):
+-  7      def __init__(self, block_manager, max_num_seqs=8, max_num_tokens=2048):
+   8          self.bm = block_manager
++  9          self.num_draft = num_draft                  # 每步最多给每个请求起草几个 token（0 表示不投机）
+  10          self.max_num_seqs = max_num_seqs
+  11          self.max_num_tokens = max_num_tokens
+…… 省略 11 行没变的代码
+  23              if seq not in self.running:             # 已经在本轮被抢占了
+  24                  continue
++ 25              while not self.bm.append_slot(seq, self.num_draft):
+- 24              while not self.bm.append_slot(seq):
+  26                  victim = self.running[-1]           # 抢占最晚进来的那个，把它的块让出来
+  27                  self.preempt(victim)
+…… 省略 2 行没变的代码
+  30              if seq in self.running:
+  31                  batch.append(seq)
++ 32          budget = self.max_num_tokens - len(batch) * (1 + self.num_draft)
+- 31          budget = self.max_num_tokens - len(batch)
+  33          # 2. 有空位、有空闲块，就从等待队列放新请求进来做 prefill
+  34          while self.waiting and len(batch) < self.max_num_seqs:
+…… 省略 30 行没变的代码
 ```
 
 ## engine.py：起草、验证、回滚
@@ -177,7 +215,7 @@ def verify(draft, pred):
 
 *图 130-4 v5（每步最多 4 个草稿）和 HuggingFace 逐 token 一致：起草和验证只改变了“一步出几个 token”，没有改变“出哪些 token”。*
 
-```
+```text
 一致：'The capital of France is' → ' Paris. The capital of Italy is Rome. The capital of Spain is Madrid. The capital of China is Beijing. The capital of Japan is Tokyo. The capital'
 一致：'def fibonacci(n):' → '\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n'
 一致：'一个推理引擎由哪几部分组成？' → '它如何运作？  请提供一个例子，说明如何使用它来解决一个实际问题。\n答案：  问题：某公司需要为员工'
@@ -193,7 +231,7 @@ v5 默认不打开量化：我们要验证投机解码本身不改变结果，�
 
 *图 130-5 改写代码：128 个 token 只用了 34 步 decode，接受了 93 个草稿，平均每次前向 3.66 个 token，用时从 9.4 s 降到 6.6 s。自由生成：53 步，平均每次前向 2.37 个 token，用时从 9.2 s 降到 8.0 s。两种情况的输出都和不投机时完全一致。*
 
-```
+```text
 改写代码（大量照抄），草稿 0 个：128 个 token 用了 127 步 decode，接受草稿 0 个，平均每次前向 1.00 个 token，用时 9.4 s
 改写代码（大量照抄），草稿 4 个：128 个 token 用了 34 步 decode，接受草稿 93 个，平均每次前向 3.66 个 token，用时 6.6 s
   两种方式的输出完全一致：True
@@ -202,14 +240,15 @@ v5 默认不打开量化：我们要验证投机解码本身不改变结果，�
   两种方式的输出完全一致：True
 ```
 
-**步数大幅减少。**改写代码时，n-gram 草稿 128 个 token 里猜对了 93 个，decode 从 127 步降到 34 步。连自由生成也有 2.37 个 token 一步：这个小模型在贪心解码下很容易重复自己说过的话，n-gram 正好抓住了这一点。
+**步数大幅减少**。改写代码时，n-gram 草稿 128 个 token 里猜对了 93 个，decode 从 127 步降到 34 步。连自由生成也有 2.37 个 token 一步：这个小模型在贪心解码下很容易重复自己说过的话，n-gram 正好抓住了这一点。
 
-**时间没有按步数同比例减少。**步数降到约四分之一，时间只降到七成。原因是每一步不再只算 1 个 token，而是 5 个；在 CPU 上，多算 4 个 token 并不是免费的（不像在 GPU 上那样，decode 时算力大量闲置）。第 96 讲的加速比公式里，这对应“验证 k 个草稿的代价”这一项；CPU 上这一项比 GPU 上大得多，所以同样的接受率，CPU 上的加速比更小。
+**时间没有按步数同比例减少**。步数降到约四分之一，时间只降到七成。原因是每一步不再只算 1 个 token，而是 5 个；在 CPU 上，多算 4 个 token 并不是免费的（不像在 GPU 上那样，decode 时算力大量闲置）。第 96 讲的加速比公式里，这对应“验证 k 个草稿的代价”这一项；CPU 上这一项比 GPU 上大得多，所以同样的接受率，CPU 上的加速比更小。
 
-**猜不准时也不亏多少。**草稿全错时，这一步仍然出 1 个 token，只是多算了几个位置。草稿在 batch 很大时会更“贵”：每个请求多出的 k 个位置都要算，batch 已经让硬件很忙时，多算的部分就不再藏在读权重的时间里了。这也是工业引擎在高负载时会自动减少、甚至关闭投机的原因。
+**猜不准时也不亏多少**。草稿全错时，这一步仍然出 1 个 token，只是多算了几个位置。草稿在 batch 很大时会更“贵”：每个请求多出的 k 个位置都要算，batch 已经让硬件很忙时，多算的部分就不再藏在读权重的时间里了。这也是工业引擎在高负载时会自动减少、甚至关闭投机的原因。
 
 > **要点**
-> 投机解码 = 便宜地起草 + 一次前向验证。n-gram 起草在已有 token 里找和结尾相同的片段，把后面的几个 token 当草稿；验证时逐个比较草稿和模型的贪心预测，接受到第一个不一致处，再加上模型自己的那个 token。被拒绝的草稿位置只要不推进 num_computed 就自动作废。贪心采样下结果和不投机完全一样。
+>
+> 投机解码 = 便宜地起草 + 一次前向验证。n-gram 起草在已有 token 里找和结尾相同的片段，把后面的几个 token 当草稿；验证时逐个比较草稿和模型的贪心预测，接受到第一个不一致处，再加上模型自己的那个 token。被拒绝的草稿位置只要不推进 `num_computed` 就自动作废。贪心采样下结果和不投机完全一样。
 
 ## 回顾
 

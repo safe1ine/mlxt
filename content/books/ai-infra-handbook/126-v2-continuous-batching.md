@@ -161,8 +161,58 @@ class Scheduler:
 
 *图 126-2 model.py 和 v1 的差别：forward 的参数从“起始位置 + 一份缓存”换成“每个 token 的位置 + 每个请求的段”；注意力拆成两部分，attention 做投影，attend 对一个请求做注意力；最后每个请求取自己最后一个位置的打分。*
 
-```
-…… 省略 23 行没变的代码24         self.cfg, self.w = cfg, w25  26+    def attention(self, i, x, pos, segs):27+        # x: batch 里所有请求的新 token 拼在一起 [N, d]；segs: 每个请求占其中哪一段、用哪份缓存26-    def attention(self, i, x, pos, cache):28         c, w, p = self.cfg, self.w, f"model.layers.{i}.self_attn."29         T = x.shape[0]…… 省略 4 行没变的代码34         k = rms_norm(k, w[p + "k_norm.weight"], c.rms_eps)35         q, k = rope(q, pos, c.rope_theta), rope(k, pos, c.rope_theta)36+        out = torch.empty_like(q)37+        for a, b, cache in segs:                                 # 注意力按请求分开算：各看各的上下文38+            out[a:b] = self.attend(i, q[a:b], k[a:b], v[a:b], pos[a:b], cache)39+        return out.reshape(T, -1) @ w[p + "o_proj.weight"].T40+ 41+    def attend(self, i, q, k, v, pos, cache):42+        c = self.cfg43         cache.write(i, pos, k, v)                                # 新 token 的 K、V 存进缓存44         end = int(pos[-1]) + 1…… 省略 2 行没变的代码47         k, v = k.repeat_interleave(rep, dim=1), v.repeat_interleave(rep, dim=1)48         scores = torch.einsum("qhd,khd->hqk", q, k) / c.head_dim ** 0.549+        mask = torch.arange(end, device=q.device)[None, :] <= pos[:, None]   # 位置 p 的查询只看 ≤ p 的键41-        mask = torch.arange(end, device=x.device)[None, :] <= pos[:, None]   # 位置 p 的查询只看 ≤ p 的键50         scores = scores.masked_fill(~mask, float("-inf"))51+        return torch.einsum("hqk,khd->qhd", scores.softmax(-1), v)43-        out = torch.einsum("hqk,khd->qhd", scores.softmax(-1), v).reshape(T, -1)44-        return out @ w[p + "o_proj.weight"].T52  53     def mlp(self, i, x):…… 省略 3 行没变的代码57  58     @torch.no_grad()59+    def forward(self, tokens, pos, segs):60+        # tokens、pos: batch 里所有请求的新 token 和它们的位置，拼成一维 [N]61+        # segs: [(起点, 终点, 缓存), ...]，第 j 个请求的 token 是 tokens[起点:终点]52-    def forward(self, tokens, start, cache):53-        # tokens: 这次新来的 [T] 个 token，从位置 start 开始；它们之前的 K、V 已经在 cache 里62         c, w = self.cfg, self.w55-        pos = torch.arange(start, start + len(tokens), device=tokens.device)63         x = w["model.embed_tokens.weight"][tokens]64         for i in range(c.num_layers):65             p = f"model.layers.{i}."66+            x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos, segs)59-            x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos, cache)67             x = x + self.mlp(i, rms_norm(x, w[p + "post_attention_layernorm.weight"], c.rms_eps))68+        last = torch.tensor([b - 1 for _, b, _ in segs], device=x.device)69+        x = rms_norm(x[last], w["model.norm.weight"], c.rms_eps)  # 每个请求只需要最后一个位置的打分61-        x = rms_norm(x[-1:], w["model.norm.weight"], c.rms_eps)   # 只需要最后一个位置的打分70         return x @ w["lm_head.weight"].T
+```diff
+…… 省略 23 行没变的代码
+  24          self.cfg, self.w = cfg, w
+  25
++ 26      def attention(self, i, x, pos, segs):
++ 27          # x: batch 里所有请求的新 token 拼在一起 [N, d]；segs: 每个请求占其中哪一段、用哪份缓存
+- 26      def attention(self, i, x, pos, cache):
+  28          c, w, p = self.cfg, self.w, f"model.layers.{i}.self_attn."
+  29          T = x.shape[0]
+…… 省略 4 行没变的代码
+  34          k = rms_norm(k, w[p + "k_norm.weight"], c.rms_eps)
+  35          q, k = rope(q, pos, c.rope_theta), rope(k, pos, c.rope_theta)
++ 36          out = torch.empty_like(q)
++ 37          for a, b, cache in segs:                                 # 注意力按请求分开算：各看各的上下文
++ 38              out[a:b] = self.attend(i, q[a:b], k[a:b], v[a:b], pos[a:b], cache)
++ 39          return out.reshape(T, -1) @ w[p + "o_proj.weight"].T
++ 40
++ 41      def attend(self, i, q, k, v, pos, cache):
++ 42          c = self.cfg
+  43          cache.write(i, pos, k, v)                                # 新 token 的 K、V 存进缓存
+  44          end = int(pos[-1]) + 1
+…… 省略 2 行没变的代码
+  47          k, v = k.repeat_interleave(rep, dim=1), v.repeat_interleave(rep, dim=1)
+  48          scores = torch.einsum("qhd,khd->hqk", q, k) / c.head_dim ** 0.5
++ 49          mask = torch.arange(end, device=q.device)[None, :] <= pos[:, None]   # 位置 p 的查询只看 ≤ p 的键
+- 41          mask = torch.arange(end, device=x.device)[None, :] <= pos[:, None]   # 位置 p 的查询只看 ≤ p 的键
+  50          scores = scores.masked_fill(~mask, float("-inf"))
++ 51          return torch.einsum("hqk,khd->qhd", scores.softmax(-1), v)
+- 43          out = torch.einsum("hqk,khd->qhd", scores.softmax(-1), v).reshape(T, -1)
+- 44          return out @ w[p + "o_proj.weight"].T
+  52
+  53      def mlp(self, i, x):
+…… 省略 3 行没变的代码
+  57
+  58      @torch.no_grad()
++ 59      def forward(self, tokens, pos, segs):
++ 60          # tokens、pos: batch 里所有请求的新 token 和它们的位置，拼成一维 [N]
++ 61          # segs: [(起点, 终点, 缓存), ...]，第 j 个请求的 token 是 tokens[起点:终点]
+- 52      def forward(self, tokens, start, cache):
+- 53          # tokens: 这次新来的 [T] 个 token，从位置 start 开始；它们之前的 K、V 已经在 cache 里
+  62          c, w = self.cfg, self.w
+- 55          pos = torch.arange(start, start + len(tokens), device=tokens.device)
+  63          x = w["model.embed_tokens.weight"][tokens]
+  64          for i in range(c.num_layers):
+  65              p = f"model.layers.{i}."
++ 66              x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos, segs)
+- 59              x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos, cache)
+  67              x = x + self.mlp(i, rms_norm(x, w[p + "post_attention_layernorm.weight"], c.rms_eps))
++ 68          last = torch.tensor([b - 1 for _, b, _ in segs], device=x.device)
++ 69          x = rms_norm(x[last], w["model.norm.weight"], c.rms_eps)  # 每个请求只需要最后一个位置的打分
+- 61          x = rms_norm(x[-1:], w["model.norm.weight"], c.rms_eps)   # 只需要最后一个位置的打分
+  70          return x @ w["lm_head.weight"].T
 ```
 
 **代码走读：`v2/model.py`**
@@ -295,7 +345,7 @@ class LLM:
 
 *图 126-3 v2 一次放进 4 个请求一起跑，结果仍然和 HuggingFace 逐 token 一致。把 4 个请求拼成一批、分段做注意力，没有改变任何一个请求的计算。*
 
-```
+```text
 一致：'The capital of France is' → ' Paris. The capital of Italy is Rome. The capital of Spain is Madrid. The capital of China is Beijing. The capital of Japan is Tokyo. The capital'
 一致：'def fibonacci(n):' → '\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n'
 一致：'一个推理引擎由哪几部分组成？' → '它如何运作？  请提供一个例子，说明如何使用它来解决一个实际问题。\n答案：  问题：某公司需要为员工'
@@ -311,7 +361,7 @@ v2：4/4 条与 HuggingFace 逐 token 一致
 
 *图 126-4 同样 792 个 token：一个一个跑 792 步；静态批处理 192 步；continuous batching 160 步，吞吐是一个一个跑的 1.9 倍。*
 
-```
+```text
 输出长度： [64, 64, 8, 32, 96, 64, 64, 32, 64, 32, 96, 16, 96, 16, 32, 16] 共 792 个 token
 一个一个跑： 54.7 s， 14.5 token/s，792 步，平均每步 1.0 个请求
 静态批处理（8 个一批）： 35.3 s， 22.4 token/s，192 步，平均每步 4.1 个请求
@@ -329,6 +379,7 @@ continuous batching（8 个槽）： 28.8 s， 27.5 token/s，160 步，平均�
 切换两种运行对比：静态批处理 192 步 × 8 个槽里，空着 48%；continuous batching 空着 38%。continuous batching 还有不少空槽，是因为 16 个请求很快全都进了 batch，最后只剩几个长请求在跑，没有新请求可以补。真实的服务里请求源源不断地到来，这部分空槽会被填上。
 
 > **要点**
+>
 > continuous batching 的关键是“每一步重新决定 batch”：运行中的请求各 decode 一个 token，有空位就放新请求进来 prefill，生成完的立刻离开。模型这边把所有请求的新 token 拼成一维，线性层一次算完，只有注意力按请求分段。
 
 ## 还剩什么问题

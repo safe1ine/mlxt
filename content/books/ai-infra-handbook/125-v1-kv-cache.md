@@ -14,7 +14,7 @@ v0 每生成一个 token，都把整段序列从头算一遍。199 个 token 的
 
 先确认一件事：新 token 的计算到底依赖前面 token 的哪些东西？
 
-沿着一层 Transformer 看。RMSNorm、q/k/v 投影、RoPE、SwiGLU 都是**逐位置**的：位置 p 的输出只依赖位置 p 的输入。只有注意力会跨位置：位置 p 的查询 q_p 要和所有 ≤ p 位置的键 k_j 做点积，再对值 v_j 加权求和。而这些 k_j、v_j 一旦算出来就不会再变（因果掩码保证了后面的 token 不影响前面的计算）。
+沿着一层 Transformer 看。RMSNorm、q/k/v 投影、RoPE、SwiGLU 都是**逐位置**的：位置 p 的输出只依赖位置 p 的输入。只有注意力会跨位置：位置 p 的查询 $q_p$ 要和所有 ≤ p 位置的键 $k_j$ 做点积，再对值 $v_j$ 加权求和。而这些 $k_j$、$v_j$ 一旦算出来就不会再变（因果掩码保证了后面的 token 不影响前面的计算）。
 
 所以，位置 p 的新 token 需要的“历史”，恰好就是每一层前面所有位置的 K 和 V。把它们存下来，新 token 走完 28 层，每层只多读一次缓存。这就是 KV Cache，第 69 讲的推导这里不再重复。
 
@@ -26,7 +26,7 @@ Qwen3-0.6B 每个 token 的 KV 有多大？2（K 和 V）× 28 层 × 8 个 KV �
 
 *图 125-2 Qwen3-0.6B 的 KV Cache：FP32 下每个 token 224 KiB，一个 2048 token 的请求 448 MiB。GQA 让 KV 头只有查询头的一半，KV 也随之减半。*
 
-```
+```text
 FP32：每个 token 224 KiB；一个 2048 token 的请求 448 MiB
 BF16：每个 token 112 KiB；一个 2048 token 的请求 224 MiB
 ```
@@ -73,10 +73,48 @@ class KVCache:
 
 注意力的改动只有两处：算出新 token 的 k、v 之后，**先写进缓存，再从缓存读出全部**，后面的计算照旧；掩码不再是 T × T 的下三角，而是“查询位置 p 只看键位置 ≤ p”。下面是和 v0 的差别：
 
-*图 125-3 model.py 和 v0 的差别。绿底是新增，红底是删掉。注意力多了写缓存、读缓存，掩码改成按位置比较；forward 多了起始位置和缓存两个参数，最后只取一个位置的打分。*
+*图 125-3 model.py 和 v0 的差别。`+` 表示新增，`-` 表示删除。注意力多了写缓存、读缓存，掩码改成按位置比较；forward 多了起始位置和缓存两个参数，最后只取一个位置的打分。*
 
-```
-…… 省略 23 行没变的代码24         self.cfg, self.w = cfg, w25  26+    def attention(self, i, x, pos, cache):26-    def attention(self, i, x, pos):27         c, w, p = self.cfg, self.w, f"model.layers.{i}.self_attn."28         T = x.shape[0]…… 省略 4 行没变的代码33         k = rms_norm(k, w[p + "k_norm.weight"], c.rms_eps)34         q, k = rope(q, pos, c.rope_theta), rope(k, pos, c.rope_theta)35+        cache.write(i, pos, k, v)                                # 新 token 的 K、V 存进缓存36+        end = int(pos[-1]) + 137+        k, v = cache.read(i, end)                                # 取出从第 0 个位置到现在的全部 K、V38         rep = c.num_heads // c.num_kv_heads                      # GQA：每组 K、V 给 rep 个查询头用39         k, v = k.repeat_interleave(rep, dim=1), v.repeat_interleave(rep, dim=1)40         scores = torch.einsum("qhd,khd->hqk", q, k) / c.head_dim ** 0.541+        mask = torch.arange(end, device=x.device)[None, :] <= pos[:, None]   # 位置 p 的查询只看 ≤ p 的键38-        mask = torch.ones(T, T, dtype=torch.bool, device=x.device).tril()   # 因果掩码：只看自己和前面42         scores = scores.masked_fill(~mask, float("-inf"))43         out = torch.einsum("hqk,khd->qhd", scores.softmax(-1), v).reshape(T, -1)…… 省略 6 行没变的代码50  51     @torch.no_grad()52+    def forward(self, tokens, start, cache):53+        # tokens: 这次新来的 [T] 个 token，从位置 start 开始；它们之前的 K、V 已经在 cache 里49-    def forward(self, tokens):50-        # tokens: [T] 的 token 编号。返回每个位置对下一个 token 的打分 logits: [T, vocab]54         c, w = self.cfg, self.w55+        pos = torch.arange(start, start + len(tokens), device=tokens.device)52-        pos = torch.arange(len(tokens), device=tokens.device)56         x = w["model.embed_tokens.weight"][tokens]57         for i in range(c.num_layers):58             p = f"model.layers.{i}."59+            x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos, cache)56-            x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos)60             x = x + self.mlp(i, rms_norm(x, w[p + "post_attention_layernorm.weight"], c.rms_eps))61+        x = rms_norm(x[-1:], w["model.norm.weight"], c.rms_eps)   # 只需要最后一个位置的打分58-        x = rms_norm(x, w["model.norm.weight"], c.rms_eps)62         return x @ w["lm_head.weight"].T
+```diff
+…… 省略 23 行没变的代码
+  24          self.cfg, self.w = cfg, w
+  25
++ 26      def attention(self, i, x, pos, cache):
+- 26      def attention(self, i, x, pos):
+  27          c, w, p = self.cfg, self.w, f"model.layers.{i}.self_attn."
+  28          T = x.shape[0]
+…… 省略 4 行没变的代码
+  33          k = rms_norm(k, w[p + "k_norm.weight"], c.rms_eps)
+  34          q, k = rope(q, pos, c.rope_theta), rope(k, pos, c.rope_theta)
++ 35          cache.write(i, pos, k, v)                                # 新 token 的 K、V 存进缓存
++ 36          end = int(pos[-1]) + 1
++ 37          k, v = cache.read(i, end)                                # 取出从第 0 个位置到现在的全部 K、V
+  38          rep = c.num_heads // c.num_kv_heads                      # GQA：每组 K、V 给 rep 个查询头用
+  39          k, v = k.repeat_interleave(rep, dim=1), v.repeat_interleave(rep, dim=1)
+  40          scores = torch.einsum("qhd,khd->hqk", q, k) / c.head_dim ** 0.5
++ 41          mask = torch.arange(end, device=x.device)[None, :] <= pos[:, None]   # 位置 p 的查询只看 ≤ p 的键
+- 38          mask = torch.ones(T, T, dtype=torch.bool, device=x.device).tril()   # 因果掩码：只看自己和前面
+  42          scores = scores.masked_fill(~mask, float("-inf"))
+  43          out = torch.einsum("hqk,khd->qhd", scores.softmax(-1), v).reshape(T, -1)
+…… 省略 6 行没变的代码
+  50
+  51      @torch.no_grad()
++ 52      def forward(self, tokens, start, cache):
++ 53          # tokens: 这次新来的 [T] 个 token，从位置 start 开始；它们之前的 K、V 已经在 cache 里
+- 49      def forward(self, tokens):
+- 50          # tokens: [T] 的 token 编号。返回每个位置对下一个 token 的打分 logits: [T, vocab]
+  54          c, w = self.cfg, self.w
++ 55          pos = torch.arange(start, start + len(tokens), device=tokens.device)
+- 52          pos = torch.arange(len(tokens), device=tokens.device)
+  56          x = w["model.embed_tokens.weight"][tokens]
+  57          for i in range(c.num_layers):
+  58              p = f"model.layers.{i}."
++ 59              x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos, cache)
+- 56              x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos)
+  60              x = x + self.mlp(i, rms_norm(x, w[p + "post_attention_layernorm.weight"], c.rms_eps))
++ 61          x = rms_norm(x[-1:], w["model.norm.weight"], c.rms_eps)   # 只需要最后一个位置的打分
+- 58          x = rms_norm(x, w["model.norm.weight"], c.rms_eps)
+  62          return x @ w["lm_head.weight"].T
 ```
 
 **代码走读：`v1/model.py`**
@@ -191,7 +229,7 @@ class LLM:
 
 *图 125-4 v1 和 HuggingFace 逐 token 一致：缓存的读写、位置、掩码都对了。*
 
-```
+```text
 一致：'The capital of France is' → ' Paris. The capital of Italy is Rome. The capital of Spain is Madrid. The capital of China is Beijing. The capital of Japan is Tokyo. The capital'
 一致：'def fibonacci(n):' → '\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n'
 一致：'一个推理引擎由哪几部分组成？' → '它如何运作？  请提供一个例子，说明如何使用它来解决一个实际问题。\n答案：  问题：某公司需要为员工'
@@ -203,7 +241,7 @@ v1：4/4 条与 HuggingFace 逐 token 一致
 
 *图 125-5 v0 每步都在重算，第 64 步比第 1 步慢了七成；v1 只有第 1 步（prefill）慢，之后每步约 65 ms，64 步共 4.55 s，是 v0 的 7.5 分之一。*
 
-```
+```text
 v0：提示 199 个 token
   第 1 步    419 ms，第 2 步    417 ms，第 64 步    724 ms，64 步共 34.12 s
 v1：提示 199 个 token
@@ -220,6 +258,7 @@ v1：提示 199 个 token
 一个 token 的 decode 要 63 ms，而 199 个 token 的 prefill 只要 357 ms，也就是每个 token 不到 2 ms。为什么 decode 一个 token 这么“贵”？因为无论算 1 个还是 199 个 token，每一步都要把全部权重（FP32 约 3 GB）从内存读一遍；token 越少，读一遍权重摊到每个 token 上的代价越大。这就是第 70 讲说的：decode 是读内存受限的。
 
 > **要点**
+>
 > KV Cache 把“每步重算整段”变成“每步只算一个新 token”：v1 生成 64 个 token 从 34 s 降到 4.55 s。改动集中在注意力的两行（先写缓存，再读全部）和位置（从 start 开始）。剩下的问题是，decode 每一步都要把全部权重读一遍，却只为一个 token 服务。
 
 ## 回顾

@@ -65,6 +65,7 @@
 | 所有副本 TPOT 整体变慢 | `DRAM_ACTIVE`、GPU 时钟频率、NCCL 耗时 | 并发 batch 过大、超出显存带宽墙、单卡过热降频、或跨机网卡拥塞 |
 
 > **要点**
+>
 > 可观测性的第一原则是“指标能直接指向动作”：看 TTFT 拆出排队 vs prefill，看 ITL 与抢占次数抓单步抖动，按请求长度分桶避免长短请求互相掩盖，并用 Prometheus 直方图 + OpenTelemetry 单请求 Trace 闭合排查链路。
 
 ## 用代码复现

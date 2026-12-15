@@ -269,7 +269,7 @@ return <div>
       <div className="flex items-center justify-between gap-3"><h1 className="card-title min-w-0 break-words text-2xl sm:text-3xl">{ch.title}</h1>
         <div className="flex shrink-0 items-center gap-1">{isRead&&<span className="badge badge-success badge-soft">已读</span>}<button aria-label="章节操作" className="btn btn-ghost btn-circle" popoverTarget="chapter-actions" style={{anchorName:'--chapter-actions'}}>⋯</button>
           <ul id="chapter-actions" popover="auto" className="dropdown dropdown-end menu w-36 rounded-box bg-base-100 shadow-md" style={{positionAnchor:'--chapter-actions'}}><li><button disabled={isRead} onClick={()=>{document.getElementById('chapter-actions').hidePopover();setReadIntro(true)}}>{isRead?'已标为已读':'标为已读'}</button></li></ul></div></div>
-      <div ref={content} className="min-w-0 max-w-[44em] text-base [&_p]:leading-[1.8]"><ChapterBody text={ch.body} book={b.id} lineNumbers/></div>
+      <div ref={content} className="min-w-0 max-w-[44em] text-base [&_p]:leading-[1.8] [&_blockquote]:max-h-none [&_blockquote]:overflow-visible"><ChapterBody text={ch.body} book={b.id} lineNumbers/></div>
       <div className="divider my-1"/><footer className="card-actions justify-between">{index>0?<a className="btn btn-sm" href={'#/book/'+b.id+'/'+b.chapters[index-1].id}><ArrowLeft size={14}/>上一章</a>:<span/>}
         {index+1<b.chapters.length&&<a className="btn btn-sm btn-primary" href={'#/book/'+b.id+'/'+b.chapters[index+1].id}>下一章<ArrowRight size={14}/></a>}
       </footer></div></section>

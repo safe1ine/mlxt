@@ -16,7 +16,7 @@
 
 *图 124-2 Qwen3-0.6B 的权重：311 个张量，BF16。这里只列出第 0 层和层外的张量，其余 27 层的名字和形状都一样。*
 
-```
+```text
 311 个张量，共 752 M 个参数，数据类型 BF16
   lm_head.weight                                [151936, 1024]
   model.embed_tokens.weight                     [151936, 1024]
@@ -43,7 +43,7 @@
 - 两个 RMSNorm 的缩放（各 1024 个数），加上最后的 `model.norm`。
 - `lm_head`：输出层，[151936, 1024]。它和嵌入表一模一样（`tie_word_embeddings`），文件里存了两份，所以 752 M 个参数里有 1.56 亿是重复的，模型实际约 6 亿参数，这就是“0.6B”。
 
-PyTorch 的线性层把权重存成 [输出, 输入]，所以 y = x · Wᵀ。后面的代码里到处是 `x @ W.T`，就是这个原因。
+PyTorch 的线性层把权重存成 [输出, 输入]，所以 $y=x\cdot W^{\mathsf{T}}$。后面的代码里到处是 `x @ W.T`，就是这个原因。
 
 ## config.py 和 weights.py：读进来
 
@@ -96,7 +96,7 @@ class Config:
 
 2. **从 config.json 对应过来**（第 19–33 行）
 
-   HuggingFace 的字段名比较长（`num_hidden_layers`），这里换成短一点的名字。Qwen3-0.6B：28 层、d = 1024、16 个查询头、8 个 KV 头、头维度 128、θ = 1,000,000、ε = 10⁻⁶，结束符是 151645（`<|im_end|>`）。
+   HuggingFace 的字段名比较长（`num_hidden_layers`），这里换成短一点的名字。Qwen3-0.6B：28 层、d = 1024、16 个查询头、8 个 KV 头、头维度 128、θ = 1,000,000、ε = $10^{-6}$，结束符是 151645（`<|im_end|>`）。
 
 **代码走读：`v0/weights.py`**
 
@@ -202,9 +202,9 @@ class Qwen3:
 
 2. **RoPE：按位置旋转**（第 11–19 行）
 
-   输入 `x` 是 [T, 头数, 128]。RoPE 把每个头的 128 维分成 64 对，第 j 对按角度 pos × θ^(−j/64) 旋转（第 37 讲）。
+   输入 `x` 是 [T, 头数, 128]。RoPE 把每个头的 128 维分成 64 对，第 j 对按角度 pos × $\theta^{-j/64}$ 旋转（第 37 讲）。
 
-   **最容易写错的地方是“怎么配对”。**Qwen3（和 Llama 一样）把**前一半和后一半**配对：第 j 维和第 j + 64 维是一对，所以这里把 x 切成 `x1 = x[..., :64]`、`x2 = x[..., 64:]`。如果按相邻两维（0 和 1、2 和 3）配对，数学上也是一种 RoPE，但和训练时的不一样，模型会输出乱码。
+   **最容易写错的地方是“怎么配对”**。Qwen3（和 Llama 一样）把**前一半和后一半**配对：第 j 维和第 j + 64 维是一对，所以这里把 x 切成 `x1 = x[..., :64]`、`x2 = x[..., 64:]`。如果按相邻两维（0 和 1、2 和 3）配对，数学上也是一种 RoPE，但和训练时的不一样，模型会输出乱码。
 
    角度在 FP32 下计算，`cos`、`sin` 在“头”这一维上广播，所有头用同样的旋转。
 
@@ -226,7 +226,7 @@ class Qwen3:
 
 6. **打分、掩码、softmax、加权求和**（第 37–41 行）
 
-   `einsum("qhd,khd->hqk")`：对每个头，每个查询位置和每个键位置做点积，得到 [头数, T, T] 的打分，再除以 √128（第 26 讲）。
+   `einsum("qhd,khd->hqk")`：对每个头，每个查询位置和每个键位置做点积，得到 [头数, T, T] 的打分，再除以 $\sqrt{128}$（第 26 讲）。
 
    因果掩码：下三角为 True，查询位置只能看自己和前面的位置，其余填 −∞，softmax 后权重为 0（第 27 讲）。
 
@@ -245,6 +245,7 @@ class Qwen3:
    v0 返回所有 T 个位置的打分，其实只有最后一个位置有用。下一讲会改掉。
 
 > **注意**
+>
 > 写模型前向时，最容易出错的四个地方：RoPE 的配对方式（前后两半，而不是相邻两维）；GQA 的复制方式（`repeat_interleave`，而不是 `repeat`）；Qwen3 在 RoPE 之前对 q、k 做的 RMSNorm；位置从 0 开始数。这四处任何一处写错，模型都还能输出看似通顺的文字，只有和参考答案逐 token 比对才能发现。
 
 ## engine.py：生成循环
@@ -309,7 +310,7 @@ class LLM:
 
 *图 124-3 v0 的第一次运行。模型接着写出了 “Paris”，还顺着往下列了几个国家的首都。*
 
-```
+```text
 生成 8 个 token：1.56 s，平均每个 195 ms
 生成 32 个 token：6.95 s，平均每个 217 ms
 'The capital of France is Paris. The capital of Italy is Rome. The capital of Spain is Madrid. The capital of China is Beijing. The capital of Japan is Tokyo. The capital'
@@ -319,7 +320,7 @@ class LLM:
 
 *图 124-4 v0 和 HuggingFace 逐 token 一致。四条提示覆盖英文、代码、中文和数字序列。*
 
-```
+```text
 一致：'The capital of France is' → ' Paris. The capital of Italy is Rome. The capital of Spain is Madrid. The capital of China is Beijing. The capital of Japan is Tokyo. The capital'
 一致：'def fibonacci(n):' → '\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n'
 一致：'一个推理引擎由哪几部分组成？' → '它如何运作？  请提供一个例子，说明如何使用它来解决一个实际问题。\n答案：  问题：某公司需要为员工'

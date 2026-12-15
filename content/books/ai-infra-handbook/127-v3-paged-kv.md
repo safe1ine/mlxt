@@ -206,8 +206,90 @@ class BlockManager:
 
 *图 127-2 scheduler.py 和 v2 的差别：放行条件从“预留得下一整份”换成“空闲块够放下这次要算的 token”；运行中的请求每步先保证有块可写，拿不到就抢占；新增 preempt。*
 
-```
-1+"""v3：调度器按块的数量决定放谁进来；块不够时，把最晚进来的请求抢占回等待队列（之后重算）。"""1-"""v2：continuous batching 的调度器。每一步都重新决定 batch 里有谁。"""2 from collections import deque3 from sequence import Status…… 省略 1 行没变的代码5  6 class Scheduler:7+    def __init__(self, block_manager, max_num_seqs=8, max_num_tokens=2048):8+        self.bm = block_manager9+        self.max_num_seqs = max_num_seqs10+        self.max_num_tokens = max_num_tokens7-    def __init__(self, max_num_seqs=8, max_num_tokens=2048, static=False, kv_budget=None):8-        self.max_num_seqs = max_num_seqs        # batch 里最多几个请求（同时占几份 KV Cache）9-        self.max_num_tokens = max_num_tokens    # 一步最多送进模型多少个 token（限制 prefill 的大小）10-        self.static = static                    # True：静态批处理，等整批都结束才放新请求进来11-        self.kv_budget = kv_budget              # KV Cache 最多能放多少个位置（None 表示不限）12-        self.kv_reserved = 0                    # 已经分出去的位置数：每个请求按“提示 + 最大输出”预留11         self.waiting, self.running = deque(), []12+        self.num_preempted = 013+        self.num_cached = 0                         # 一共有多少个位置是前缀缓存命中、没有重算的14  15     def add(self, seq):…… 省略 1 行没变的代码17  18     def schedule(self):19+        # 1. 正在运行的请求各 decode 一个 token；下一个位置要进新块时先拿块，拿不到就抢占20+        batch = []21+        for seq in list(self.running):22+            if seq not in self.running:             # 已经在本轮被抢占了23+                continue24+            while not self.bm.append_slot(seq):25+                victim = self.running[-1]           # 抢占最晚进来的那个，把它的块让出来26+                self.preempt(victim)27+                if victim is seq:28+                    break29+            if seq in self.running:30+                batch.append(seq)19-        # 1. 正在运行的请求，这一步各 decode 一个 token20-        batch = list(self.running)31         budget = self.max_num_tokens - len(batch)32+        # 2. 有空位、有空闲块，就从等待队列放新请求进来做 prefill33+        while self.waiting and len(batch) < self.max_num_seqs:22-        # 2. 有空位就从等待队列里放新请求进来，这一步做它们的 prefill23-        can_admit = not (self.static and self.running)24-        while can_admit and self.waiting and len(batch) < self.max_num_seqs:34             seq = self.waiting[0]35+            need = self.bm.blocks_needed(len(seq.tokens))36+            if len(seq.tokens) > budget or need > self.bm.num_free():26-            if seq.num_prompt > budget:         # 这一步的 token 预算不够了，下一步再说37                 break28-            need = seq.num_prompt + seq.max_new_tokens29-            if self.kv_budget is not None and self.kv_reserved + need > self.kv_budget:30-                break                           # KV Cache 的空间不够预留一整份了31-            self.kv_reserved += need38             self.waiting.popleft()39+            seq.num_computed = self.bm.allocate(seq)  # 前缀缓存命中的部分不用再算40+            self.num_cached += seq.num_computed41             seq.status = Status.RUNNING42             self.running.append(seq)43             batch.append(seq)44+            budget -= len(seq.tokens) - seq.num_computed36-            budget -= seq.num_prompt45         return batch46  47+    def preempt(self, seq):48+        # 抢占：释放它所有的块，放回等待队列最前面；它已经生成的 token 留着，下次连同提示一起重算49+        self.running.remove(seq)50+        self.bm.release(seq)51+        seq.num_computed, seq.status = 0, Status.WAITING52+        seq.cache = None53+        self.waiting.appendleft(seq)54+        self.num_preempted += 155+ 56     def finish(self, seq):57         seq.status = Status.FINISHED58         self.running.remove(seq)59+        self.bm.release(seq)60+        seq.cache = None42-        seq.cache = None                        # 释放这个请求的 KV Cache43-        self.kv_reserved -= seq.num_prompt + seq.max_new_tokens61  62     def has_work(self):…… 省略 1 行没变的代码
+```diff
++  1  """v3：调度器按块的数量决定放谁进来；块不够时，把最晚进来的请求抢占回等待队列（之后重算）。"""
+-  1  """v2：continuous batching 的调度器。每一步都重新决定 batch 里有谁。"""
+   2  from collections import deque
+   3  from sequence import Status
+…… 省略 1 行没变的代码
+   5
+   6  class Scheduler:
++  7      def __init__(self, block_manager, max_num_seqs=8, max_num_tokens=2048):
++  8          self.bm = block_manager
++  9          self.max_num_seqs = max_num_seqs
++ 10          self.max_num_tokens = max_num_tokens
+-  7      def __init__(self, max_num_seqs=8, max_num_tokens=2048, static=False, kv_budget=None):
+-  8          self.max_num_seqs = max_num_seqs        # batch 里最多几个请求（同时占几份 KV Cache）
+-  9          self.max_num_tokens = max_num_tokens    # 一步最多送进模型多少个 token（限制 prefill 的大小）
+- 10          self.static = static                    # True：静态批处理，等整批都结束才放新请求进来
+- 11          self.kv_budget = kv_budget              # KV Cache 最多能放多少个位置（None 表示不限）
+- 12          self.kv_reserved = 0                    # 已经分出去的位置数：每个请求按“提示 + 最大输出”预留
+  11          self.waiting, self.running = deque(), []
++ 12          self.num_preempted = 0
++ 13          self.num_cached = 0                         # 一共有多少个位置是前缀缓存命中、没有重算的
+  14
+  15      def add(self, seq):
+…… 省略 1 行没变的代码
+  17
+  18      def schedule(self):
++ 19          # 1. 正在运行的请求各 decode 一个 token；下一个位置要进新块时先拿块，拿不到就抢占
++ 20          batch = []
++ 21          for seq in list(self.running):
++ 22              if seq not in self.running:             # 已经在本轮被抢占了
++ 23                  continue
++ 24              while not self.bm.append_slot(seq):
++ 25                  victim = self.running[-1]           # 抢占最晚进来的那个，把它的块让出来
++ 26                  self.preempt(victim)
++ 27                  if victim is seq:
++ 28                      break
++ 29              if seq in self.running:
++ 30                  batch.append(seq)
+- 19          # 1. 正在运行的请求，这一步各 decode 一个 token
+- 20          batch = list(self.running)
+  31          budget = self.max_num_tokens - len(batch)
++ 32          # 2. 有空位、有空闲块，就从等待队列放新请求进来做 prefill
++ 33          while self.waiting and len(batch) < self.max_num_seqs:
+- 22          # 2. 有空位就从等待队列里放新请求进来，这一步做它们的 prefill
+- 23          can_admit = not (self.static and self.running)
+- 24          while can_admit and self.waiting and len(batch) < self.max_num_seqs:
+  34              seq = self.waiting[0]
++ 35              need = self.bm.blocks_needed(len(seq.tokens))
++ 36              if len(seq.tokens) > budget or need > self.bm.num_free():
+- 26              if seq.num_prompt > budget:         # 这一步的 token 预算不够了，下一步再说
+  37                  break
+- 28              need = seq.num_prompt + seq.max_new_tokens
+- 29              if self.kv_budget is not None and self.kv_reserved + need > self.kv_budget:
+- 30                  break                           # KV Cache 的空间不够预留一整份了
+- 31              self.kv_reserved += need
+  38              self.waiting.popleft()
++ 39              seq.num_computed = self.bm.allocate(seq)  # 前缀缓存命中的部分不用再算
++ 40              self.num_cached += seq.num_computed
+  41              seq.status = Status.RUNNING
+  42              self.running.append(seq)
+  43              batch.append(seq)
++ 44              budget -= len(seq.tokens) - seq.num_computed
+- 36              budget -= seq.num_prompt
+  45          return batch
+  46
++ 47      def preempt(self, seq):
++ 48          # 抢占：释放它所有的块，放回等待队列最前面；它已经生成的 token 留着，下次连同提示一起重算
++ 49          self.running.remove(seq)
++ 50          self.bm.release(seq)
++ 51          seq.num_computed, seq.status = 0, Status.WAITING
++ 52          seq.cache = None
++ 53          self.waiting.appendleft(seq)
++ 54          self.num_preempted += 1
++ 55
+  56      def finish(self, seq):
+  57          seq.status = Status.FINISHED
+  58          self.running.remove(seq)
++ 59          self.bm.release(seq)
++ 60          seq.cache = None
+- 42          seq.cache = None                        # 释放这个请求的 KV Cache
+- 43          self.kv_reserved -= seq.num_prompt + seq.max_new_tokens
+  61
+  62      def has_work(self):
+…… 省略 1 行没变的代码
 ```
 
 **代码走读：`v3/scheduler.py`**
@@ -301,15 +383,63 @@ class Scheduler:
 
 *图 127-3 engine.py 和 v2 的差别。分配 KV 从引擎挪到了调度器（分配块），引擎只把块表包成 SeqKV；每步算完多一行登记前缀缓存（下一讲）。*
 
-```
-1+"""v3：分页的 KV Cache。KV 存在一个共用的块池里，请求按需拿块；还可以打开前缀缓存。"""1-"""v2：continuous batching。请求先进队列，引擎一步一步地跑，每一步由调度器决定 batch 里有谁。"""2 import torch3 from tokenizers import Tokenizer…… 省略 1 行没变的代码5 from weights import load_weights6 from model import Qwen37+from block_manager import KVPool, SeqKV, BlockManager7-from kv_cache import KVCache8 from sequence import Sequence9 from scheduler import Scheduler…… 省略 1 行没变的代码11  12 class LLM:13+    def __init__(self, model_dir, device="cpu", dtype=torch.float32,14+                 num_blocks=256, block_size=16, prefix_cache=False, **sched_args):13-    def __init__(self, model_dir, device="cpu", dtype=torch.float32, **sched_args):15         self.cfg = Config.load(model_dir)16         self.tok = Tokenizer.from_file(f"{model_dir}/tokenizer.json")17         self.model = Qwen3(self.cfg, load_weights(model_dir, dtype, device))18         self.device, self.dtype = device, dtype19+        self.pool = KVPool(self.cfg, num_blocks, block_size, dtype, device)20+        self.bm = BlockManager(num_blocks, block_size, prefix_cache)21+        self.scheduler = Scheduler(self.bm, **sched_args)18-        self.scheduler = Scheduler(**sched_args)22         self.log = []                                    # 每一步的 (prefill 请求数, decode 请求数)23  …… 省略 8 行没变的代码32         tokens, pos, segs = [], [], []33         for seq in batch:34+            if seq.cache is None:                        # 刚进 batch：块已经由调度器分好，这里包一层给模型用35+                seq.cache = SeqKV(self.pool, seq.block_table)31-            if seq.cache is None:                        # 刚进 batch：分配一份按最大长度算的 KV Cache32-                seq.cache = KVCache(self.cfg, seq.num_prompt + seq.max_new_tokens, self.dtype, self.device)36             new = seq.new_tokens()37             segs.append((len(tokens), len(tokens) + len(new), seq.cache))38             pos += range(seq.num_computed, seq.num_computed + len(new))39             tokens += new40+        n_prefill = sum(1 for s in batch if len(s.new_tokens()) > 1)37-        n_prefill = sum(1 for s in batch if s.num_computed == 0)41         self.log.append((n_prefill, len(batch) - n_prefill))42         logits = self.model.forward(torch.tensor(tokens, device=self.device),…… 省略 2 行没变的代码45         for seq, t in zip(batch, nxt):46             seq.num_computed = len(seq.tokens)           # 这一步送进去的 token 都已经写进缓存47+            self.bm.register(seq)                        # 新装满的块登记进前缀缓存48             seq.tokens.append(t)49             if t == self.cfg.eos_token_id or seq.num_generated >= seq.max_new_tokens:…… 省略 13 行没变的代码
+```diff
++  1  """v3：分页的 KV Cache。KV 存在一个共用的块池里，请求按需拿块；还可以打开前缀缓存。"""
+-  1  """v2：continuous batching。请求先进队列，引擎一步一步地跑，每一步由调度器决定 batch 里有谁。"""
+   2  import torch
+   3  from tokenizers import Tokenizer
+…… 省略 1 行没变的代码
+   5  from weights import load_weights
+   6  from model import Qwen3
++  7  from block_manager import KVPool, SeqKV, BlockManager
+-  7  from kv_cache import KVCache
+   8  from sequence import Sequence
+   9  from scheduler import Scheduler
+…… 省略 1 行没变的代码
+  11
+  12  class LLM:
++ 13      def __init__(self, model_dir, device="cpu", dtype=torch.float32,
++ 14                   num_blocks=256, block_size=16, prefix_cache=False, **sched_args):
+- 13      def __init__(self, model_dir, device="cpu", dtype=torch.float32, **sched_args):
+  15          self.cfg = Config.load(model_dir)
+  16          self.tok = Tokenizer.from_file(f"{model_dir}/tokenizer.json")
+  17          self.model = Qwen3(self.cfg, load_weights(model_dir, dtype, device))
+  18          self.device, self.dtype = device, dtype
++ 19          self.pool = KVPool(self.cfg, num_blocks, block_size, dtype, device)
++ 20          self.bm = BlockManager(num_blocks, block_size, prefix_cache)
++ 21          self.scheduler = Scheduler(self.bm, **sched_args)
+- 18          self.scheduler = Scheduler(**sched_args)
+  22          self.log = []                                    # 每一步的 (prefill 请求数, decode 请求数)
+  23
+…… 省略 8 行没变的代码
+  32          tokens, pos, segs = [], [], []
+  33          for seq in batch:
++ 34              if seq.cache is None:                        # 刚进 batch：块已经由调度器分好，这里包一层给模型用
++ 35                  seq.cache = SeqKV(self.pool, seq.block_table)
+- 31              if seq.cache is None:                        # 刚进 batch：分配一份按最大长度算的 KV Cache
+- 32                  seq.cache = KVCache(self.cfg, seq.num_prompt + seq.max_new_tokens, self.dtype, self.device)
+  36              new = seq.new_tokens()
+  37              segs.append((len(tokens), len(tokens) + len(new), seq.cache))
+  38              pos += range(seq.num_computed, seq.num_computed + len(new))
+  39              tokens += new
++ 40          n_prefill = sum(1 for s in batch if len(s.new_tokens()) > 1)
+- 37          n_prefill = sum(1 for s in batch if s.num_computed == 0)
+  41          self.log.append((n_prefill, len(batch) - n_prefill))
+  42          logits = self.model.forward(torch.tensor(tokens, device=self.device),
+…… 省略 2 行没变的代码
+  45          for seq, t in zip(batch, nxt):
+  46              seq.num_computed = len(seq.tokens)           # 这一步送进去的 token 都已经写进缓存
++ 47              self.bm.register(seq)                        # 新装满的块登记进前缀缓存
+  48              seq.tokens.append(t)
+  49              if t == self.cfg.eos_token_id or seq.num_generated >= seq.max_new_tokens:
+…… 省略 13 行没变的代码
 ```
 
 ## 先验证，再故意把池子开小
 
 *图 127-4 v3 和 HuggingFace 逐 token 一致。*
 
-```
+```text
 一致：'The capital of France is' → ' Paris. The capital of Italy is Rome. The capital of Spain is Madrid. The capital of China is Beijing. The capital of Japan is Tokyo. The capital'
 一致：'def fibonacci(n):' → '\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n'
 一致：'一个推理引擎由哪几部分组成？' → '它如何运作？  请提供一个例子，说明如何使用它来解决一个实际问题。\n答案：  问题：某公司需要为员工'
@@ -321,7 +451,7 @@ v3：4/4 条与 HuggingFace 逐 token 一致
 
 *图 127-5 块池只有 6 块时，运行中发生了 2 次抢占，被抢占的请求重算之后接着生成，4 条输出仍然和 HuggingFace 逐 token 一致。*
 
-```
+```text
 一致：'The capital of France is' → ' Paris. The capital of Italy is Rome. The capital of Spain is Madrid. The capital of China is Beijing. The capital of Japan is Tokyo. The capital'
 一致：'def fibonacci(n):' → '\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n'
 一致：'一个推理引擎由哪几部分组成？' → '它如何运作？  请提供一个例子，说明如何使用它来解决一个实际问题。\n答案：  问题：某公司需要为员工'
@@ -338,7 +468,7 @@ v3：4/4 条与 HuggingFace 逐 token 一致
 
 *图 127-6 KV 空间只有 320 个位置时：v2 平均每步只能放 3.3 个请求，240 步、17.0 token/s；v3 平均每步 4.7 个，167 步、22.8 token/s，期间抢占 9 次。*
 
-```
+```text
 v2 整份预留： 46.5 s， 17.0 token/s，240 步，平均每步 3.3 个请求
 v3 按块分配： 34.7 s， 22.8 token/s，167 步，平均每步 4.7 个请求，抢占 9 次
 ```
@@ -348,11 +478,12 @@ v2 每个请求要预留“十一二个 token 的提示 + 8 到 96 个输出”�
 如果 KV 的空间足够大（比如第 126 讲那样不设限），两者就没有区别了：v2 预留的空间本来就够用。分页的价值，在 KV 空间成为瓶颈时才显现出来，而真实的服务几乎总是如此：显存扣掉权重之后剩下的那部分，决定了能同时服务多少个请求。
 
 > **要点**
+>
 > 分页把“每个请求一整块连续的 KV”换成“共用的块池 + 每个请求一张块表”。请求只按现在要算的 token 拿块，decode 每跨进一个新块再拿一块，结束时还回去。代价是池子可能在半路用完，需要抢占：最晚进来的请求还回所有的块，回到队首，之后连同已生成的 token 一起重算。
 
 ## 回顾
 
-v3 新增 block_manager.py：KVPool 是一大块按 [层, 块, 16, 头, 维] 分好的内存；BlockManager 管空闲块和引用计数；SeqKV 按块表把位置换算成块和格子，接口和 v1 的 KVCache 一样，所以模型不用改。调度器按空闲块数放行，运行中的请求拿不到新块时抢占最晚进来的那个，被抢占的请求回到队首重算。和 HuggingFace 仍然逐 token 一致，块池只有 6 块、发生抢占时也一样。KV 只有 320 个位置时，吞吐从 v2 的 17.0 提高到 22.8 token/s。
+v3 新增 `block_manager.py`：KVPool 是一大块按 [层, 块, 16, 头, 维] 分好的内存；BlockManager 管空闲块和引用计数；SeqKV 按块表把位置换算成块和格子，接口和 v1 的 KVCache 一样，所以模型不用改。调度器按空闲块数放行，运行中的请求拿不到新块时抢占最晚进来的那个，被抢占的请求回到队首重算。和 HuggingFace 仍然逐 token 一致，块池只有 6 块、发生抢占时也一样。KV 只有 320 个位置时，吞吐从 v2 的 17.0 提高到 22.8 token/s。
 
 块表还带来一个新的可能：两个请求的提示开头一样（比如同一段系统提示），它们的前几个块里存的 K、V 也一模一样。能不能让第二个请求直接用第一个请求的块？下一讲：**前缀缓存**。
 

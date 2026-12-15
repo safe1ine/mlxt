@@ -26,7 +26,7 @@
 
 *图 131-2 每个版本的代码行数（不算空行）。v0 只有 119 行；最大的一次增长是 v3 的块管理器（100 行），它同时承担了分页、抢占时的回收和前缀缓存。*
 
-```
+```text
 v0：119 行  config.py 30  engine.py 28  model.py 50  weights.py 11
 v1：140 行  config.py 30  engine.py 32  kv_cache.py 14  model.py 53  weights.py 11
 v2：230 行  config.py 30  engine.py 52  kv_cache.py 14  model.py 60  scheduler.py 40  sequence.py 23  weights.py 11
@@ -43,7 +43,7 @@ v5：407 行  block_manager.py 100  config.py 30  engine.py 76  model.py 62  qua
 
 *图 131-3 8 个请求的 decode：注意力占 24%，线性层等其余张量运算占 76%，Python 侧的调度、拼 batch 和采样只占 0.2%。单请求时 miniinfer 和 HuggingFace transformers 的速度相当。*
 
-```
+```text
 8 个请求各生成 64 个 token：共 13.1 s，64 步
   注意力（每个请求单独算，含读写 KV）：3.1 s（24%）
   线性层、归一化等其余张量运算：10.0 s（76%）
@@ -51,15 +51,16 @@ v5：407 行  block_manager.py 100  config.py 30  engine.py 76  model.py 62  qua
 单请求 64 个 token：HuggingFace 4.15 s，miniinfer v5 4.76 s
 ```
 
-**线性层占 76%。**每一步要把约 2.8 GiB 的 FP32 权重读一遍，CPU 的内存带宽决定了这一部分的下限。在 GPU 上，这部分换成 BF16（字节减半）、读 HBM（带宽高一两个数量级），再加上 INT8 或 FP8 的 kernel，能再快几倍。
+**线性层占 76%**。每一步要把约 2.8 GiB 的 FP32 权重读一遍，CPU 的内存带宽决定了这一部分的下限。在 GPU 上，这部分换成 BF16（字节减半）、读 HBM（带宽高一两个数量级），再加上 INT8 或 FP8 的 kernel，能再快几倍。
 
-**注意力占 24%。**这一部分比它“应该”占的多。原因有两个，都是我们为了代码清楚而付的代价：一是按请求用 Python 循环逐个算，8 个请求就是 8 次小的矩阵运算；二是 `SeqKV.read` 每层、每步都把这个请求的块**复制**成一块连续的内存，再交给注意力。工业引擎用一个 PagedAttention kernel（第 85 讲）一次处理所有请求，直接按块表去读，不复制。
+**注意力占 24%**。这一部分比它“应该”占的多。原因有两个，都是我们为了代码清楚而付的代价：一是按请求用 Python 循环逐个算，8 个请求就是 8 次小的矩阵运算；二是 `SeqKV.read` 每层、每步都把这个请求的块**复制**成一块连续的内存，再交给注意力。工业引擎用一个 PagedAttention kernel（第 85 讲）一次处理所有请求，直接按块表去读，不复制。
 
-**Python 侧只占 0.2%。**在我们这里，一步要 200 ms，调度和拼 batch 的几十微秒可以忽略。可是到了 GPU 上，一步 decode 只要几毫秒，同样的 Python 开销就会占到可观的比例。第 89 讲提到的 vLLM v0.6.0 的剖析里，API 服务器和调度加起来一度占了一步的六成。所以工业引擎要把调度放到单独的进程、和 GPU 计算异步地重叠，还要用 CUDA Graph 把一步里几百个 kernel 的发射合成一次。
+**Python 侧只占 0.2%**。在我们这里，一步要 200 ms，调度和拼 batch 的几十微秒可以忽略。可是到了 GPU 上，一步 decode 只要几毫秒，同样的 Python 开销就会占到可观的比例。第 89 讲提到的 vLLM v0.6.0 的剖析里，API 服务器和调度加起来一度占了一步的六成。所以工业引擎要把调度放到单独的进程、和 GPU 计算异步地重叠，还要用 CUDA Graph 把一步里几百个 kernel 的发射合成一次。
 
-**和 HuggingFace 差不多。**单请求生成 64 个 token，HuggingFace 4.15 s，miniinfer 4.76 s。transformers 的 `generate` 也是带 KV Cache 的逐 token 生成，在 CPU 上两者做的事几乎一样；miniinfer 慢一点，主要是分页带来的 KV 复制。我们的优势在多请求时才显现：HuggingFace 的 `generate` 没有 continuous batching，也没有分页和前缀缓存。
+**和 HuggingFace 差不多**。单请求生成 64 个 token，HuggingFace 4.15 s，miniinfer 4.76 s。transformers 的 `generate` 也是带 KV Cache 的逐 token 生成，在 CPU 上两者做的事几乎一样；miniinfer 慢一点，主要是分页带来的 KV 复制。我们的优势在多请求时才显现：HuggingFace 的 `generate` 没有 continuous batching，也没有分页和前缀缓存。
 
 > **要点**
+>
 > 在 CPU 上，miniinfer 的时间主要花在线性层（76%），其次是注意力（24%），Python 的调度几乎可以忽略。换到 GPU 上，线性层会快得多，注意力里“逐请求循环 + 复制 KV”的写法和 Python 侧的开销就会变成主要矛盾，这正是工业引擎花大力气解决的地方。
 
 ## 离工业级引擎还差什么

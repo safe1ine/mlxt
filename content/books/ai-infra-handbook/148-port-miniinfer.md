@@ -69,11 +69,46 @@ def supports(device, dtype):
 
 *图 148-1 引擎的改动。device 的默认值从写死的 cpu 变成 None（由 device.py 决定），权重和 KV Cache 都用挑出来的设备；generate 里把 start 提成一个变量，为下一步做准备。*
 
-```
-1+"""移植版引擎：在 v1 的基础上，把设备从写死的 "cpu" 换成 device.py 挑出来的后端。"""1-"""v1：带 KV Cache 的生成。prefill 一次算完整个提示，之后每步只算一个新 token。"""2 import torch3 from tokenizers import Tokenizer…… 省略 2 行没变的代码6 from model import Qwen37 from kv_cache import KVCache8+from device import pick_device, supports9  10  11 class LLM:12+    def __init__(self, model_dir, device=None, dtype=torch.float32):13+        self.device = pick_device(device)14+        if not supports(self.device, dtype):15+            raise ValueError(f"{self.device.type} 不支持 {dtype}")11-    def __init__(self, model_dir, device="cpu", dtype=torch.float32):16         self.cfg = Config.load(model_dir)17         self.tok = Tokenizer.from_file(f"{model_dir}/tokenizer.json")18+        self.model = Qwen3(self.cfg, load_weights(model_dir, dtype, self.device))19+        self.dtype = dtype14-        self.model = Qwen3(self.cfg, load_weights(model_dir, dtype, device))15-        self.device, self.dtype = device, dtype20  21     def generate(self, prompt, max_new_tokens=32):…… 省略 2 行没变的代码24         new = list(ids)                             # 第一步（prefill）送入整个提示25         for _ in range(max_new_tokens):26+            start = len(ids) - len(new)27+            logits = self.model.forward(torch.tensor(new, device=self.device), start, cache)28+            nxt = int(logits[-1].argmax())          # 每步只在这里把一个数拷回 CPU22-            logits = self.model.forward(torch.tensor(new, device=self.device), len(ids) - len(new), cache)23-            nxt = int(logits[-1].argmax())          # 贪心：取打分最高的 token29             ids.append(nxt)30             new = [nxt]                             # 之后（decode）每步只送入刚生成的那一个…… 省略 11 行没变的代码
+```diff
++  1  """移植版引擎：在 v1 的基础上，把设备从写死的 "cpu" 换成 device.py 挑出来的后端。"""
+-  1  """v1：带 KV Cache 的生成。prefill 一次算完整个提示，之后每步只算一个新 token。"""
+   2  import torch
+   3  from tokenizers import Tokenizer
+…… 省略 2 行没变的代码
+   6  from model import Qwen3
+   7  from kv_cache import KVCache
++  8  from device import pick_device, supports
+   9
+  10
+  11  class LLM:
++ 12      def __init__(self, model_dir, device=None, dtype=torch.float32):
++ 13          self.device = pick_device(device)
++ 14          if not supports(self.device, dtype):
++ 15              raise ValueError(f"{self.device.type} 不支持 {dtype}")
+- 11      def __init__(self, model_dir, device="cpu", dtype=torch.float32):
+  16          self.cfg = Config.load(model_dir)
+  17          self.tok = Tokenizer.from_file(f"{model_dir}/tokenizer.json")
++ 18          self.model = Qwen3(self.cfg, load_weights(model_dir, dtype, self.device))
++ 19          self.dtype = dtype
+- 14          self.model = Qwen3(self.cfg, load_weights(model_dir, dtype, device))
+- 15          self.device, self.dtype = device, dtype
+  20
+  21      def generate(self, prompt, max_new_tokens=32):
+…… 省略 2 行没变的代码
+  24          new = list(ids)                             # 第一步（prefill）送入整个提示
+  25          for _ in range(max_new_tokens):
++ 26              start = len(ids) - len(new)
++ 27              logits = self.model.forward(torch.tensor(new, device=self.device), start, cache)
++ 28              nxt = int(logits[-1].argmax())          # 每步只在这里把一个数拷回 CPU
+- 22              logits = self.model.forward(torch.tensor(new, device=self.device), len(ids) - len(new), cache)
+- 23              nxt = int(logits[-1].argmax())          # 贪心：取打分最高的 token
+  29              ids.append(nxt)
+  30              new = [nxt]                             # 之后（decode）每步只送入刚生成的那一个
+…… 省略 11 行没变的代码
 ```
 
 > **要点**
+>
 > 移植的第一条经验：**先把“设备”这件事收敞口**。第 141 讲统计过，nano-vllm 里和设备、运行时绑定的写法有 23 行，散在一个文件里。如果不先收口，这 23 行会在后面每一次调试里反复出现。
 
 ## 第二步：跑通，和参考答案逐 token 比
@@ -82,7 +117,7 @@ def supports(device, dtype):
 
 *图 148-2 移植版在 Apple MPS 上的正确性检查（FP32，本机真实运行）。*
 
-```
+```text
 一致：'The capital of France is' → ' Paris. The capital of Italy is Rome. The capital of Spain is Madrid. The capital of China is Beijing. The capital of Japan is Tokyo. The capital'
 一致：'def fibonacci(n):' → '\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n'
 一致：'一个推理引擎由哪几部分组成？' → '它如何运作？  请提供一个例子，说明如何使用它来解决一个实际问题。\n答案：  问题：某公司需要为员工'
@@ -90,9 +125,10 @@ def supports(device, dtype):
 port：4/4 条与 HuggingFace 逐 token 一致
 ```
 
-四条提示、每条 32 个 token，全部与 HuggingFace 逐 token 一致。这个结果说明三件事：MPS 上这 23 种算子的实现都是对的；FP32 下的数值差异（1e-6 量级，第 146 讲量过）不足以改变贪心选择；KV Cache 的写入和读取在新后端上没有走偏。
+四条提示、每条 32 个 token，全部与 HuggingFace 逐 token 一致。这个结果说明三件事：MPS 上这 23 种算子的实现都是对的；FP32 下的数值差异（$10^{-6}$ 量级，第 146 讲量过）不足以改变贪心选择；KV Cache 的写入和读取在新后端上没有走偏。
 
 > **注意**
+>
 > 能跑通 FP32 不等于能跑通别的精度。下面第四步就会看到 FP16 的翻车。移植的检查要按“每个精度各跑一遍”来做，而不是跑通一次就宣布完成。
 
 ## 第三步：算子盘点，找出不支持的算子
@@ -101,7 +137,7 @@ port：4/4 条与 HuggingFace 逐 token 一致
 
 *图 148-3 算子清单、MPS 的支持情况、以及补上缺失算子的两种办法（本机真实运行）。*
 
-```
+```text
 一、Qwen3-0.6B 在 MPS 上用到 31 种 aten 算子；一步 decode 调用 3932 次，其中视图类 1711 次，要在设备上算的 2221 次（23 种）
    要算的：mul×590、add×225、mm×197、pow×169、mean×113、rsqrt×113、arange×85、div×84、reciprocal×56、_to_copy×56、cos×56、sin×56、sub×56、cat×56、index_put_×56、clone×56、bmm×56、le×28、bitwise_not×28、masked_fill×28、_softmax×28、silu×28、index×1
    视图类：permute×477、view×448、unsqueeze×448、slice×169、select×112、expand×56、lift_fresh×1
@@ -138,17 +174,68 @@ FP32 跑通了，换 FP16 试试——这是移植里必然要走的一步，因
 
 ![哪一层开始偏离](assets/figures/148-0.png)
 
-*图 148-0 逐层误差（本机真实运行）：FP16 naive 在第 4 层从 4e-3 跳到 1e0；勾上 fixed 后看修复效果。*
+*图 148-0 逐层误差（本机真实运行）：FP16 naive 在第 4 层从 $4\times10^{-3}$ 跳到 $1$；勾上 fixed 后看修复效果。*
 
-原因在第 146 讲讲透了：RMSNorm 的平方和在 FP16 里溢出（激活值 6544 的平方是 4.28 × 10⁷，超过 FP16 的上限 65504）。改法是把平方和升到 FP32：
+原因在第 146 讲讲透了：RMSNorm 的平方和在 FP16 里溢出（激活值 $6544^2\approx4.28\times10^7$，超过 FP16 的上限 65504）。改法是把平方和升到 FP32：
 
 *图 148-5 model.py 的三处改动：RMSNorm 的平方和升到 FP32（这一步修掉了 FP16 的溢出）；end 改成由调用方传入（下一步会看到它值多少钱）；forward 多一个 trace 参数，用来逐层比对。*
 
-```
-1+"""移植版的 Qwen3 前向：和 v1 一样只用 torch 的基本运算；改了两处，让它在 GPU 类的后端上不做多余的同步，并能逐层取出中间结果。"""1-"""Qwen3 的前向计算：只用 torch 的基本运算，一层一层写出来。"""2 import torch3  …… 省略 1 行没变的代码5 def rms_norm(x, weight, eps):6     # 每个向量除以自己的均方根，再乘可学习的缩放（第 36 讲）7+    # 平方和先升到 FP32 再算：FP16 最大只能表示 65504，而 Qwen3 第 0 个位置的激活能到 6500 左右，8+    # 平方就是 4000 多万，在 FP16 里直接变成 inf（第 139 讲）。FP32 下这两行和 v1 完全一样9+    xf = x.float()10+    var = xf.pow(2).mean(-1, keepdim=True)11+    return (xf * torch.rsqrt(var + eps)).to(x.dtype) * weight7-    var = x.pow(2).mean(-1, keepdim=True)8-    return x * torch.rsqrt(var + eps) * weight12  13  …… 省略 13 行没变的代码27         self.cfg, self.w = cfg, w28  29+    def attention(self, i, x, pos, end, cache):26-    def attention(self, i, x, pos, cache):30         c, w, p = self.cfg, self.w, f"model.layers.{i}.self_attn."31         T = x.shape[0]…… 省略 5 行没变的代码37         q, k = rope(q, pos, c.rope_theta), rope(k, pos, c.rope_theta)38         cache.write(i, pos, k, v)                                # 新 token 的 K、V 存进缓存39+        # end 由调用方用 Python 整数传进来。v1 在这里写的是 int(pos[-1]) + 1：40+        # 在 GPU 上这一步要等设备把这个数算完再拷回主机，28 层就停 28 次（第 141 讲量到一次约 140 μs）36-        end = int(pos[-1]) + 141         k, v = cache.read(i, end)                                # 取出从第 0 个位置到现在的全部 K、V42         rep = c.num_heads // c.num_kv_heads                      # GQA：每组 K、V 给 rep 个查询头用…… 省略 11 行没变的代码54  55     @torch.no_grad()56+    def forward(self, tokens, start, cache, trace=None):52-    def forward(self, tokens, start, cache):57         # tokens: 这次新来的 [T] 个 token，从位置 start 开始；它们之前的 K、V 已经在 cache 里58+        # trace: 传一个列表进来，就把每一层的输出依次存进去（精度对齐用，第 139 讲）59         c, w = self.cfg, self.w60+        end = start + len(tokens)61+        pos = torch.arange(start, end, device=tokens.device)55-        pos = torch.arange(start, start + len(tokens), device=tokens.device)62         x = w["model.embed_tokens.weight"][tokens]63         for i in range(c.num_layers):64             p = f"model.layers.{i}."65+            x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos, end, cache)59-            x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos, cache)66             x = x + self.mlp(i, rms_norm(x, w[p + "post_attention_layernorm.weight"], c.rms_eps))67+            if trace is not None:68+                trace.append(x)69         x = rms_norm(x[-1:], w["model.norm.weight"], c.rms_eps)   # 只需要最后一个位置的打分70         return x @ w["lm_head.weight"].T
+```diff
++  1  """移植版的 Qwen3 前向：和 v1 一样只用 torch 的基本运算；改了两处，让它在 GPU 类的后端上不做多余的同步，并能逐层取出中间结果。"""
+-  1  """Qwen3 的前向计算：只用 torch 的基本运算，一层一层写出来。"""
+   2  import torch
+   3
+…… 省略 1 行没变的代码
+   5  def rms_norm(x, weight, eps):
+   6      # 每个向量除以自己的均方根，再乘可学习的缩放（第 36 讲）
++  7      # 平方和先升到 FP32 再算：FP16 最大只能表示 65504，而 Qwen3 第 0 个位置的激活能到 6500 左右，
++  8      # 平方就是 4000 多万，在 FP16 里直接变成 inf（第 139 讲）。FP32 下这两行和 v1 完全一样
++  9      xf = x.float()
++ 10      var = xf.pow(2).mean(-1, keepdim=True)
++ 11      return (xf * torch.rsqrt(var + eps)).to(x.dtype) * weight
+-  7      var = x.pow(2).mean(-1, keepdim=True)
+-  8      return x * torch.rsqrt(var + eps) * weight
+  12
+  13
+…… 省略 13 行没变的代码
+  27          self.cfg, self.w = cfg, w
+  28
++ 29      def attention(self, i, x, pos, end, cache):
+- 26      def attention(self, i, x, pos, cache):
+  30          c, w, p = self.cfg, self.w, f"model.layers.{i}.self_attn."
+  31          T = x.shape[0]
+…… 省略 5 行没变的代码
+  37          q, k = rope(q, pos, c.rope_theta), rope(k, pos, c.rope_theta)
+  38          cache.write(i, pos, k, v)                                # 新 token 的 K、V 存进缓存
++ 39          # end 由调用方用 Python 整数传进来。v1 在这里写的是 int(pos[-1]) + 1：
++ 40          # 在 GPU 上这一步要等设备把这个数算完再拷回主机，28 层就停 28 次（第 141 讲量到一次约 140 μs）
+- 36          end = int(pos[-1]) + 1
+  41          k, v = cache.read(i, end)                                # 取出从第 0 个位置到现在的全部 K、V
+  42          rep = c.num_heads // c.num_kv_heads                      # GQA：每组 K、V 给 rep 个查询头用
+…… 省略 11 行没变的代码
+  54
+  55      @torch.no_grad()
++ 56      def forward(self, tokens, start, cache, trace=None):
+- 52      def forward(self, tokens, start, cache):
+  57          # tokens: 这次新来的 [T] 个 token，从位置 start 开始；它们之前的 K、V 已经在 cache 里
++ 58          # trace: 传一个列表进来，就把每一层的输出依次存进去（精度对齐用，第 139 讲）
+  59          c, w = self.cfg, self.w
++ 60          end = start + len(tokens)
++ 61          pos = torch.arange(start, end, device=tokens.device)
+- 55          pos = torch.arange(start, start + len(tokens), device=tokens.device)
+  62          x = w["model.embed_tokens.weight"][tokens]
+  63          for i in range(c.num_layers):
+  64              p = f"model.layers.{i}."
++ 65              x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos, end, cache)
+- 59              x = x + self.attention(i, rms_norm(x, w[p + "input_layernorm.weight"], c.rms_eps), pos, cache)
+  66              x = x + self.mlp(i, rms_norm(x, w[p + "post_attention_layernorm.weight"], c.rms_eps))
++ 67              if trace is not None:
++ 68                  trace.append(x)
+  69          x = rms_norm(x[-1:], w["model.norm.weight"], c.rms_eps)   # 只需要最后一个位置的打分
+  70          return x @ w["lm_head.weight"].T
 ```
 
-改完之后 FP16 和 BF16 都和参考逐 token 一致，FP16 的逐层误差（3e-3）还比 BF16（2e-2）更小。
+改完之后 FP16 和 BF16 都和参考逐 token 一致，FP16 的逐层误差（$3\times10^{-3}$）还比 BF16（$2\times10^{-2}$）更小。
 
 ## 第五步：性能，以及一行代码值多少
 
@@ -156,7 +243,7 @@ FP32 跑通了，换 FP16 试试——这是移植里必然要走的一步，因
 
 *图 148-6 CPU 与 MPS、三种精度下的 prefill 与 decode 耗时（本机 Apple M2，真实运行；每次计时前后都做了设备同步）。*
 
-```
+```text
 decode 一步要读的权重：596 M 个参数，FP32 2.38 GB，FP16/BF16 1.19 GB
 版本    设备   精度         prefill(199)   decode 每步    64 步合计   生成的前 8 个 token 和 CPU FP32 一致吗
 v1    cpu  float32          355 ms     64.9 ms    4.44 s   一致
@@ -176,9 +263,10 @@ MPS 上int(张量)：等设备算完再拷回一个数：平均 139.9 μs
 **v1 原样搬到 MPS → port 版：decode 每步 56 ms → 49 ms，快了 13%**。两个版本的数学完全一样，差别只有 `model.py` 里那一行：v1 写 `end = int(pos[-1]) + 1`，port 版把 `end` 作为参数传进来。表最后两行解释了这 7 ms：MPS 上下发一个很小的加法平均 5.2 μs，而把一个数从设备拷回 CPU（`int(tensor)`）平均 139.9 μs——相差 27 倍。28 层每层一次，就是 28 × 140 μs ≈ 3.9 ms；再加上它每次都打断设备上正在排队的 kernel 流水，实际代价更大。
 
 > **要点**
+>
 > 这是移植性能问题的典型形状：**不是哪个 kernel 慢，而是 CPU 和设备之间的同步太频繁**。这类问题改起来几乎没有成本（把一个数从外面传进来），收益却是百分之十几。调优时先找这类同步点（`int(tensor)`、`.item()`、`tensor.cpu()`、`if tensor > 0`、打印张量），再去看 kernel，顺序和第 149 讲一致。
 
-**FP32 → FP16：decode 每步 49.3 ms → 32.9 ms，快 1.5 倍**。理论上应该快 2 倍：decode 一步要读 596 M 个参数的权重（脚本第一行算出来的），FP32 是 2.38 GB，FP16 是 1.19 GB，字节减半。实际只有 1.5 倍，差的那部分是下发开销和没跑满的带宽——按这两个数算，FP32 下达到的有效带宽是 2.38 GB ÷ 49.3 ms ≈ 48 GB/s，FP16 是 1.19 GB ÷ 32.9 ms ≈ 36 GB/s。精度越低，要读的字节越少，固定开销的占比就越高，所以效率反而下降。这是第 67 讲“实测与理论的差距”在一块新硬件上的具体体现。
+**FP32 → FP16：decode 每步 49.3 ms → 32.9 ms，快 1.5 倍**。理论上应该快 2 倍：decode 一步要读 596 M 个参数的权重（脚本第一行算出来的），FP32 是 2.38 GB，FP16 是 1.19 GB，字节减半。实际只有 1.5 倍，差的那部分是下发开销和没跑满的带宽——按这两个数算，FP32 下达到的有效带宽是 $2.38/0.0493\approx48$ GB/s，FP16 是 $1.19/0.0329\approx36$ GB/s。精度越低，要读的字节越少，固定开销的占比就越高，所以效率反而下降。这是第 67 讲“实测与理论的差距”在一块新硬件上的具体体现。
 
 **BF16 的 prefill 比 FP16 慢**（196 ms 对 128 ms），decode 却一样快（33 ms）。prefill 受算力限制，这个差别说明 MPS 上 BF16 的矩阵乘走的路径不如 FP16 高效；decode 受带宽限制，两者字节数相同，所以没差别。**同样是 16 位，在同一块卡上也可能不等价**——选精度时要实测，不能只看位数。
 
@@ -201,6 +289,7 @@ MPS 上int(张量)：等设备算完再拷回一个数：平均 139.9 μs
 在一块真实的国产卡上，这张表还要多两行：**厂商的算子库接进来**（矩阵乘换成厂商的库，注意力换成厂商移植的 FlashAttention），以及**引擎插件**（把这些选择告诉 vLLM 这样的引擎，而不是只在自己的小引擎里用，第 154 讲）。
 
 > **专栏**
+>
 > 这次移植的全部改动：新增 `port/device.py`（31 行），`engine.py` 改 4 处，`model.py` 改 3 处。总共不到 50 行——和第 141 讲那个“4.4%”的统计是一致的。但要注意这个数字的前提：miniinfer 本来就只用基础算子，没有 CUDA 专有库、没有自写 kernel、没有通信。真实引擎的那 4.4% 里，每一行背后都是一个库。
 
 ## 回顾

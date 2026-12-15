@@ -37,7 +37,9 @@ NVIDIA 的 NCCL、AMD 的 RCCL、华为的 HCCL 等通信库，提供的就是�
 
 注意这两步连起来：先 Reduce-Scatter，再 All-Gather，结果恰好就是 All-Reduce。
 
-> **公式**：All-Reduce = Reduce-Scatter + All-Gather
+$$
+\text{All-Reduce}=\text{Reduce-Scatter}+\text{All-Gather}
+$$
 
 这不只是一个巧合。下一讲会看到，最高效的 All-Reduce 实现就是这么做的；而且很多场景里，我们其实只需要其中一半。比如 ZeRO（第 103 讲）只需要每张卡拿到自己负责的那部分梯度，用 Reduce-Scatter 就够了，省掉一半通信；用到参数时，再用 All-Gather 临时拼出完整的。
 
@@ -52,6 +54,7 @@ NVIDIA 的 NCCL、AMD 的 RCCL、华为的 HCCL 等通信库，提供的就是�
 ![六种集合通信](assets/figures/100-0.png)
 
 > **要点**
+>
 > 集合通信有几种固定的模式：Broadcast 一对多复制，Reduce 多对一求和，All-Reduce 求和后人人都有，Reduce-Scatter 求和后每人一段，All-Gather 每人一段拼成完整，All-to-All 每对卡交换不同的数据。All-Reduce = Reduce-Scatter + All-Gather。
 
 ## 每张卡要收发多少
@@ -67,11 +70,11 @@ NVIDIA 的 NCCL、AMD 的 RCCL、华为的 HCCL 等通信库，提供的就是�
 
 ## 到了大模型里
 
-**通信库。**NCCL 是 NVIDIA GPU 上的事实标准，PyTorch、vLLM、SGLang、Megatron 都用它。它会根据卡之间的连接（NVLink、PCIe、InfiniBand）自动选择算法和路径。
+**通信库**。NCCL 是 NVIDIA GPU 上的事实标准，PyTorch、vLLM、SGLang、Megatron 都用它。它会根据卡之间的连接（NVLink、PCIe、InfiniBand）自动选择算法和路径。
 
-**哪个原语出现在哪里。**推理里最常见的是张量并行的 All-Reduce（每层两次，第 105 讲）和 MoE 的 All-to-All（每层两次，第 108 讲）；训练里还有数据并行和 ZeRO 的 All-Reduce、Reduce-Scatter、All-Gather。
+**哪个原语出现在哪里**。推理里最常见的是张量并行的 All-Reduce（每层两次，第 105 讲）和 MoE 的 All-to-All（每层两次，第 108 讲）；训练里还有数据并行和 ZeRO 的 All-Reduce、Reduce-Scatter、All-Gather。
 
-**点对点通信。**除了集合通信，还有最简单的 Send/Recv：一张卡发、一张卡收。流水并行（第 106 讲）把一层的输出传给下一段的卡，用的就是它；PD 分离（第 14 篇）把 KV Cache 从 prefill 的卡传到 decode 的卡，也是点对点。
+**点对点通信**。除了集合通信，还有最简单的 Send/Recv：一张卡发、一张卡收。流水并行（第 106 讲）把一层的输出传给下一段的卡，用的就是它；PD 分离（第 14 篇）把 KV Cache 从 prefill 的卡传到 decode 的卡，也是点对点。
 
 ## 用代码复现
 
@@ -119,9 +122,9 @@ Reduce-Scatter 之后再 All-Gather，结果和 All-Reduce 相同： True
 
 ## 容易混淆的地方
 
-1. **All-Reduce 和 Reduce 不同。**Reduce 的结果只在一张卡上，All-Reduce 每张卡都有。
-2. **All-Gather 和 All-to-All 不同。**All-Gather 后每张卡的数据都一样（完整的拼接）；All-to-All 后每张卡的数据都不一样（各自收到的那一列）。
-3. **集合通信要所有卡一起参加。**只要有一张卡还没算完、没调用这个原语，其他卡都得等着。所以负载不均衡时，最慢的那张卡决定了所有卡的速度。
+1. **All-Reduce 和 Reduce 不同**。Reduce 的结果只在一张卡上，All-Reduce 每张卡都有。
+2. **All-Gather 和 All-to-All 不同**。All-Gather 后每张卡的数据都一样（完整的拼接）；All-to-All 后每张卡的数据都不一样（各自收到的那一列）。
+3. **集合通信要所有卡一起参加**。只要有一张卡还没算完、没调用这个原语，其他卡都得等着。所以负载不均衡时，最慢的那张卡决定了所有卡的速度。
 
 ## 回顾
 

@@ -9,6 +9,7 @@
 网上很容易找到各种“吞吐榜单”，但同样一个模型，今天这篇评测说 SGLang 快 20%，明天那篇说 TensorRT-LLM 领先 30%，后天 vLLM 发一个新版本又追了上来。如果只盯着某一天的 benchmark 数字选型，半年后就会发现：真正卡住团队的往往不是极限吞吐那 10% 的差距，而是**模型上新慢半拍、多轮 Agent 前缀缓存命中不了、或者为了升级 CUDA 被编译引擎锁死**。这一讲把三大主力引擎放到同一张决策表里，从架构押注、模型与硬件生态、前缀缓存与约束解码、调度与多卡部署等方面算清各自的**优势、硬伤与翻转临界点**。
 
 > **注意**
+>
 > 这一讲对各引擎特点与权衡的分析基于公开架构文档与本篇读过的源码（vLLM V1、SGLang、TensorRT-LLM），文中的延时与收益测算为演示选型临界点的简化模型，实际选型请以目标硬件与真实业务负载的压测为准。
 
 ## 三大引擎到底押注在什么不同的地方
@@ -44,11 +45,11 @@
 
 | 对比维度 | vLLM (V1) | SGLang | TensorRT-LLM |
 | --- | --- | --- | --- |
-| **前缀缓存机制** | 固定块哈希（按 block_size 对齐复用） | RadixAttention 基数树（任意 token 粒度精确复用） | 块级 KV 复用（Paged KV Cache） |
+| **前缀缓存机制** | 固定块哈希（按 `block_size` 对齐复用） | RadixAttention 基数树（任意 token 粒度精确复用） | 块级 KV 复用（Paged KV Cache） |
 | **约束解码（JSON）** | 支持（xgrammar / outlines 等后端） | 极快（原生压缩 FSM 跳跃多 token） | 支持（引导解码，偏重 C++ 流水线） |
 | **CPU 调度与发射** | 多进程异步 + 统一 token 预算 | 零开销调度（CPU 提前准备下一步） | C++ 执行循环，CPU 开销极低 |
 | **新模型支持速度** | 最快（通常发布日 Day-0 支持） | 快（主流开源模型与 MoE 紧跟） | 较慢（需等待算子与架构适配） |
-| **多卡与 PD 分离** | 原生 DP 协调器 + KV Connector（NIXL/Mooncake） | 原生 Router + disaggregation_mode | 配合 NVIDIA Dynamo / Triton 编排 |
+| **多卡与 PD 分离** | 原生 DP 协调器 + KV Connector（NIXL/Mooncake） | 原生 Router + `disaggregation_mode` | 配合 NVIDIA Dynamo / Triton 编排 |
 | **硬件覆盖面** | 最广（CUDA / ROCm / 国产卡 / TPU） | 较广（以 CUDA 为主，逐步扩展 ROCm 等） | 仅限 NVIDIA GPU |
 
 ## 两个选型时最容易误判的“临界点”
@@ -69,6 +70,7 @@
 2. 当线上流量是**极短输出 + 强 JSON 格式约束**（比如 20 个 token 的实体抽取）时，普通逐 token 状态机每步都要在 CPU 上算一遍全词表合法掩码，往往直接成为瓶颈；SGLang 的压缩 FSM 把固定语法骨架一次跳过，吞吐能甩开未开启同类优化的引擎一截。
 
 > **要点**
+>
 > 选型口诀：不知道选什么、模型换得勤、或者要上国产卡，首选 **vLLM**；重度跑多轮 Agent、强前缀树复用、高频结构化 JSON 输出，首选 **SGLang**；单模型长期稳定、常驻卡数在二十张以上（临界点约 20–24 张）、追求 Blackwell/Hopper 极限 FP8/FP4 性价比且团队有深厚 C++/CUDA 维护能力，再上 **TensorRT-LLM**。
 
 ## 用代码复现：算一算“选型翻转临界点”

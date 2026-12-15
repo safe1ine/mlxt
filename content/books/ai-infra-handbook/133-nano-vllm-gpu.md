@@ -16,6 +16,7 @@
 ![nano-vllm 的架构](assets/figures/133-0.png)
 
 > **注意**
+>
 > 和上一讲一样，本站没有 GPU，这一讲只读源码、没有运行 nano-vllm（提交 `bb823b3`）。下面的交互演示按源码里的公式计算，不是运行结果。
 
 ## 启动：ModelRunner 的构造函数
@@ -362,7 +363,7 @@ miniinfer 的注意力是“按请求循环”的：`segs` 记下每个请求占
 
 5. **有缓存的部分才传块表**（第 162–163 行）
 
-   如果所有请求都是从头算（cu_seqlens_k 的总数等于 cu_seqlens_q 的总数），这一批的 K、V 刚算出来就紧挨着放在一起，注意力直接用它们，不需要块表。只要有一个请求有已缓存的部分，就要传块表，让 flash-attn 从块池里读。
+   如果所有请求都是从头算（`cu_seqlens_k` 的总数等于 `cu_seqlens_q` 的总数），这一批的 K、V 刚算出来就紧挨着放在一起，注意力直接用它们，不需要块表。只要有一个请求有已缓存的部分，就要传块表，让 flash-attn 从块池里读。
 
 6. **放进全局的 Context**（第 164–170 行）
 
@@ -473,7 +474,7 @@ class Attention(nn.Module):
 
 4. **prefill：变长的 FlashAttention**（第 64–70 行）
 
-   `flash_attn_varlen_func` 一次处理所有请求：q、k、v 都是拼成一维的 [总 token 数, 头数, 头维度]（k、v 的头数是 KV 头数），用 cu_seqlens 区分每个请求，`causal=True` 做因果掩码。这就是第 84 讲的 FlashAttention：分块读 K、V，在片上维护在线 softmax，不把 [T, T] 的打分矩阵写回显存。
+   `flash_attn_varlen_func` 一次处理所有请求：q、k、v 都是拼成一维的 [总 token 数, 头数, 头维度]（k、v 的头数是 KV 头数），用 `cu_seqlens` 区分每个请求，`causal=True` 做因果掩码。这就是第 84 讲的 FlashAttention：分块读 K、V，在片上维护在线 softmax，不把 [T, T] 的打分矩阵写回显存。
 
    有缓存的部分时（前缀命中、分块 prefill），k、v 换成整个块池，再传块表：kernel 按块表去块池里读这个请求的全部 K、V。查询比键少时，因果掩码按“右下角对齐”：最后一个查询看全部的键。
 
@@ -485,7 +486,7 @@ class Attention(nn.Module):
 
 几个读代码时容易忽略的点：
 
-**为什么要自己写 Triton kernel 写 KV。**用 PyTorch 写就是一行 `k_cache.view(-1, D)[slot_mapping] = k`。问题出在 −1：CUDA Graph 补齐出来的空位，槽位填的是 −1（下面会看到），而 PyTorch 的下标里 −1 表示“最后一个”，空位的垃圾数据就会写进块池的最后一个槽位，把别人的 KV 覆盖掉。要跳过 −1，在 PyTorch 里得先用布尔掩码挑出有效的行，而布尔掩码选出多少行要等 GPU 算完才知道，CPU 必须同步等待，这在 CUDA Graph 里是不允许的。Triton kernel 里一个 `if slot == -1: return` 就解决了，形状固定，可以录进图里。顺带，K 和 V 在同一个 kernel 里写完，少一次发射。
+**为什么要自己写 Triton kernel 写 KV**。用 PyTorch 写就是一行 `k_cache.view(-1, D)[slot_mapping] = k`。问题出在 −1：CUDA Graph 补齐出来的空位，槽位填的是 −1（下面会看到），而 PyTorch 的下标里 −1 表示“最后一个”，空位的垃圾数据就会写进块池的最后一个槽位，把别人的 KV 覆盖掉。要跳过 −1，在 PyTorch 里得先用布尔掩码挑出有效的行，而布尔掩码选出多少行要等 GPU 算完才知道，CPU 必须同步等待，这在 CUDA Graph 里是不允许的。Triton kernel 里一个 `if slot == -1: return` 就解决了，形状固定，可以录进图里。顺带，K 和 V 在同一个 kernel 里写完，少一次发射。
 
 **为什么块大小是 256。**`Config` 里有一条 `assert kvcache_block_size % 256 == 0`。这是 flash-attn 分页 KV 接口（传 `block_table` 的用法）的要求：块大小必须是 256 的倍数。上一讲说过这让前缀缓存的粒度变粗；vLLM 的注意力后端支持更小的块：早期版本默认 16，第 135 讲读的提交里默认 64；16、32、64 都可以。
 
@@ -803,7 +804,7 @@ class ParallelLMHead(VocabParallelEmbedding):
 
 ## 几个小的优化
 
-**合并矩阵。**q、k、v 三个投影合成一个矩阵乘，gate、up 合成一个。矩阵乘的总计算量不变，但 kernel 数从 5 个降到 2 个，读一遍输入就够了。
+**合并矩阵**。q、k、v 三个投影合成一个矩阵乘，gate、up 合成一个。矩阵乘的总计算量不变，但 kernel 数从 5 个降到 2 个，读一遍输入就够了。
 
 **融合逐元素运算。**`RMSNorm`、`SiluAndMul`、`RotaryEmbedding` 的 forward 都加了 `@torch.compile`：PyTorch 把一串逐元素运算编译成一个 kernel，中间结果不写回显存（第 83 讲的算子融合）。其中 RMSNorm 还把**残差相加**融合了进来：
 
@@ -833,16 +834,21 @@ class ParallelLMHead(VocabParallelEmbedding):
 
    对应的，模型的每层不再写 `x = x + h`，而是把残差一路传下去（`models/qwen3.py` 第 146–159 行）。
 
-**在 GPU 上采样。**`Sampler` 只有一行核心代码：概率除以一个服从指数分布的随机数，取最大值。
+**在 GPU 上采样**。`Sampler` 只有一行核心代码。对每个候选 token，记它的概率为 $p_i$，独立抽取一个服从指数分布的随机数 $E_i\sim\operatorname{Exp}(1)$。用概率除以随机数，选比值最大的那个：
 
-> **公式**：argmaxᵢ pᵢ ⁄ Eᵢ，　Eᵢ ~ Exp(1) 相互独立　⟺　按概率 pᵢ 抽出 i
+$$
+i^*=\underset{i}{\operatorname{argmax}}\ \frac{p_i}{E_i}
+$$
 
-原因是：Eᵢ ⁄ pᵢ 服从参数为 pᵢ 的指数分布，几个相互独立的指数分布里，第 i 个最小的概率恰好是 pᵢ ⁄ Σpⱼ = pᵢ。所以“除以 Eᵢ 取最大”就是“按概率抽样”，而且整个 batch 在 GPU 上一次完成，不用把 15 万维的概率拷回 CPU，也不用 `torch.multinomial`。
+这样选中第 $i$ 个 token 的概率恰好是 $p_i$。
+
+原因是：$E_i/p_i$ 服从参数为 $p_i$ 的指数分布，几个相互独立的指数分布里，第 i 个最小的概率恰好是 $p_i/\sum_j p_j=p_i$。所以“除以 $E_i$ 取最大”就是“按概率抽样”，而且整个 batch 在 GPU 上一次完成，不用把 15 万维的概率拷回 CPU，也不用 `torch.multinomial`。
 
 nano-vllm 不允许温度为 0（`SamplingParams` 里有 assert），也就不支持纯贪心；想要贪心效果，可以给一个极小的温度。它也没有 top-k、top-p、重复惩罚。
 
 > **要点**
-> nano-vllm 执行一侧做的事：启动时用预热量出激活峰值，把剩余显存全部切给 KV 块；每一步把请求描述成 cu_seqlens、slot_mapping、块表等一维数组，写 KV 用一个能跳过 −1 的 Triton kernel，prefill 和 decode 各用一个 flash-attn 函数，有缓存时按块表读 KV；decode 按 batch 分档录 CUDA Graph，补齐的行靠 −1 和长度 0 变成空操作；张量并行用列切、行切一对线性层，每层两次 All-Reduce，rank 0 通过共享内存广播命令。
+>
+> nano-vllm 执行一侧做的事：启动时用预热量出激活峰值，把剩余显存全部切给 KV 块；每一步把请求描述成 `cu_seqlens`、`slot_mapping`、块表等一维数组，写 KV 用一个能跳过 −1 的 Triton kernel，prefill 和 decode 各用一个 flash-attn 函数，有缓存时按块表读 KV；decode 按 batch 分档录 CUDA Graph，补齐的行靠 −1 和长度 0 变成空操作；张量并行用列切、行切一对线性层，每层两次 All-Reduce，rank 0 通过共享内存广播命令。
 
 ## 回顾
 
@@ -851,7 +857,7 @@ nano-vllm 不允许温度为 0（`SamplingParams` 里有 assert），也就不�
 | 差距 | nano-vllm 的做法 | 代码 |
 | --- | --- | --- |
 | 注意力逐请求循环、复制 KV | prefill 用变长 FlashAttention，decode 按块表读，一个 kernel 处理整个 batch | `layers/attention.py` |
-| 写 KV 逐位置下标 | Triton kernel 按 slot_mapping 一次写完，跳过 −1 | `layers/attention.py` |
+| 写 KV 逐位置下标 | Triton kernel 按 `slot_mapping` 一次写完，跳过 −1 | `layers/attention.py` |
 | 每个运算一次发射 | decode 分 36 档录 CUDA Graph；合并矩阵；torch.compile 融合逐元素运算 | `engine/model_runner.py` |
 | 块数手动指定 | 预热量峰值，剩余显存全给 KV | `engine/model_runner.py` |
 | 只有贪心 | GPU 上的温度采样 | `layers/sampler.py` |
