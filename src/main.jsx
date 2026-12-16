@@ -24,12 +24,12 @@ function PickerChapterLink({book,chapter,item,onPick}) {
   </li>;
 }
 function PickerGroup({book,chapter,group,depth=0,onPick}) {
-  return <li className={depth?'ps-2':''}>
-    <div className="menu-title flex items-center justify-between gap-2 py-1">
+  return <li>
+    <div className={'menu-title flex items-center justify-between gap-2 py-1 '+(depth?'text-xs text-base-content/65':'text-base-content/85')}>
       <span className="truncate">{group.title}</span>
       <span className="badge badge-ghost badge-xs shrink-0">{group.count}</span>
     </div>
-    <ul className="menu w-full">
+    <ul className="ms-0 ps-0 whitespace-normal wrap-anywhere before:hidden">
       {group.groups?.length
         ? group.groups.map(g=><PickerGroup key={g.id} {...{book,chapter,onPick}} group={g} depth={depth+1}/>)
         : group.chapters.map(c=><PickerChapterLink key={c.id} {...{book,chapter,onPick}} item={c}/>)}
