@@ -16,9 +16,10 @@ test('测验需要本章访问权限，题目与解析来自 AI 且不入库',as
   writeFileSync(join(book,'01.md'),'# 向量\n\n向量加法采用首尾相接法。');
   writeFileSync(join(book,'book.json'),JSON.stringify({id:'math',title:'测试',cover:'cover.svg',chapters:[{id:'01',file:'01.md'}]}));
   let output,seen,blocks,calls=0;
+  const queue=[];
   const upstream=createServer(async(req,res)=>{
     let text='';for await(const part of req)text+=part;seen=JSON.parse(text);calls++;
-    const content=blocks??[{type:'tool_use',id:'tool_1',name:seen.tool_choice?.name,input:output}];
+    const content=blocks??[{type:'tool_use',id:'tool_1',name:seen.tool_choice?.name,input:queue.shift()??output}];
     res.setHeader('content-type','application/json');res.end(JSON.stringify({stop_reason:'tool_use',content}));
   });
   upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
@@ -36,6 +37,14 @@ test('测验需要本章访问权限，题目与解析来自 AI 且不入库',as
   assert.equal(calls,1);assert.deepEqual(seen.tool_choice,{type:'tool',name:'submit_quiz_question',disable_parallel_tool_use:true});
   assert.deepEqual(seen.tools.map(tool=>tool.name),['submit_quiz_question']);assert.deepEqual(seen.tools[0].input_schema.properties.type.enum,['choice']);
   const material=JSON.parse(seen.messages[0].content);assert.deepEqual(material.previous,['旧题']);assert.match(material.material,/首尾相接法/);
+  output={...output,prompt:'逆时针旋转 $\\varphi=\\dfrac{\\pi}{3}$ 后的坐标是？',
+    options:['$(-\\sqrt{3}/2,1/2)$','$(0,1)$'],reasons:['由旋转公式得到。','这是原向量。']};
+  queue.push({...output,prompt:'旋转 $\\varphi=dfrac{pi}{3}$ 后的坐标是？'});
+  assert.deepEqual((await post(url,generate,cookie)).json(),output);
+  assert.equal(calls,3);
+  queue.push({...output,options:['$\\frac{1}{$','0']},{...output,reasons:['$\frac{1}{2}$','错误']});
+  assert.equal((await post(url,generate,cookie)).statusCode,502);
+  assert.equal(calls,5);
   output={...output,correct:9};assert.equal((await post(url,generate,cookie)).statusCode,502);
   output={type:'short',prompt:'如何从图中找到和向量？',reference:'从第一支箭尾连到第二支箭尖'};
   assert.equal((await post(url,generate,cookie)).statusCode,502);
